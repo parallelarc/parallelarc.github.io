@@ -25,7 +25,7 @@ export const ClaudeInputContainer = styled.div`
 export const ClaudeTopLine = styled.div`
   height: 1px;
   background: ${({ theme }) =>
-    theme.colors?.text[300] || "rgba(255, 255, 255, 0.3)"};
+    `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
   margin-bottom: -0.05rem;
 `;
 
@@ -56,6 +56,6 @@ export const HistoryPrompt = styled.span`
 export const ClaudeBottomLine = styled.div`
   height: 1px;
   background: ${({ theme }) =>
-    theme.colors?.text[300] || "rgba(255, 255, 255, 0.3)"};
+    `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
   margin-top: 0;
 `;

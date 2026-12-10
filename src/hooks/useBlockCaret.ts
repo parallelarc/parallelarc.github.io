@@ -93,7 +93,7 @@ export function useBlockCaret(inputRef: RefObject<HTMLTextAreaElement>) {
       const style = getComputedStyle(input);
       for (const key of textStyles) mirror.style[key] = style[key];
       mirror.style.width = `${input.clientWidth}px`;
-      const text = input.value || input.placeholder;
+      const text = input.value;
       const position = Math.min(input.selectionStart, text.length);
       // A zero-width character gives empty lines a measurable caret rectangle.
       textNode.data = text + "\u200b";

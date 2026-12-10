@@ -8,6 +8,7 @@ import {
   BrowseAction,
   ReaderFooter,
   ReaderHeader,
+  ReadingProgress,
 } from "./styles/Mobile.styled";
 
 type Props = {
@@ -42,6 +43,27 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
     if (content !== null) onReady();
   }, [content, onReady]);
   const [copyStatus, setCopyStatus] = useState("");
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) {
+        setProgress(0);
+        return;
+      }
+      setProgress(Math.min(1, Math.max(0, window.scrollY / scrollable)));
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, [content]);
+
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -53,12 +75,16 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
 
   return (
     <article data-testid="article-reader" lang="zh-CN">
+      <ReadingProgress $progress={progress} aria-hidden="true" />
       <ReaderHeader>
         <div>
           <BrowseAction type="button" onClick={onBack}>
-            ← Back to blog
+            <span data-glyph="back" aria-hidden="true">
+              ←
+            </span>
+            Back to blog
           </BrowseAction>
-          <BrowseAction type="button" onClick={() => void copyLink()}>
+          <BrowseAction type="button" $pill onClick={() => void copyLink()}>
             Copy link
           </BrowseAction>
         </div>

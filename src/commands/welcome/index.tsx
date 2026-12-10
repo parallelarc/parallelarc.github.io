@@ -1,4 +1,5 @@
 import {
+  FoxTrigger,
   HeroContainer,
   PreImg,
   PreName,
@@ -34,8 +35,14 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
   return (
     <HeroContainer data-testid="welcome">
       <div className="info-section">
-        <PreName>
-          {String.raw`
+        <FoxTrigger
+          type="button"
+          onClick={() => runCommand("/fox")}
+          aria-label="Open fox gallery"
+          title="Psst… click for foxes"
+        >
+          <PreName>
+            {String.raw`
 
 ░▒▓████████▓▒░▒▓██████▓▒░░▒▓█▓▒░░▒▓█▓▒░ 
 ░▒▓█▓▒░     ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░ 
@@ -45,17 +52,25 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
 ░▒▓█▓▒░     ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░ 
 ░▒▓█▓▒░      ░▒▓██████▓▒░░▒▓█▓▒░░▒▓█▓▒░ 
 `}
-        </PreName>
+          </PreName>
+        </FoxTrigger>
         <PreWrapper>
-          <PreNameMobile>
-            {String.raw`
+          <FoxTrigger
+            type="button"
+            onClick={() => runCommand("/fox")}
+            aria-label="Open fox gallery"
+            title="Psst… click for foxes"
+          >
+            <PreNameMobile>
+              {String.raw`
 
 ▗▄▄▄▖ ▗▄▖ ▗▖  ▗▖
 ▐▌   ▐▌ ▐▌ ▝▚▞▘ 
 ▐▛▀▀▘▐▌ ▐▌  ▐▌  
 ▐▌   ▝▚▄▞▘▗▞▘▝▚▖
           `}
-          </PreNameMobile>
+            </PreNameMobile>
+          </FoxTrigger>
         </PreWrapper>
         <RainbowText>
           {WELCOME_CONTENT.headline}
@@ -90,8 +105,14 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
         </WelcomeInstructions>
       </div>
       <div className="illu-section">
-        <PreImg>
-          {`
+        <FoxTrigger
+          type="button"
+          onClick={() => runCommand("/fox")}
+          aria-label="Open fox gallery"
+          title="Psst… click for foxes"
+        >
+          <PreImg>
+            {`
           .:.
          JB#BGJ^                             .~7YGP~
         7&GPG####Y:                        ^5##GG&@#^
@@ -127,7 +148,8 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
                          ^!!!!!!~~~~~~~~~!!!!!!~
                              .:^^~!~!~!!!!!~~~^.
          `}
-        </PreImg>
+          </PreImg>
+        </FoxTrigger>
       </div>
     </HeroContainer>
   );

@@ -58,3 +58,16 @@ export interface ContactContent {
   intro: string;
   items: ContactItem[];
 }
+
+export interface FoxPhoto extends ProjectImage {
+  caption?: string;
+  tag?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface FoxContent {
+  title: string;
+  intro: string;
+  photos: FoxPhoto[];
+}

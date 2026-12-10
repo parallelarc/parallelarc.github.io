@@ -12,6 +12,7 @@ export type BrowseSection =
   | "projects"
   | "about"
   | "contact"
+  | "fox"
   | "terminal"
   | "not-found";
 export type BrowseRoute = {
@@ -33,7 +34,7 @@ export function parseBrowseRoute(hash: string): BrowseRoute {
       article: Number(article[1]),
       path: `#/blogs/${Number(article[1])}`,
     };
-  const section = /^#\/(blogs|projects|about|contact|terminal)\/?$/.exec(
+  const section = /^#\/(blogs|projects|about|contact|fox|terminal)\/?$/.exec(
     path
   )?.[1] as BrowseSection | undefined;
   return section

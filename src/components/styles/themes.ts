@@ -33,7 +33,7 @@ const theme: Themes = {
       scrollHandle: "#C1C1C1",
       scrollHandleHover: "#AAAAAA",
       primary: "#027474",
-      secondary: "#FF9D00",
+      secondary: "#B45309",
       accent: "#B794F6",
       text: {
         100: "#334155",

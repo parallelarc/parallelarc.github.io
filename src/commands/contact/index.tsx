@@ -5,6 +5,7 @@ import styled from "styled-components";
 import {
   ContactGallery,
   ContactGalleryItem,
+  GalleryCaption,
   ProjectsIntro,
   CmdDesc,
   CmdLink,
@@ -92,6 +93,9 @@ function Contact() {
                       loading="lazy"
                       decoding="async"
                     />
+                    <GalleryCaption aria-hidden="true">
+                      Click to inspect ↗
+                    </GalleryCaption>
                   </ContactGalleryItem>
                 ))}
               </ContactGallery>

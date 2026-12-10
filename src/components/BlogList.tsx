@@ -5,11 +5,13 @@ import { POSTS_PER_PAGE } from "../hooks/useGitHubIssues";
 import { calculateCategoryStats, formatRelativeTime } from "../utils/github";
 import {
   ArticleList,
+  ArticleMeta,
+  ArticleTag,
   BrowseAction,
   BrowseHeading,
   BrowseState,
   CategoryBar,
-  CategorySelect,
+  CategoryPill,
   ListFooter,
 } from "./styles/Mobile.styled";
 const LIST_KEY = "foxiv-blog-list-v1";
@@ -56,28 +58,28 @@ export default function BlogList({
         <h1>Blog</h1>
         <p>Interview notes, technical writing, and a few thoughts.</p>
       </BrowseHeading>
-      <CategoryBar>
-        <label htmlFor="blog-category">Category</label>
-        <CategorySelect>
-          <select
-            id="blog-category"
-            value={list.category}
-            onChange={event => {
-              setList({
-                category: event.target.value,
-                count: POSTS_PER_PAGE,
-              });
-              window.scrollTo(0, 0);
-            }}
-          >
-            {categoryStats.map(category => (
-              <option key={category.name} value={category.name}>
-                {category.name === "All" ? "All posts" : category.name} ·{" "}
-                {category.count}
-              </option>
-            ))}
-          </select>
-        </CategorySelect>
+      <CategoryBar role="group" aria-label="Blog categories">
+        {categoryStats.map(category => {
+          const active = list.category === category.name;
+          return (
+            <CategoryPill
+              key={category.name}
+              type="button"
+              $active={active}
+              aria-pressed={active}
+              onClick={() => {
+                setList({
+                  category: category.name,
+                  count: POSTS_PER_PAGE,
+                });
+                window.scrollTo(0, 0);
+              }}
+            >
+              {category.name === "All" ? "All posts" : category.name}
+              <span>{category.count}</span>
+            </CategoryPill>
+          );
+        })}
       </CategoryBar>
       {loading && posts.length === 0 ? (
         <BrowseState role="status">Loading posts…</BrowseState>
@@ -91,23 +93,31 @@ export default function BlogList({
       ) : (
         <>
           <ArticleList>
-            {visible.map(item => (
-              <a
-                key={item.id}
-                href={`#/blogs/${item.number}`}
-                onClick={event => follow(event, `#/blogs/${item.number}`)}
-              >
-                <h2>
-                  <span aria-hidden="true">›</span>
-                  {item.title}
-                </h2>
-                <p>
-                  <time dateTime={item.createdAt}>
-                    {formatRelativeTime(item.createdAt)}
-                  </time>
-                </p>
-              </a>
-            ))}
+            {visible.map(item => {
+              const tags = item.labels.filter(
+                label => label.toLowerCase() !== "blog"
+              );
+              return (
+                <a
+                  key={item.id}
+                  href={`#/blogs/${item.number}`}
+                  onClick={event => follow(event, `#/blogs/${item.number}`)}
+                >
+                  <h2>
+                    <span aria-hidden="true">›</span>
+                    {item.title}
+                  </h2>
+                  <ArticleMeta>
+                    <time dateTime={item.createdAt}>
+                      {formatRelativeTime(item.createdAt)}
+                    </time>
+                    {tags.map(tag => (
+                      <ArticleTag key={tag}>{tag}</ArticleTag>
+                    ))}
+                  </ArticleMeta>
+                </a>
+              );
+            })}
           </ArticleList>
           <ListFooter>
             {visible.length < filtered.length ? (

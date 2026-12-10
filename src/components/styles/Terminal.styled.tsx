@@ -80,6 +80,7 @@ export const PromptTextarea = styled.textarea<{
 
   &::placeholder {
     color: ${({ theme }) => theme.colors?.text[300]};
+    padding-left: 1.35ch;
   }
 `;
 

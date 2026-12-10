@@ -1,19 +1,62 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import {
+  AboutWrapper,
   ContactGallery,
   PreImg,
   PreName,
   PreNameMobile,
+  ProjectDesc,
+  ProjectLayout,
+  ProjectsIntro,
+  RainbowText,
+  WelcomeInstructions,
 } from "./Commands.styled";
 
-export const BrowseShell = styled.div<{ $terminal: boolean }>`
+const SANS_FONT =
+  '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+const MONO_FONT = '"IBM Plex Mono", monospace';
+
+const pageEnter = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
+const crumbEnter = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
+export const BrowseShell = styled.div<{
+  $terminal: boolean;
+  $compact?: boolean;
+}>`
   box-sizing: border-box;
   min-height: 100dvh;
-  padding-bottom: calc(57px + env(safe-area-inset-bottom, 0px));
-  background: ${({ theme }) => theme.colors?.body};
-  ${({ $terminal }) =>
-    $terminal &&
-    `height: 100dvh; padding-bottom: env(safe-area-inset-bottom, 0px); display: flex; flex-direction: column; overflow: hidden;`}
+  display: flex;
+  flex-direction: column;
+  padding-bottom: ${({ $terminal, $compact }) =>
+    $terminal
+      ? "env(safe-area-inset-bottom, 0px)"
+      : $compact
+      ? "calc(60px + env(safe-area-inset-bottom, 0px))"
+      : "0"};
+  background: ${({ theme, $terminal }) =>
+    $terminal
+      ? theme.colors?.body
+      : `radial-gradient(circle at 12% -10%, color-mix(in srgb, ${theme.colors?.primary} 7%, transparent), transparent 42%), ${theme.colors?.body}`};
+  ${({ $terminal }) => $terminal && `height: 100dvh; overflow: hidden;`}
 `;
 
 export const BrowseHeader = styled.header<{ $terminal?: boolean }>`
@@ -21,11 +64,16 @@ export const BrowseHeader = styled.header<{ $terminal?: boolean }>`
   top: 0;
   z-index: 20;
   flex-shrink: 0;
-  background: ${({ theme }) => theme.colors?.body};
-  border-bottom: 1px solid ${({ theme }) => theme.colors?.text[300]};
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.body} 86%, transparent)`};
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
 
   > div {
-    max-width: ${({ $terminal }) => ($terminal ? "none" : "760px")};
+    max-width: ${({ $terminal }) => ($terminal ? "none" : "800px")};
     min-height: ${({ $terminal }) => ($terminal ? "48px" : "60px")};
     margin: 0 auto;
     padding: 0 20px;
@@ -41,59 +89,288 @@ export const BrowseHeader = styled.header<{ $terminal?: boolean }>`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: 14px;
     color: ${({ theme }) => theme.colors?.primary};
   }
 
-  a {
+  a,
+  button {
     flex-shrink: 0;
   }
+`;
+
+export const BrowseHeaderNav = styled.nav`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 10%, transparent)`};
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.text[100]} 3.5%, transparent)`};
+
+  a {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: ${({ theme }) => theme.colors?.text[200]};
+    text-decoration: none;
+    transition: color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  a:hover {
+    color: ${({ theme }) => theme.colors?.text[100]};
+  }
+
+  a:active {
+    transform: scale(0.96);
+  }
+
+  a[aria-current="page"] {
+    color: ${({ theme }) => theme.colors?.primary};
+  }
+
+  a:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors?.primary};
+    outline-offset: 2px;
+  }
+`;
+
+export const NavIndicator = styled.span<{
+  $left: number;
+  $width: number;
+  $visible: boolean;
+}>`
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  width: ${({ $width }) => `${$width}px`};
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transform: translateX(${({ $left }) => `${$left}px`});
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.primary} 14%, transparent)`};
+  border: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.primary} 24%, transparent)`};
+  box-shadow: 0 2px 10px -4px ${({ theme }) => `color-mix(in srgb, ${theme.colors?.primary} 30%, transparent)`};
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+export const PathCrumb = styled.span`
+  display: inline-block;
+  animation: ${crumbEnter} 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+export const RouteStage = styled.div`
+  animation: ${pageEnter} 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+export const BrowseHeaderActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 `;
 
 export const BrowseMain = styled.main<{ $terminal: boolean }>`
   box-sizing: border-box;
   width: 100%;
-  max-width: 760px;
+  max-width: 800px;
   margin: 0 auto;
-  padding: 28px 20px 32px;
+  padding: 36px 20px 32px;
   min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   ${({ $terminal }) =>
-    $terminal &&
-    `flex: 1; min-height: 0; max-width: none; padding: 0; display: flex; flex-direction: column;`}
+    $terminal && `min-height: 0; max-width: none; padding: 0;`}
 
   ${ContactGallery} {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
   }
+
+  ${({ $terminal, theme }) =>
+    !$terminal &&
+    `
+    ${AboutWrapper},
+    ${ProjectsIntro},
+    ${ProjectDesc} {
+      font-family: ${SANS_FONT};
+      font-weight: 400;
+    }
+
+    ${AboutWrapper} p {
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+
+    ${ProjectsIntro} {
+      font-size: 15px;
+      line-height: 1.7;
+      color: ${theme.colors?.text[200]};
+    }
+
+    ${ProjectLayout} {
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, ${theme.colors?.text[100]} 10%, transparent);
+      background: color-mix(in srgb, ${theme.colors?.text[100]} 3%, transparent);
+      transition: border-color 0.28s ease, background-color 0.28s ease,
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    ${ProjectLayout}:hover {
+      border-color: color-mix(in srgb, ${theme.colors?.primary} 34%, transparent);
+      background: color-mix(in srgb, ${theme.colors?.text[100]} 4.5%, transparent);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.42);
+    }
+
+    ${ProjectDesc} {
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: none;
+      text-align: left;
+    }
+  `}
 `;
 
-export const BrowseAction = styled.button`
+export const BrowseAction = styled.button<{
+  $pill?: boolean;
+  $muted?: boolean;
+  $icon?: boolean;
+}>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   box-sizing: border-box;
-  min-height: 44px;
-  padding: 8px 10px;
+  min-height: ${({ $pill, $icon }) => ($pill || $icon ? "34px" : "38px")};
+  width: ${({ $icon }) => ($icon ? "34px" : "auto")};
+  padding: ${({ $pill, $icon }) =>
+    $icon ? "0" : $pill ? "0 13px" : "6px 10px"};
+  border-radius: ${({ $pill, $icon }) => ($pill || $icon ? "999px" : "8px")};
+  border: 1px solid
+    ${({ $pill, $icon, theme }) =>
+      $pill || $icon
+        ? `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`
+        : "transparent"};
   font: inherit;
-  font-size: 13px;
-  line-height: 1.5;
-  background: transparent;
-  color: ${({ theme }) => theme.colors?.primary};
+  font-size: 12.5px;
+  line-height: 1.4;
+  background: ${({ $pill, $icon, theme }) =>
+    $pill || $icon
+      ? `color-mix(in srgb, ${theme.colors?.text[100]} 4%, transparent)`
+      : "transparent"};
+  color: ${({ $muted, $pill, theme }) =>
+    $muted
+      ? theme.colors?.text[200]
+      : $pill
+      ? theme.colors?.text[100]
+      : theme.colors?.primary};
   cursor: pointer;
   text-decoration: none;
   touch-action: manipulation;
+  transition: color 0.22s ease, background-color 0.22s ease,
+    border-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+
+  span[data-glyph] {
+    display: inline-flex;
+    align-items: center;
+    color: ${({ theme }) => theme.colors?.primary};
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  span[data-theme-icon] {
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
   &:focus-visible {
-    outline: 2px solid currentColor;
+    outline: 2px solid ${({ theme }) => theme.colors?.primary};
     outline-offset: 2px;
   }
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+
+  &:hover:not(:disabled) {
+    color: ${({ theme }) => theme.colors?.primary};
+    background: ${({ $pill, $icon, theme }) =>
+      $pill || $icon
+        ? `color-mix(in srgb, ${theme.colors?.primary} 10%, transparent)`
+        : `color-mix(in srgb, ${theme.colors?.text[100]} 6%, transparent)`};
+    border-color: ${({ $pill, $icon, theme }) =>
+      $pill || $icon
+        ? `color-mix(in srgb, ${theme.colors?.primary} 38%, transparent)`
+        : "transparent"};
+    box-shadow: ${({ $pill, $icon, theme }) =>
+      $pill || $icon
+        ? `0 4px 14px -6px color-mix(in srgb, ${theme.colors?.primary} 35%, transparent)`
+        : "none"};
+    transform: translateY(-1px);
   }
+
+  &:hover:not(:disabled) span[data-glyph="back"] {
+    transform: translateX(-2px);
+  }
+
+  &:hover:not(:disabled) span[data-glyph="forward"] {
+    transform: translateX(2px);
+  }
+
+  &:hover:not(:disabled) span[data-theme-icon] {
+    transform: rotate(22deg) scale(1.08);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+  }
+
   &:disabled {
     color: ${({ theme }) => theme.colors?.text[300]};
     cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: color 0.15s ease, background-color 0.15s ease,
+      border-color 0.15s ease;
+    &:hover:not(:disabled),
+    &:active:not(:disabled),
+    &:hover:not(:disabled) span[data-glyph],
+    &:hover:not(:disabled) span[data-theme-icon] {
+      transform: none;
+    }
   }
 `;
 
@@ -104,31 +381,41 @@ export const BrowseNav = styled.nav`
   right: 0;
   bottom: 0;
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: ${({ theme }) => theme.colors?.body};
-  border-top: 1px solid ${({ theme }) => theme.colors?.text[300]};
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.body} 90%, transparent)`};
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 10%, transparent)`};
 
   > div {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: 760px;
+    max-width: 800px;
     margin: 0 auto;
   }
   a {
+    position: relative;
     box-sizing: border-box;
-    min-height: 56px;
+    min-height: 54px;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 10px 4px;
-    border-top: 2px solid transparent;
     font-size: 13px;
     color: ${({ theme }) => theme.colors?.text[200]};
     text-decoration: none;
     touch-action: manipulation;
+    transition: color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  a:active {
+    transform: scale(0.94);
   }
   a[aria-current="page"] {
     color: ${({ theme }) => theme.colors?.primary};
-    border-top-color: currentColor;
   }
   a:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors?.primary};
@@ -136,115 +423,279 @@ export const BrowseNav = styled.nav`
   }
 `;
 
+export const MobileNavIndicator = styled.span<{
+  $index: number;
+  $visible: boolean;
+}>`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25%;
+  height: 2px;
+  pointer-events: none;
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  transform: translateX(${({ $index }) => `${$index * 100}%`});
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+
+  &::after {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 2px;
+    margin: 0 auto;
+    border-radius: 999px;
+    background: ${({ theme }) => theme.colors?.primary};
+    box-shadow: 0 0 10px ${({ theme }) => theme.colors?.primary};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+export const ReadingProgress = styled.div<{ $progress: number }>`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 40;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(${({ $progress }) => $progress});
+    background: linear-gradient(
+      90deg,
+      ${({ theme }) => theme.colors?.primary},
+      ${({ theme }) => theme.colors?.secondary}
+    );
+    transition: transform 0.1s linear;
+  }
+`;
+
 export const MobileHome = styled.div`
+  padding-top: 8px;
+
   ${PreName}, ${PreImg}, .illu-section {
     display: none;
   }
   ${PreNameMobile} {
     display: inline-block;
   }
-`;
-
-export const BrowseHeading = styled.div`
-  margin-bottom: 24px;
-  h1 {
-    font-size: 26px;
-    font-weight: 700;
-    line-height: 1.4;
+  ${RainbowText} {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    animation: none;
+    color: ${({ theme }) => theme.colors?.text[100]};
+    font-family: ${SANS_FONT};
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.8;
   }
-  p {
-    margin-top: 8px;
-    font-size: 13px;
+  ${WelcomeInstructions} {
+    margin-top: 1.5rem;
+    font-family: ${MONO_FONT};
+    font-size: 14px;
+    line-height: 2.1;
     color: ${({ theme }) => theme.colors?.text[200]};
-    line-height: 1.7;
   }
 `;
 
-export const CategoryBar = styled.div`
+export const HomeActions = styled.div`
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+`;
+
+export const BrowseFooter = styled.footer`
+  margin-top: auto;
+  padding-top: 48px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid ${({ theme }) => theme.colors?.text[300]};
-  label {
-    flex-shrink: 0;
-    font-size: 13px;
+  font-size: 12px;
+  color: ${({ theme }) => theme.colors?.text[300]};
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
     color: ${({ theme }) => theme.colors?.text[200]};
+    text-decoration: none;
+    transition: color 0.15s ease;
   }
-  select {
-    appearance: none;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 46px;
-    padding: 10px 44px 10px 14px;
-    background: ${({ theme }) => theme.colors?.body};
-    color: ${({ theme }) => theme.colors?.text[100]};
-    border: 1px solid ${({ theme }) => theme.colors?.text[300]};
-    border-radius: 3px;
-    font: inherit;
-    font-size: 16px;
-    line-height: 1.5;
+
+  a:hover {
+    color: ${({ theme }) => theme.colors?.primary};
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
-  select:focus-visible {
+
+  a:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors?.primary};
     outline-offset: 2px;
   }
 `;
 
-export const CategorySelect = styled.div`
-  position: relative;
-  min-width: 0;
-  color: ${({ theme }) => theme.colors?.text[200]};
+export const BrowseHeading = styled.div`
+  margin-bottom: 24px;
+  h1 {
+    font-family: ${SANS_FONT};
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  p {
+    margin-top: 8px;
+    font-family: ${SANS_FONT};
+    font-size: 14.5px;
+    font-weight: 400;
+    color: ${({ theme }) => theme.colors?.text[200]};
+    line-height: 1.65;
+  }
+`;
 
-  &::after {
-    content: "";
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    width: 7px;
-    height: 7px;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    transform: translateY(-70%) rotate(45deg);
-    pointer-events: none;
+export const CategoryBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
+`;
+
+export const CategoryPill = styled.button<{ $active?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid
+    ${({ $active, theme }) =>
+      $active
+        ? theme.colors?.primary
+        : `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
+  background: ${({ $active, theme }) =>
+    $active
+      ? `color-mix(in srgb, ${theme.colors?.primary} 14%, transparent)`
+      : "transparent"};
+  color: ${({ $active, theme }) =>
+    $active ? theme.colors?.primary : theme.colors?.text[200]};
+  font-family: ${MONO_FONT};
+  font-size: 12.5px;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.18s ease, border-color 0.18s ease,
+    background-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+
+  span {
+    opacity: 0.72;
+    font-size: 11.5px;
+  }
+
+  &:hover {
+    color: ${({ theme }) => theme.colors?.primary};
+    border-color: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.primary} 50%, transparent)`};
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors?.primary};
+    outline-offset: 2px;
   }
 `;
 
 export const ArticleList = styled.div`
   a {
     display: block;
-    padding: 22px 0;
+    padding: 20px 14px;
+    margin: 0 -14px;
+    border-radius: 8px;
     text-decoration: none;
     color: ${({ theme }) => theme.colors?.text[100]};
-    border-bottom: 1px solid ${({ theme }) => theme.colors?.text[300]};
+    border-bottom: 1px solid
+      ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors?.text[100]} 10%, transparent)`};
     touch-action: manipulation;
+    transition: background-color 0.22s ease,
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  a:hover {
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 4.5%, transparent)`};
+  }
+  a:active {
+    transform: scale(0.995);
   }
   a:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors?.primary};
-    outline-offset: 4px;
+    outline-offset: 2px;
   }
   a:hover h2 {
     color: ${({ theme }) => theme.colors?.primary};
   }
+  a:hover h2 span {
+    transform: translateX(4px);
+  }
   h2 {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.6;
+    font-family: ${SANS_FONT};
+    font-size: 17.5px;
+    font-weight: 600;
+    line-height: 1.55;
     overflow-wrap: anywhere;
+    transition: color 0.15s ease;
   }
   h2 span {
+    display: inline-block;
+    font-family: ${MONO_FONT};
     color: ${({ theme }) => theme.colors?.primary};
     margin-right: 8px;
+    transition: transform 0.15s ease;
   }
-  p {
-    margin-top: 10px;
-    font-size: 12px;
-    line-height: 1.7;
-    color: ${({ theme }) => theme.colors?.text[200]};
-    overflow-wrap: anywhere;
-  }
+`;
+
+export const ArticleMeta = styled.div`
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: ${MONO_FONT};
+  font-size: 12px;
+  line-height: 1.5;
+  color: ${({ theme }) => theme.colors?.text[200]};
+`;
+
+export const ArticleTag = styled.span`
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: ${({ theme }) => theme.colors?.text[200]};
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.text[100]} 7%, transparent)`};
+  border: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 10%, transparent)`};
 `;
 
 export const ListFooter = styled.div`
@@ -259,7 +710,9 @@ export const ListFooter = styled.div`
   }
   button {
     width: 100%;
-    border: 1px solid ${({ theme }) => theme.colors?.text[300]};
+    border: 1px solid
+      ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
   }
 `;
 
@@ -272,10 +725,12 @@ export const BrowseState = styled.div`
 export const ReaderHeader = styled.header`
   margin-bottom: 32px;
   h1 {
+    font-family: ${SANS_FONT};
     margin: 20px 0 12px;
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 700;
-    line-height: 1.5;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
     overflow-wrap: anywhere;
   }
   p {

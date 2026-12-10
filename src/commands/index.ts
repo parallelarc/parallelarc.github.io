@@ -4,6 +4,7 @@ import Projects from "./projects";
 import Welcome from "./welcome";
 import Blog from "./blog";
 import Clear from "./clear";
+import Fox from "./fox";
 import type { Command } from "../types/command";
 
 export const commands: Command[] = [
@@ -33,6 +34,11 @@ export const commands: Command[] = [
     description: "open blog interface",
     acceptsArgs: true, // Support: `blog search term` or `blog tag:xxx`
     component: Blog,
+  },
+  {
+    name: "fox",
+    description: "open the fox gallery",
+    component: Fox,
   },
   {
     name: "clear",

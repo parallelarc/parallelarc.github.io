@@ -25,11 +25,31 @@ const GlobalStyle = createGlobalStyle<{ theme: DefaultTheme }>`
     display: block;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: 'IBM Plex Mono', monospace;
     font-weight: 500;
     background-color: ${({ theme }) => theme.colors?.body};
     color: ${({ theme }) => theme.colors?.text[100]};
+    transition: background-color 0.32s ease, color 0.32s ease;
+  }
+
+  ::selection {
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.primary} 28%, transparent)`};
+    color: ${({ theme }) => theme.colors?.text[100]};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    body {
+      transition: none;
+    }
   }
 
   /* ===== Hide Scroll Bars ===== */

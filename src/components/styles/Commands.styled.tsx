@@ -5,10 +5,17 @@ export const Link = styled.a`
   text-decoration: none;
   line-height: inherit;
   white-space: nowrap;
-  border-bottom: 2px dashed ${({ theme }) => theme.colors?.secondary};
+  border-bottom: 1.5px dashed ${({ theme }) => theme.colors?.secondary};
+  transition: opacity 0.15s ease;
 
   &:hover {
     border-bottom-style: solid;
+  }
+
+  &[target="_blank"]::after {
+    content: " ↗";
+    font-size: 0.8em;
+    opacity: 0.8;
   }
 `;
 
@@ -44,12 +51,18 @@ export const CmdLink = styled.a`
   text-decoration: none;
   line-height: inherit;
   white-space: nowrap;
-  border-bottom: 2px dashed ${({ theme }) => theme.colors?.secondary};
+  border-bottom: 1.5px dashed ${({ theme }) => theme.colors?.secondary};
   font-weight: 600;
 
   &:hover,
   &:focus-visible {
     border-bottom-style: solid;
+  }
+
+  &[target="_blank"]::after {
+    content: " ↗";
+    font-size: 0.8em;
+    opacity: 0.8;
   }
 `;
 
@@ -105,9 +118,9 @@ export const ProjectTitle = styled.div`
 
 export const ProjectDesc = styled.div`
   color: ${({ theme }) => theme.colors?.text[200]};
-  text-align: justify;
-  line-height: 1.5rem;
-  max-width: 500px;
+  text-align: left;
+  line-height: 1.65;
+  max-width: 68ch;
 `;
 
 export const ProjectLayout = styled.div`
@@ -216,13 +229,53 @@ export const ContactGallery = styled(ProjectGallery)`
 
 export const ContactGalleryItem = styled(GalleryItem)`
   min-height: unset;
+  padding: 0;
+  width: 100%;
+  border-radius: 8px;
+  border-color: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
   cursor: pointer;
 
-  img {
-    height: auto;
-    max-height: 260px;
-    object-fit: contain;
+  &::after {
+    opacity: 0.35;
+    transition: opacity 0.25s ease;
   }
+
+  &:hover::after {
+    opacity: 0.1;
+  }
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors?.primary};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors?.primary};
+    outline-offset: 3px;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+`;
+
+export const GalleryCaption = styled.span`
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
 `;
 
 // --- Welcome ---
@@ -274,6 +327,30 @@ export const HeroContainer = styled.div`
     > .illu-section {
       display: none;
     }
+  }
+`;
+
+export const FoxTrigger = styled.button`
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.2s ease, filter 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors?.secondary};
+    outline-offset: 4px;
+    border-radius: 4px;
   }
 `;
 
