@@ -6,6 +6,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
+  buildRssFeed,
   fetchBlogSnapshot,
   writeBlogArtifacts,
 } from "./generate-blog-json.mjs";
@@ -131,7 +132,50 @@ test("generates a body-free index and changes asset URLs when content changes", 
       await readFile(path.join(dir, "blog/index.json"), "utf8")
     );
     assert.deepEqual(empty.posts, []);
+    const emptyRss = await readFile(path.join(dir, "rss.xml"), "utf8");
+    assert.match(emptyRss, /<rss version="2\.0"/);
+    assert.doesNotMatch(emptyRss, /<item>/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("builds a valid RSS 2.0 feed with escaped XML and CDATA content", () => {
+  const rss = buildRssFeed(
+    [
+      {
+        number: 16,
+        title: `Agent & <Memory> "Test" '1'`,
+        content: "Body with ]]> sequence and <tag>.",
+        excerpt: "Excerpt & <summary>",
+        createdAt: "2026-12-11T09:59:38Z",
+        labels: ["blog", "agent & ai"],
+      },
+    ],
+    { siteUrl: "https://parallelarc.github.io/" }
+  );
+  assert.match(
+    rss,
+    /<atom:link href="https:\/\/parallelarc\.github\.io\/rss\.xml" rel="self" type="application\/rss\+xml" \/>/
+  );
+  assert.match(
+    rss,
+    /<title>Agent &amp; &lt;Memory&gt; &quot;Test&quot; &apos;1&apos;<\/title>/
+  );
+  assert.match(
+    rss,
+    /<link>https:\/\/parallelarc\.github\.io\/#\/blogs\/16<\/link>/
+  );
+  assert.match(
+    rss,
+    /<guid isPermaLink="true">https:\/\/parallelarc\.github\.io\/#\/blogs\/16<\/guid>/
+  );
+  assert.match(rss, /<pubDate>Fri, 11 Dec 2026 09:59:38 GMT<\/pubDate>/);
+  assert.match(rss, /<category>blog<\/category>/);
+  assert.match(rss, /<category>agent &amp; ai<\/category>/);
+  assert.match(rss, /<description>Excerpt &amp; &lt;summary&gt;<\/description>/);
+  assert.match(
+    rss,
+    /<content:encoded><!\[CDATA\[Body with \]\]\]\]><!\[CDATA\[> sequence and <tag>\.\]\]><\/content:encoded>/
+  );
 });

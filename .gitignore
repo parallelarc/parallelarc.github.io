@@ -55,3 +55,4 @@ coverage
 # Generated blog assets
 /public/blog/
 /public/blog.json
+/public/rss.xml

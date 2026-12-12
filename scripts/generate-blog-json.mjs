@@ -115,7 +115,92 @@ export async function fetchBlogSnapshot({
   return posts;
 }
 
-export async function writeBlogArtifacts(posts, publicDir = "public") {
+const DEFAULT_SITE_URL = (
+  process.env.SITE_URL || "https://parallelarc.github.io"
+).replace(/\/+$/, "");
+const DEFAULT_FEED_TITLE = "Foxiv's Blog";
+const DEFAULT_FEED_DESCRIPTION =
+  "Foxiv's terminal-style portfolio for robotics, algorithms, and AI explorations.";
+
+function escapeXml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function escapeCdata(value) {
+  return String(value ?? "").replace(/]]>/g, "]]]]><![CDATA[>");
+}
+
+export function buildRssFeed(
+  posts,
+  {
+    siteUrl = DEFAULT_SITE_URL,
+    title = DEFAULT_FEED_TITLE,
+    description = DEFAULT_FEED_DESCRIPTION,
+  } = {}
+) {
+  const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
+  const feedUrl = `${normalizedSiteUrl}/rss.xml`;
+  const latestTimestamp = posts
+    .map(post => Date.parse(post.createdAt || ""))
+    .find(ts => !Number.isNaN(ts));
+  const lastBuildDate = new Date(latestTimestamp ?? Date.now()).toUTCString();
+
+  const items = posts
+    .map(post => {
+      const postUrl = `${normalizedSiteUrl}/#/blogs/${post.number}`;
+      const pubTimestamp = Date.parse(post.createdAt || "");
+      const pubDateLine = Number.isNaN(pubTimestamp)
+        ? ""
+        : `\n      <pubDate>${new Date(pubTimestamp).toUTCString()}</pubDate>`;
+      const categories = Array.isArray(post.labels)
+        ? post.labels
+            .map(
+              item =>
+                `\n      <category>${escapeXml(
+                  typeof item === "string" ? item : item.name
+                )}</category>`
+            )
+            .join("")
+        : "";
+      const body = post.content || "";
+      const excerpt = post.excerpt || "";
+      return [
+        "    <item>",
+        `      <title>${escapeXml(post.title)}</title>`,
+        `      <link>${escapeXml(postUrl)}</link>`,
+        `      <guid isPermaLink="true">${escapeXml(postUrl)}</guid>${pubDateLine}${categories}`,
+        `      <description>${escapeXml(excerpt)}</description>`,
+        `      <content:encoded><![CDATA[${escapeCdata(body)}]]></content:encoded>`,
+        "    </item>",
+      ].join("\n");
+    })
+    .join("\n");
+
+  const itemsBlock = items ? `\n${items}` : "";
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>${escapeXml(title)}</title>
+    <link>${escapeXml(normalizedSiteUrl)}/</link>
+    <description>${escapeXml(description)}</description>
+    <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml" />
+    <lastBuildDate>${lastBuildDate}</lastBuildDate>${itemsBlock}
+  </channel>
+</rss>
+`;
+}
+
+export async function writeBlogArtifacts(
+  posts,
+  publicDir = "public",
+  feedOptions
+) {
   const outputDir = path.join(publicDir, "blog");
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(path.join(outputDir, "posts"), { recursive: true });
@@ -139,6 +224,11 @@ export async function writeBlogArtifacts(posts, publicDir = "public") {
   await writeFile(
     path.join(outputDir, "index.json"),
     JSON.stringify({ posts: entries, searchUrl }),
+    "utf8"
+  );
+  await writeFile(
+    path.join(publicDir, "rss.xml"),
+    buildRssFeed(posts, feedOptions),
     "utf8"
   );
 }
