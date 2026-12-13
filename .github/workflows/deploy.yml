@@ -50,6 +50,13 @@ jobs:
           BLOG_GITHUB_REPO: ${{ github.repository }}
           BLOG_GITHUB_LABEL: blog
 
+      - name: Generate Steam games data
+        run: npm run steam:generate
+        env:
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          STEAM_ID: ${{ secrets.STEAM_ID }}
+          STEAM_VANITY_URL: parallelarc
+
       - name: Build site
         run: npm run build
         env:

@@ -1,0 +1,180 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { ThemeProvider } from "styled-components";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import SteamMosaic, { resetSteamSnapshotCache } from "./SteamMosaic";
+import themes from "./styles/themes";
+
+const sampleSnapshot = {
+  generatedAt: "2026-12-13T00:00:00.000Z",
+  profileUrl: "https://steamcommunity.com/id/parallelarc",
+  totalGames: 25,
+  totalHours: 440,
+  games: [
+    {
+      id: "steam:219740",
+      appId: 219740,
+      name: "Don't Starve",
+      platform: "Steam",
+      source: "steam",
+      playtimeMinutes: 18000,
+      playtimeHours: 300,
+      reviewCount: 97487,
+      percentPositive: 96,
+      personalRating: 9.5,
+      achievements: { unlocked: 46, total: 46 },
+      weight: 340,
+      imageUrl:
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/219740/header.jpg",
+      storeUrl: "https://store.steampowered.com/app/219740/",
+    },
+    {
+      id: "manual:zelda-totk",
+      name: "The Legend of Zelda: Tears of the Kingdom",
+      platform: "Nintendo Switch",
+      source: "manual",
+      playtimeMinutes: 8400,
+      playtimeHours: 140,
+      personalRating: 10,
+      achievements: { unlocked: 18, total: 36 },
+      weight: 210,
+      imageUrl: "/profile-media/games/zelda-totk.jpg",
+      storeUrl:
+        "https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/",
+    },
+    ...Array.from({ length: 23 }, (_, i) => ({
+      id: `steam:${1000 + i}`,
+      appId: 1000 + i,
+      name: `Extra Game ${i + 1}`,
+      platform: "Steam",
+      source: "steam" as const,
+      playtimeMinutes: 300,
+      playtimeHours: 5,
+      weight: 100 - i,
+      imageUrl: `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${
+        1000 + i
+      }/header.jpg`,
+      storeUrl: `https://store.steampowered.com/app/${1000 + i}/`,
+    })),
+  ],
+};
+
+function renderMosaic(props?: Partial<Parameters<typeof SteamMosaic>[0]>) {
+  return render(
+    <ThemeProvider theme={themes.dark}>
+      <SteamMosaic
+        title="Steam"
+        fallbackGallery={[
+          {
+            src: "/profile-media/steam_mosaic.jpg",
+            alt: "Steam library collage",
+          },
+        ]}
+        {...props}
+      />
+    </ThemeProvider>
+  );
+}
+
+describe("SteamMosaic", () => {
+  beforeEach(() => {
+    resetSteamSnapshotCache();
+    HTMLDialogElement.prototype.showModal = vi.fn(function (
+      this: HTMLDialogElement
+    ) {
+      this.setAttribute("open", "");
+    });
+    HTMLDialogElement.prototype.close = vi.fn(function (
+      this: HTMLDialogElement
+    ) {
+      this.removeAttribute("open");
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("shows top 20 games by default with Updated date, expands cleanly, and opens per-game detail modal", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify(sampleSnapshot), { status: 200 })
+    );
+    const user = userEvent.setup();
+
+    renderMosaic();
+
+    expect(await screen.findByTestId("steam-mosaic")).toBeInTheDocument();
+    expect(screen.getByText("Updated Dec 13, 2026")).toBeInTheDocument();
+    expect(screen.queryByText(/hrs/i)).not.toBeInTheDocument();
+
+    // Top 20 visible initially (5 hidden from 25 total)
+    const toggle = screen.getByRole("button", { name: /Show more \(\+5\)/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByRole("button", { name: "Inspect Extra Game 23" })
+    ).not.toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(
+      screen.getByRole("button", { name: "Inspect Extra Game 23" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Show less/ })).toHaveAttribute(
+      "aria-expanded",
+      "true"
+    );
+
+    // Perfected game displays the gold trophy corner badge
+    expect(screen.getByTestId("perfect-badge")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Inspect Don't Starve (Perfect Game)",
+      })
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Don't Starve")).toBeInTheDocument();
+    expect(within(dialog).getByText("96% positive")).toBeInTheDocument();
+    expect(within(dialog).getByText("97,487 reviews")).toBeInTheDocument();
+    expect(within(dialog).getByText("My rating: 9.5/10")).toBeInTheDocument();
+    expect(within(dialog).getByText("Perfect Game")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("link", { name: /Open on Steam/ })
+    ).toHaveAttribute("href", "https://store.steampowered.com/app/219740/");
+
+    await user.click(within(dialog).getByRole("button", { name: "Next game" }));
+    expect(
+      within(dialog).getByText("The Legend of Zelda: Tears of the Kingdom")
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText("Nintendo Switch")).toBeInTheDocument();
+    expect(within(dialog).queryByText("Perfect Game")).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("link", { name: /Open on Nintendo Switch/ })
+    ).toHaveAttribute(
+      "href",
+      "https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/"
+    );
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Close game details" })
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("falls back to the static collage button when /steam/games.json is unavailable", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("not found", { status: 404 })
+    );
+    const onOpenFallback = vi.fn();
+    const user = userEvent.setup();
+
+    renderMosaic({ onOpenFallback });
+
+    const fallbackBtn = await screen.findByRole("button", {
+      name: "Open Steam photos",
+    });
+    await user.click(fallbackBtn);
+    expect(onOpenFallback).toHaveBeenCalledWith(0);
+  });
+});
