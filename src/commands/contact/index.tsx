@@ -13,6 +13,7 @@ import {
   HelpWrapper,
 } from "../../components/styles/Commands.styled";
 import PhotoViewer from "../../components/PhotoViewer";
+import SteamMosaic from "../../components/SteamMosaic";
 import {
   CONTACT_CONTENT,
   type ContactKind,
@@ -68,37 +69,55 @@ function Contact() {
               </CmdLink>
               {desc && <CmdDesc> – {desc}</CmdDesc>}
             </CmdList>
-            {gallery && (
-              <ContactGallery aria-label={`${title} collection preview`}>
-                {gallery.map((image, index) => (
-                  <ContactGalleryItem
-                    as="button"
-                    type="button"
-                    aria-label={`Open ${title} photos`}
-                    key={image.src}
-                    onClick={() =>
-                      setAlbum({
-                        title,
-                        photos: gallery.map(item => ({
-                          ...item,
-                          id: item.src,
-                        })),
-                        initialIndex: index,
-                      })
-                    }
-                  >
-                    <img
-                      src={image.src}
-                      alt={image.alt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <GalleryCaption aria-hidden="true">
-                      Click to inspect ↗
-                    </GalleryCaption>
-                  </ContactGalleryItem>
-                ))}
-              </ContactGallery>
+            {kind === "steam" ? (
+              <SteamMosaic
+                title={title}
+                fallbackGallery={gallery}
+                onOpenFallback={index => {
+                  if (!gallery) return;
+                  setAlbum({
+                    title,
+                    photos: gallery.map(item => ({
+                      ...item,
+                      id: item.src,
+                    })),
+                    initialIndex: index,
+                  });
+                }}
+              />
+            ) : (
+              gallery && (
+                <ContactGallery aria-label={`${title} collection preview`}>
+                  {gallery.map((image, index) => (
+                    <ContactGalleryItem
+                      as="button"
+                      type="button"
+                      aria-label={`Open ${title} photos`}
+                      key={image.src}
+                      onClick={() =>
+                        setAlbum({
+                          title,
+                          photos: gallery.map(item => ({
+                            ...item,
+                            id: item.src,
+                          })),
+                          initialIndex: index,
+                        })
+                      }
+                    >
+                      <img
+                        src={image.src}
+                        alt={image.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <GalleryCaption aria-hidden="true">
+                        Click to inspect ↗
+                      </GalleryCaption>
+                    </ContactGalleryItem>
+                  ))}
+                </ContactGallery>
+              )
             )}
           </div>
         );
