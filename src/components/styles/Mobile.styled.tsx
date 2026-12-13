@@ -362,6 +362,12 @@ export const BrowseAction = styled.button<{
     cursor: default;
   }
 
+  @media (pointer: coarse) {
+    min-height: 44px;
+    min-width: ${({ $icon }) => ($icon ? "44px" : "auto")};
+    width: ${({ $icon }) => ($icon ? "44px" : "auto")};
+  }
+
   @media (prefers-reduced-motion: reduce) {
     transition: color 0.15s ease, background-color 0.15s ease,
       border-color 0.15s ease;
@@ -481,8 +487,11 @@ export const ReadingProgress = styled.div<{ $progress: number }>`
 export const MobileHome = styled.div`
   padding-top: 8px;
 
-  ${PreName}, ${PreImg}, .illu-section {
+  ${PreName}, ${PreImg}, .illu-section, [data-fox-trigger="desktop"] {
     display: none;
+  }
+  [data-fox-trigger="mobile"] {
+    display: inline-block;
   }
   ${PreNameMobile} {
     display: inline-block;
@@ -565,6 +574,105 @@ export const BrowseHeading = styled.div`
   }
 `;
 
+export const SectionDivider = styled.hr`
+  margin: 28px 0 24px;
+  border: 0;
+  border-top: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
+`;
+
+export const BlogSearchRow = styled.div`
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 0 12px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.text[100]} 3.5%, transparent)`};
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.primary} 60%, transparent)`};
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 5%, transparent)`};
+    box-shadow: 0 0 0 3px
+      ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors?.primary} 12%, transparent)`};
+  }
+`;
+
+export const BlogSearchPrompt = styled.span`
+  flex-shrink: 0;
+  margin-right: 8px;
+  font-family: ${MONO_FONT};
+  font-size: 13px;
+  color: ${({ theme }) => theme.colors?.primary};
+  user-select: none;
+`;
+
+export const BlogSearchInput = styled.input`
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: ${({ theme }) => theme.colors?.text[100]};
+  font-family: ${MONO_FONT};
+  font-size: 14px;
+  line-height: 1.4;
+
+  &::placeholder {
+    color: ${({ theme }) => theme.colors?.text[300]};
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+`;
+
+export const BlogSearchClear = styled.button`
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  margin-right: -4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: transparent;
+  color: ${({ theme }) => theme.colors?.text[200]};
+  font-family: ${MONO_FONT};
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    color: ${({ theme }) => theme.colors?.primary};
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 8%, transparent)`};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors?.primary};
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+`;
+
 export const CategoryBar = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -574,11 +682,28 @@ export const CategoryBar = styled.div`
   border-bottom: 1px solid
     ${({ theme }) =>
       `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
+
+  @media (max-width: 640px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 14px;
+    margin: 0 -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 `;
 
 export const CategoryPill = styled.button<{ $active?: boolean }>`
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 6px;
   box-sizing: border-box;
   min-height: 36px;
@@ -598,6 +723,7 @@ export const CategoryPill = styled.button<{ $active?: boolean }>`
   font-family: ${MONO_FONT};
   font-size: 12.5px;
   line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
   transition: color 0.18s ease, border-color 0.18s ease,
@@ -622,6 +748,10 @@ export const CategoryPill = styled.button<{ $active?: boolean }>`
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors?.primary};
     outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
   }
 `;
 
@@ -709,10 +839,13 @@ export const ListFooter = styled.div`
     font-size: 12px;
   }
   button {
-    width: 100%;
+    min-width: 180px;
+    border-radius: 999px;
     border: 1px solid
       ${({ theme }) =>
         `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 4%, transparent)`};
   }
 `;
 
@@ -798,15 +931,23 @@ export const ArticleBody = styled.div`
     border-radius: 3px;
   }
   blockquote {
-    border-left: 2px solid ${({ theme }) => theme.colors?.primary};
-    padding-left: 16px;
+    border-left: 3px solid ${({ theme }) => theme.colors?.primary};
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.primary} 5%, transparent)`};
     color: ${({ theme }) => theme.colors?.text[200]};
   }
   pre {
     max-width: 100%;
     box-sizing: border-box;
-    padding: 16px;
-    border: 1px solid ${({ theme }) => theme.colors?.text[300]};
+    padding: 16px 18px;
+    border-radius: 8px;
+    border: 1px solid
+      ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 4%, transparent)`};
     overflow-x: auto;
     font-size: 13px;
     line-height: 1.7;
@@ -816,8 +957,10 @@ export const ArticleBody = styled.div`
     font-size: 0.85em;
   }
   :not(pre) > code {
-    padding: 2px 4px;
-    background: ${({ theme }) => theme.colors?.text[300]}22;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 8%, transparent)`};
   }
   table {
     display: block;
@@ -829,11 +972,20 @@ export const ArticleBody = styled.div`
   th,
   td {
     padding: 8px 12px;
-    border: 1px solid ${({ theme }) => theme.colors?.text[300]};
+    border: 1px solid
+      ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
     min-width: 80px;
   }
+  th {
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 5%, transparent)`};
+    font-weight: 600;
+  }
   hr {
-    border-top: 1px solid ${({ theme }) => theme.colors?.text[300]};
+    border-top: 1px solid
+      ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
     margin: 2em 0;
   }
 `;
@@ -841,10 +993,32 @@ export const ArticleBody = styled.div`
 export const ReaderFooter = styled.footer`
   margin-top: 48px;
   padding-top: 16px;
-  border-top: 1px solid ${({ theme }) => theme.colors?.text[300]};
+  border-top: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+`;
+
+export const BackToTopButton = styled(BrowseAction)<{ $visible: boolean }>`
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.body} 88%, transparent)`};
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: ${({ $visible }) => ($visible ? 1 : 0)};
+  pointer-events: ${({ $visible }) => ($visible ? "auto" : "none")};
+  transform: ${({ $visible }) =>
+    $visible ? "translateY(0)" : "translateY(8px)"};
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.35);
+
+  @media (max-width: 767px) {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
 `;

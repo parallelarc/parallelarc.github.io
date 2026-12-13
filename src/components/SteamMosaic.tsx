@@ -12,6 +12,8 @@ import { FaTrophy } from "react-icons/fa6";
 import type { ContactGalleryImage } from "../content/siteData";
 import {
   buildCascadingRows,
+  buildCompactMosaicRows,
+  COMPACT_DEFAULT_VISIBLE_ROWS,
   DEFAULT_VISIBLE_ROWS,
   getGameKey,
   sortGamesByWeight,
@@ -42,6 +44,7 @@ import {
   SteamFooter,
   SteamMosaicSection,
   SteamTileButton,
+  SteamTileCaption,
   SteamToggleButton,
   SteamWallFrame,
 } from "./styles/SteamMosaic.styled";
@@ -333,7 +336,26 @@ export default function SteamMosaic({
   );
   const [openGameKey, setOpenGameKey] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [compactWall, setCompactWall] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 479px)").matches
+      : false
+  );
   const tileRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
+    }
+    const media = window.matchMedia("(max-width: 479px)");
+    const update = () => setCompactWall(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   const getTileRect = useCallback((key: string): DOMRect | null => {
     const el = tileRefs.current.get(key);
@@ -357,8 +379,11 @@ export default function SteamMosaic({
     [snapshot]
   );
   const allRows = useMemo(
-    () => buildCascadingRows(orderedGames),
-    [orderedGames]
+    () =>
+      compactWall
+        ? buildCompactMosaicRows(orderedGames)
+        : buildCascadingRows(orderedGames),
+    [orderedGames, compactWall]
   );
   const openGame = useMemo(
     () =>
@@ -396,10 +421,11 @@ export default function SteamMosaic({
     );
   }
 
-  const hasOverflow = allRows.length > DEFAULT_VISIBLE_ROWS;
-  const visibleRows = showAll
-    ? allRows
-    : allRows.slice(0, DEFAULT_VISIBLE_ROWS);
+  const defaultVisibleRows = compactWall
+    ? COMPACT_DEFAULT_VISIBLE_ROWS
+    : DEFAULT_VISIBLE_ROWS;
+  const hasOverflow = allRows.length > defaultVisibleRows;
+  const visibleRows = showAll ? allRows : allRows.slice(0, defaultVisibleRows);
   const visibleCount = visibleRows.reduce(
     (sum, row) => sum + row.items.length,
     0
@@ -446,6 +472,9 @@ export default function SteamMosaic({
                       <FaTrophy />
                     </PerfectCornerBadge>
                   )}
+                  <SteamTileCaption aria-hidden="true">
+                    {game.name}
+                  </SteamTileCaption>
                 </SteamTileButton>
               );
             })}

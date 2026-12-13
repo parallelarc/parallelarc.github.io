@@ -30,8 +30,10 @@ export const PreviewImage = styled.button<{ $cover: boolean }>`
   min-width: 0;
   min-height: 44px;
   padding: 0;
-  border: 1px solid ${({ theme }) => theme.colors?.text[300]};
-  border-radius: 3px;
+  border: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
+  border-radius: 8px;
   overflow: hidden;
   background: ${({ theme }) => theme.colors?.body};
   color: ${({ theme }) => theme.colors?.text[100]};
@@ -41,16 +43,24 @@ export const PreviewImage = styled.button<{ $cover: boolean }>`
   aspect-ratio: 4 / 3;
   grid-column: ${({ $cover }) => ($cover ? "1 / -1" : "auto")};
   touch-action: manipulation;
+  transition: border-color 0.24s ease, box-shadow 0.24s ease;
 
   img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   &:hover {
-    border-color: ${({ theme }) => theme.colors?.primary};
+    border-color: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.primary} 55%, transparent)`};
+    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45);
+  }
+
+  &:hover img {
+    transform: scale(1.03);
   }
 
   &:active {
@@ -60,6 +70,16 @@ export const PreviewImage = styled.button<{ $cover: boolean }>`
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors?.primary};
     outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    img {
+      transition: none;
+    }
+    &:hover img {
+      transform: none;
+    }
   }
 
   @media (min-width: 640px) {
@@ -75,19 +95,24 @@ export const MorePhotos = styled.span`
   display: grid;
   place-items: center;
   color: #fff;
-  background: rgba(0, 0, 0, 0.55);
-  font-size: 1.5rem;
+  background: rgba(12, 17, 23, 0.56);
+  backdrop-filter: blur(2px);
+  font-size: 1.4rem;
 `;
 
 export const PhotoCount = styled.span`
   position: absolute;
   left: 8px;
   bottom: 8px;
-  padding: 3px 6px;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.65);
-  font-size: 12px;
-  line-height: 1.5;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: #f8fafc;
+  background: rgba(12, 17, 23, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11.5px;
+  line-height: 1.4;
 `;
 
 export const AlbumAction = styled(TerminalAction)`

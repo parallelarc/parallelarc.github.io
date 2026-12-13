@@ -10,16 +10,16 @@ export const Wrapper = styled.div<{ $embedded?: boolean }>`
   height: calc(100vh - 1rem);
   height: calc(100dvh - 1rem);
   overflow-y: auto;
-  background: radial-gradient(
+  background: ${({ theme }) => `radial-gradient(
       circle at 8% -15%,
-      rgba(5, 206, 145, 0.12),
+      color-mix(in srgb, ${theme.colors?.primary} 11%, transparent),
       transparent 38%
     ),
     radial-gradient(
       circle at 92% 110%,
-      rgba(255, 157, 0, 0.08),
+      color-mix(in srgb, ${theme.colors?.secondary} 8%, transparent),
       transparent 34%
-    );
+    )`};
   ${({ $embedded }) => $embedded && `height: 100%; min-height: 0; flex: 1;`}
 `;
 
@@ -156,24 +156,26 @@ export const ComposerButton = styled.button`
 export const InputHint = styled.div`
   margin-top: 0.35rem;
   padding-left: 0.35rem;
-  font-size: 0.82rem;
-  color: ${({ theme }) =>
-    theme.colors?.text[400] || "rgba(255, 255, 255, 0.35)"};
-  opacity: 0.92;
-  letter-spacing: 0.02em;
+  font-size: 0.8rem;
+  color: ${({ theme }) => theme.colors?.text[300]};
+  letter-spacing: 0.015em;
 `;
 
 // 快捷键网格布局
 export const ShortcutsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 0.25rem 1.5rem;
-  margin-top: 0.25rem;
-  padding-left: 0.5rem;
-  font-size: 0.85rem;
-  color: ${({ theme }) =>
-    theme.colors?.text[400] || "rgba(255, 255, 255, 0.35)"};
-  opacity: 0.8;
+  gap: 0.3rem 1.5rem;
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 10%, transparent)`};
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.text[100]} 3%, transparent)`};
+  font-size: 0.82rem;
+  color: ${({ theme }) => theme.colors?.text[200]};
 
   @media (min-width: 640px) {
     grid-template-columns: repeat(3, 1fr);
@@ -187,19 +189,25 @@ export const ShortcutItem = styled.div`
 // A DOM command menu floats above the prompt, like a terminal suggestion list.
 export const CommandsList = styled.div`
   position: absolute;
-  bottom: calc(100% + 0.25rem);
+  bottom: calc(100% + 0.35rem);
   left: 0;
   right: 0;
   display: flex;
   flex-direction: column;
+  gap: 2px;
   max-height: min(40dvh, 20rem);
   overflow-y: auto;
-  padding: 0.35rem;
+  padding: 0.4rem;
   font-size: 0.84rem;
-  background: ${({ theme }) => theme.colors?.body};
-  border: 1px solid ${({ theme }) => theme.colors?.text[300]};
-  border-radius: 2px;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15);
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.body} 94%, transparent)`};
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 16%, transparent)`};
+  border-radius: 8px;
+  box-shadow: 0 -10px 28px -8px rgba(0, 0, 0, 0.28);
 `;
 
 export const CommandItem = styled.button<{ $selected: boolean }>`
@@ -209,19 +217,22 @@ export const CommandItem = styled.button<{ $selected: boolean }>`
   flex-shrink: 0;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.5rem;
+  padding: 0.5rem 0.6rem;
   font: inherit;
   text-align: left;
   cursor: pointer;
   color: ${({ $selected, theme }) =>
     $selected ? theme.colors?.primary : theme.colors?.text[200]};
-  border-radius: 2px;
-  background: ${({ $selected }) =>
-    $selected ? "rgba(5, 206, 145, 0.12)" : "transparent"};
+  border-radius: 6px;
+  background: ${({ $selected, theme }) =>
+    $selected
+      ? `color-mix(in srgb, ${theme.colors?.primary} 13%, transparent)`
+      : "transparent"};
+  transition: background-color 0.15s ease, color 0.15s ease;
 
   &:focus-visible {
-    outline: 1px solid ${({ theme }) => theme.colors?.primary};
-    outline-offset: -1px;
+    outline: 2px solid ${({ theme }) => theme.colors?.primary};
+    outline-offset: -2px;
   }
 `;
 

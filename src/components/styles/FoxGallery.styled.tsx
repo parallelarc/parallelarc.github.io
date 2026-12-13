@@ -321,6 +321,11 @@ const floatingGlassBtn = `
     outline: 2px solid #ffffff;
     outline-offset: 2px;
   }
+
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+  }
 `;
 
 export const FoxLightboxClose = styled.button`
@@ -348,9 +353,14 @@ export const FoxLightboxNavBtn = styled.button<{ $side: "prev" | "next" }>`
   }
 
   @media (max-width: 639px) {
-    width: 34px;
-    height: 34px;
-    opacity: 0.7;
+    width: 40px;
+    height: 40px;
+    opacity: 0.8;
+  }
+
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
   }
 `;
 

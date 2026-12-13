@@ -69,10 +69,6 @@ export const CmdLink = styled.a`
 export const CmdDesc = styled.span`
   color: ${({ theme }) => theme.colors?.text[200]};
   margin-bottom: 0.75rem;
-
-  @media (max-width: 550px) {
-    display: block;
-  }
 `;
 
 export const StatusText = styled.p<{ $variant?: "error" | "muted" }>`
@@ -294,19 +290,19 @@ const rainbowShift = keyframes`
 
 const rainbowTextStyles = css`
   display: inline-block;
-  background: linear-gradient(
-    120deg,
-    #ff6b6b,
-    #f7b733,
-    #51cf66,
-    #1e90ff,
-    #845ef7
-  );
+  background: ${({ theme }) =>
+    theme.name === "light"
+      ? "linear-gradient(120deg, #c2410c, #b45309, #0f766e, #1d4ed8, #6d28d9)"
+      : "linear-gradient(120deg, #ff6b6b, #f7b733, #51cf66, #1e90ff, #845ef7)"};
   background-size: 280% 280%;
   color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
   animation: ${rainbowShift} 12s ease infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 export const HeroContainer = styled.div`
@@ -330,7 +326,9 @@ export const HeroContainer = styled.div`
   }
 `;
 
-export const FoxTrigger = styled.button`
+export const FoxTrigger = styled.button<{
+  $variant?: "desktop" | "mobile" | "illustration";
+}>`
   display: inline-block;
   padding: 0;
   border: 0;
@@ -342,6 +340,22 @@ export const FoxTrigger = styled.button`
   touch-action: manipulation;
   transition: transform 0.2s ease, filter 0.2s ease;
 
+  ${({ $variant }) =>
+    $variant === "desktop" &&
+    `
+    @media (max-width: 550px) {
+      display: none;
+    }
+  `}
+
+  ${({ $variant }) =>
+    $variant === "mobile" &&
+    `
+    @media (min-width: 551px) {
+      display: none;
+    }
+  `}
+
   &:hover {
     transform: translateY(-2px);
     filter: brightness(1.08);
@@ -351,6 +365,13 @@ export const FoxTrigger = styled.button`
     outline: 2px solid ${({ theme }) => theme.colors?.secondary};
     outline-offset: 4px;
     border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover {
+      transform: none;
+    }
   }
 `;
 
@@ -366,10 +387,6 @@ export const PreName = styled.pre`
   letter-spacing: 0;
   padding: 0;
   ${rainbowTextStyles};
-
-  @media (max-width: 550px) {
-    display: none;
-  }
 `;
 
 export const PreWrapper = styled.div`
@@ -388,10 +405,6 @@ export const PreNameMobile = styled.pre`
   letter-spacing: 0;
   padding: 0;
   ${rainbowTextStyles};
-
-  @media (min-width: 550px) {
-    display: none;
-  }
 `;
 
 export const PreImg = styled.pre`
@@ -409,13 +422,23 @@ export const RainbowText = styled.p`
   margin-top: 0.75rem;
   line-height: 1.6;
   font-weight: 500;
-  ${rainbowTextStyles};
+  ${({ theme }) =>
+    theme.name === "light"
+      ? css`
+          color: ${theme.colors?.text[100]};
+        `
+      : rainbowTextStyles};
   display: block;
 `;
 
 export const WelcomeInstructions = styled(RainbowText)`
   margin-top: 1.5rem;
   line-height: 2.75rem;
+  ${({ theme }) =>
+    theme.name === "light" &&
+    css`
+      color: ${theme.colors?.text[200]};
+    `}
 `;
 
 export const TerminalAction = styled.button`

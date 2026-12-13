@@ -35,6 +35,7 @@ import {
   NavIndicator,
   PathCrumb,
   RouteStage,
+  SectionDivider,
 } from "./styles/Mobile.styled";
 
 const ArticleReader = lazy(() => import("./ArticleReader"));
@@ -345,6 +346,7 @@ function PortfolioShell({ navigation, compact }: Props) {
                   <h1>About</h1>
                 </BrowseHeading>
                 <About showGreeting={!compact} />
+                <SectionDivider />
                 <Contact />
               </section>
             )}

@@ -51,6 +51,7 @@ function TerminalComposer({ inputRef, touchMode = false }: Props) {
   const [menuDismissed, setMenuDismissed] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const composing = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const pendingCaret = useRef<{ value: string; position: number } | null>(null);
   const { caret, refreshCaret } = useBlockCaret(inputRef);
 
@@ -127,17 +128,45 @@ function TerminalComposer({ inputRef, touchMode = false }: Props) {
     setBrowsing(false);
   };
   const dismissPanel = () => {
+    let closed = false;
     if (showHelp) {
       setShowHelp(false);
-      return true;
+      closed = true;
     }
     if (menuOpen) {
       setMenuDismissed(true);
       setBrowsing(false);
-      return true;
+      closed = true;
     }
-    return false;
+    return closed;
   };
+
+  useEffect(() => {
+    if (!menuOpen && !showHelp) return;
+    const handleDocumentKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      if (showHelp) setShowHelp(false);
+      if (menuOpen) {
+        setMenuDismissed(true);
+        setBrowsing(false);
+      }
+    };
+    const handlePointerDown = (event: PointerEvent | MouseEvent) => {
+      if (!menuOpen) return;
+      const target = event.target;
+      if (target instanceof Node && !formRef.current?.contains(target)) {
+        setMenuDismissed(true);
+        setBrowsing(false);
+      }
+    };
+    document.addEventListener("keydown", handleDocumentKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleDocumentKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [menuOpen, showHelp]);
   const navigateHistory = (direction: "up" | "down") => {
     useTerminalStore.getState().navigateHistory(direction);
     setMenuDismissed(true);
@@ -179,7 +208,7 @@ function TerminalComposer({ inputRef, touchMode = false }: Props) {
   };
 
   return (
-    <Form onSubmit={submit} aria-label="Terminal prompt">
+    <Form ref={formRef} onSubmit={submit} aria-label="Terminal prompt">
       <ClaudeInputContainer>
         {menuOpen && (
           <CommandsList
@@ -229,7 +258,7 @@ function TerminalComposer({ inputRef, touchMode = false }: Props) {
               value={inputVal}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Ask about me, or / for commands"
+              placeholder="Type / for commands, or try /about, /projects, /blogs"
               aria-describedby="terminal-hint"
               aria-controls={menuOpen ? "terminal-commands" : undefined}
               aria-autocomplete="list"

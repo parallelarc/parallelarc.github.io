@@ -255,7 +255,10 @@ describe("Terminal integration", () => {
     const blog = await screen.findByRole("region", { name: "Blog" });
     expect(
       await within(blog).findByRole("link", { name: /Podcast notes/ })
-    ).toHaveAttribute("href", "https://github.com/owner/repo/issues/1");
+    ).toHaveAttribute("href", "#/blogs/1");
+    expect(
+      within(blog).getByRole("link", { name: /Podcast notes/ })
+    ).toHaveAttribute("target", "_blank");
     expect(
       within(blog).queryByRole("link", { name: /Engineering notes/ })
     ).not.toBeInTheDocument();
@@ -287,5 +290,24 @@ describe("Terminal integration", () => {
       screen.getByRole("textbox", { name: "Command" })
     ).toBeInTheDocument();
     expect(window.location.hash).toBe("#/terminal");
+  });
+
+  it("runs /help, supports the /blog alias, and suggests close commands on typos", async () => {
+    const { user, input } = await setup();
+    await user.type(input, "/help{Enter}");
+    expect(await screen.findByTestId("help")).toBeInTheDocument();
+
+    await user.type(input, "/abotu{Enter}");
+    expect(
+      await screen.findByText("command not found: /abotu")
+    ).toBeInTheDocument();
+    const notFound = screen.getByTestId("not-found-0");
+    await user.click(within(notFound).getByRole("button", { name: "/about" }));
+    expect(await screen.findByTestId("about")).toBeInTheDocument();
+
+    await user.type(input, "/blog{Enter}");
+    expect(
+      await screen.findByRole("region", { name: "Blog" })
+    ).toBeInTheDocument();
   });
 });

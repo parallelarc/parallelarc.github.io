@@ -72,3 +72,19 @@ it("loads a separate body before restoring scroll and supports retry", async () 
   expect(await screen.findByText("Lazy-loaded article")).toBeInTheDocument();
   expect(ready).toHaveBeenCalled();
 });
+
+it("deduplicates a leading markdown H1 when it matches the article title", () => {
+  render(
+    <ArticleReader
+      post={{
+        ...post,
+        title: "Duplicate Title",
+        content: "# Duplicate Title\n\nBody paragraph.",
+      }}
+      onBack={vi.fn()}
+      onReady={vi.fn()}
+    />
+  );
+  expect(screen.getAllByText("Duplicate Title")).toHaveLength(1);
+  expect(screen.getByText("Body paragraph.")).toBeInTheDocument();
+});

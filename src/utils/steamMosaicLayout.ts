@@ -40,6 +40,7 @@ export interface CascadeRow {
 // First 5 rows hold exactly 20 games in a balanced, flush pyramid.
 export const CASCADE_TIER_SIZES = [2, 3, 4, 5, 6] as const;
 export const DEFAULT_VISIBLE_ROWS = 5;
+export const COMPACT_DEFAULT_VISIBLE_ROWS = 7;
 
 export function getGameKey(game: SteamGame): string {
   if (game.id) return game.id;
@@ -105,6 +106,46 @@ export function buildCascadingRows(games: SteamGame[]): CascadeRow[] {
       });
       tailCursor += size;
     }
+  }
+
+  return rows;
+}
+
+/**
+ * Compact mobile layout (<480px): 2-tile hero row followed by balanced 2- or
+ * 3-tile flush rows so no row wraps into orphan tiles or leaves empty gaps.
+ * First 7 rows (2 + 6*3) hold exactly 20 games, matching desktop initial count.
+ */
+export function buildCompactMosaicRows(games: SteamGame[]): CascadeRow[] {
+  if (games.length === 0) return [];
+  const sorted = sortGamesByWeight(games).map(game => ({
+    key: getGameKey(game),
+    game,
+  }));
+
+  if (sorted.length <= 3) {
+    return [{ rowIndex: 0, items: sorted }];
+  }
+
+  const rows: CascadeRow[] = [
+    {
+      rowIndex: 0,
+      items: sorted.slice(0, 2),
+    },
+  ];
+  const tail = sorted.slice(2);
+  const rowCount = Math.ceil(tail.length / 3);
+  const baseSize = Math.floor(tail.length / rowCount);
+  const extraRows = tail.length % rowCount;
+  let cursor = 0;
+
+  for (let i = 0; i < rowCount; i += 1) {
+    const size = baseSize + (i < extraRows ? 1 : 0);
+    rows.push({
+      rowIndex: rows.length,
+      items: tail.slice(cursor, cursor + size),
+    });
+    cursor += size;
   }
 
   return rows;

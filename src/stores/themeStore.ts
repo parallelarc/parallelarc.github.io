@@ -21,6 +21,12 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     const localThemeName = getFromLS("tsn-theme");
     if (localThemeName === "light" || localThemeName === "dark") {
       set({ theme: themes[localThemeName] });
+    } else if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: light)").matches
+    ) {
+      set({ theme: themes.light });
     }
     set({ themeLoaded: true });
   },

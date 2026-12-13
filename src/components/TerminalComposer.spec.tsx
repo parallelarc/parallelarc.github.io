@@ -155,4 +155,24 @@ describe("Terminal composer", () => {
     await user.keyboard("{Shift>}{Enter}{/Shift}line two");
     expect(input.value).toBe("line one\nline two");
   });
+
+  it("closes the help panel with Escape after clicking the ? help button, and closes commands on outside click", async () => {
+    const { user } = setup();
+    const helpBtn = screen.getByRole("button", { name: "Keyboard shortcuts" });
+    await user.click(helpBtn);
+    expect(
+      screen.getByLabelText("Keyboard shortcuts", { selector: "div" })
+    ).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(
+      screen.queryByLabelText("Keyboard shortcuts", { selector: "div" })
+    ).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Browse commands" }));
+    expect(
+      screen.getByRole("listbox", { name: "Commands" })
+    ).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole("listbox", { name: "Commands" })).toBeNull();
+  });
 });

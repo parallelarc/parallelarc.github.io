@@ -37,6 +37,8 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
       <div className="info-section">
         <FoxTrigger
           type="button"
+          $variant="desktop"
+          data-fox-trigger="desktop"
           onClick={() => runCommand("/fox")}
           aria-label="Open fox gallery"
           title="Psst… click for foxes"
@@ -57,6 +59,8 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
         <PreWrapper>
           <FoxTrigger
             type="button"
+            $variant="mobile"
+            data-fox-trigger="mobile"
             onClick={() => runCommand("/fox")}
             aria-label="Open fox gallery"
             title="Psst… click for foxes"
@@ -107,6 +111,8 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
       <div className="illu-section">
         <FoxTrigger
           type="button"
+          $variant="illustration"
+          data-fox-trigger="illustration"
           onClick={() => runCommand("/fox")}
           aria-label="Open fox gallery"
           title="Psst… click for foxes"

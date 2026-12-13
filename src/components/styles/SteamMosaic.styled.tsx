@@ -53,12 +53,40 @@ export const SteamCascadeRow = styled.div<{ $columns: number }>`
   grid-template-columns: repeat(${({ $columns }) => $columns}, minmax(0, 1fr));
   gap: 3px;
   width: 100%;
+`;
 
-  @media (max-width: 479px) {
-    grid-template-columns: repeat(
-      ${({ $columns }) => Math.min($columns, 3)},
-      minmax(0, 1fr)
-    );
+export const SteamTileCaption = styled.span`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 16px 7px 5px;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  text-align: left;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(
+    to top,
+    rgba(8, 12, 18, 0.88) 0%,
+    rgba(8, 12, 18, 0.45) 62%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s ease;
+
+  @media (hover: none) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    transform: none;
   }
 `;
 
@@ -152,12 +180,22 @@ export const SteamTileButton = styled.button`
     ${PerfectCornerBadge} {
       transform: scale(1.12) rotate(-6deg);
     }
+
+    ${SteamTileCaption} {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   &:focus-visible {
     z-index: 4;
     outline: 2px solid ${({ theme }) => theme.colors?.primary};
     outline-offset: -2px;
+
+    ${SteamTileCaption} {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

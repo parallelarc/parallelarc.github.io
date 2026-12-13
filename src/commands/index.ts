@@ -5,6 +5,7 @@ import Welcome from "./welcome";
 import Blog from "./blog";
 import Clear from "./clear";
 import Fox from "./fox";
+import Help from "./help";
 import type { Command } from "../types/command";
 
 export const commands: Command[] = [
@@ -39,6 +40,11 @@ export const commands: Command[] = [
     name: "fox",
     description: "open the fox gallery",
     component: Fox,
+  },
+  {
+    name: "help",
+    description: "list available commands",
+    component: Help,
   },
   {
     name: "clear",

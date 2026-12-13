@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { BlogPost } from "../types/github";
 import { fetchBlogContent, formatDate } from "../utils/github";
 import {
   ArticleBody,
+  BackToTopButton,
   BrowseAction,
   ReaderFooter,
   ReaderHeader,
@@ -18,12 +20,31 @@ type Props = {
   onRefresh?: () => Promise<void>;
 };
 
+function normalizeHeading(text: string): string {
+  return text.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function stripDuplicateLeadingTitle(markdown: string, title: string): string {
+  const match = markdown.match(/^\uFEFF?\s*#\s+([^\n]+)(?:\r?\n|$)/);
+  if (!match) return markdown;
+  const heading = match[1].replace(/\s+#+\s*$/, "");
+  if (normalizeHeading(heading) !== normalizeHeading(title)) return markdown;
+  return markdown.slice(match[0].length).replace(/^\s+/, "");
+}
+
 function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
   const [content, setContent] = useState<string | null>(
     post.contentUrl ? null : post.content
   );
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
+    "idle"
+  );
+  const [copyStatus, setCopyStatus] = useState("");
+  const copyTimerRef = useRef<number | null>(null);
+  const [progress, setProgress] = useState(0);
+
   useEffect(() => {
     let active = true;
     setError(false);
@@ -39,11 +60,18 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
       active = false;
     };
   }, [post, attempt]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   useLayoutEffect(() => {
     if (content !== null) onReady();
   }, [content, onReady]);
-  const [copyStatus, setCopyStatus] = useState("");
-  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const updateProgress = () => {
@@ -64,17 +92,36 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
     };
   }, [content]);
 
+  const renderedBody = useMemo(
+    () =>
+      content === null ? null : stripDuplicateLeadingTitle(content, post.title),
+    [content, post.title]
+  );
+
+  const articleLang = useMemo(() => {
+    const sample = `${post.title} ${(renderedBody ?? "").slice(0, 200)}`;
+    return /[\u4e00-\u9fff]/.test(sample) ? "zh-CN" : "en";
+  }, [post.title, renderedBody]);
+
   const copyLink = async () => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
     try {
       await navigator.clipboard.writeText(window.location.href);
+      setCopyState("copied");
       setCopyStatus("Link copied");
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopyState("idle");
+      }, 2000);
     } catch {
+      setCopyState("error");
       setCopyStatus("Copy the link from your browser’s address bar.");
     }
   };
 
   return (
-    <article data-testid="article-reader" lang="zh-CN">
+    <article data-testid="article-reader" lang={articleLang}>
       <ReadingProgress $progress={progress} aria-hidden="true" />
       <ReaderHeader>
         <div>
@@ -84,8 +131,13 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
             </span>
             Back to blog
           </BrowseAction>
-          <BrowseAction type="button" $pill onClick={() => void copyLink()}>
-            Copy link
+          <BrowseAction
+            type="button"
+            $pill
+            aria-label="Copy link"
+            onClick={() => void copyLink()}
+          >
+            {copyState === "copied" ? "✓ Copied" : "Copy link"}
           </BrowseAction>
         </div>
         <h1>{post.title}</h1>
@@ -95,7 +147,14 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
             .filter(label => label.toLowerCase() !== "blog")
             .join(" / ") || "Post"}
         </p>
-        {copyStatus && <p role="status">{copyStatus}</p>}
+        {copyStatus && (
+          <p
+            role="status"
+            className={copyState === "error" ? undefined : "sr-only"}
+          >
+            {copyStatus}
+          </p>
+        )}
       </ReaderHeader>
       {error ? (
         <div>
@@ -112,7 +171,7 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
             [retry]
           </BrowseAction>
         </div>
-      ) : content === null ? (
+      ) : renderedBody === null ? (
         <p role="status">Loading article…</p>
       ) : (
         <ArticleBody>
@@ -152,7 +211,7 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
               ),
             }}
           >
-            {content}
+            {renderedBody}
           </ReactMarkdown>
         </ArticleBody>
       )}
@@ -169,6 +228,20 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
           View on GitHub ↗
         </BrowseAction>
       </ReaderFooter>
+      {typeof document !== "undefined" &&
+        createPortal(
+          <BackToTopButton
+            type="button"
+            $pill
+            $visible={progress > 0.12}
+            aria-label="Back to top"
+            tabIndex={progress > 0.12 ? 0 : -1}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          >
+            ↑ Top
+          </BackToTopButton>,
+          document.body
+        )}
     </article>
   );
 }

@@ -7,7 +7,7 @@ const GlobalStyle = createGlobalStyle<{ theme: DefaultTheme }>`
   *, ::before, ::after {
     border-width: 0;
     border-style: solid;
-    border-color: theme('borderColor.DEFAULT', currentColor);
+    border-color: currentColor;
   }
 
   blockquote, dl, dd, h1, h2, h3,
@@ -52,15 +52,44 @@ const GlobalStyle = createGlobalStyle<{ theme: DefaultTheme }>`
     }
   }
 
-  /* ===== Hide Scroll Bars ===== */
+  /* ===== Subtle Scroll Bars ===== */
   * {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox on touch / default */
+    -ms-overflow-style: none;
   }
-  /* Chrome, Safari, Opera */
   ::-webkit-scrollbar {
     display: none;
     width: 0;
+    height: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors?.text[100]} 22%, transparent) transparent`};
+    }
+
+    ::-webkit-scrollbar {
+      display: block;
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors?.text[100]} 20%, transparent)`};
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: ${({ theme }) =>
+        `color-mix(in srgb, ${theme.colors?.text[100]} 36%, transparent)`};
+    }
   }
 
   input[type=text] {

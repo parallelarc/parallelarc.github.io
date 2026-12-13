@@ -118,12 +118,13 @@ function Blog() {
     [totalPages, setCurrentPage]
   );
 
-  // Post select handler - open in new tab
+  // Post select handler - open onsite reader in a new tab without leaving terminal
   const handlePostSelect = useCallback(
     (index: number) => {
       const post = currentPosts[index];
       if (post) {
-        window.open(post.url, "_blank", "noopener,noreferrer");
+        const readerUrl = `${window.location.pathname}${window.location.search}#/blogs/${post.number}`;
+        window.open(readerUrl, "_blank", "noopener,noreferrer");
       }
     },
     [currentPosts]
@@ -283,7 +284,7 @@ function Blog() {
                 return (
                   <TuiUnifiedItem
                     key={post.id}
-                    href={post.url}
+                    href={`#/blogs/${post.number}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     $focused={isFocused}
@@ -301,7 +302,8 @@ function Blog() {
                     </TuiFocusIndicator>
                     <TuiPostContent>
                       <TuiPostTitle>
-                        {startIndex + index + 1}. {post.title}
+                        {startIndex + index + 1}. {post.title}{" "}
+                        <span aria-hidden="true">↗</span>
                       </TuiPostTitle>
                       <TuiPostMeta as="time" dateTime={post.createdAt}>
                         {formatRelativeTime(post.createdAt)}
