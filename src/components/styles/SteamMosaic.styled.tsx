@@ -2,51 +2,17 @@ import styled, { keyframes } from "styled-components";
 
 const trophySheen = keyframes`
   0%, 72% {
-    transform: translateX(-160%) rotate(28deg);
+    transform: translate3d(-180%, 0, 0) rotate(28deg);
     opacity: 0;
   }
 
   78% {
-    opacity: 0.85;
+    opacity: 0.78;
   }
 
-  94% {
-    transform: translateX(180%) rotate(28deg);
+  94%, 100% {
+    transform: translate3d(240%, 0, 0) rotate(28deg);
     opacity: 0;
-  }
-
-  100% {
-    transform: translateX(180%) rotate(28deg);
-    opacity: 0;
-  }
-`;
-
-const trophyGlow = keyframes`
-  0%, 100% {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65),
-      0 0 8px rgba(251, 191, 36, 0.22);
-  }
-
-  50% {
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65),
-      0 0 14px rgba(251, 191, 36, 0.44);
-  }
-`;
-
-const trophyHeroEnter = keyframes`
-  0% {
-    opacity: 0;
-    transform: scale(0.55) rotate(-14deg);
-  }
-
-  65% {
-    opacity: 1;
-    transform: scale(1.08) rotate(3deg);
-  }
-
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
   }
 `;
 
@@ -113,10 +79,10 @@ export const PerfectCornerBadge = styled.span`
   );
   border: 1px solid rgba(251, 191, 36, 0.78);
   color: #fbbf24;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 10px rgba(251, 191, 36, 0.28);
   overflow: hidden;
   pointer-events: none;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: ${trophyGlow} 4.2s ease-in-out infinite;
 
   &::after {
     content: "";
@@ -129,7 +95,10 @@ export const PerfectCornerBadge = styled.span`
       rgba(254, 243, 199, 0.7),
       transparent
     );
-    animation: ${trophySheen} 5.6s ease-in-out infinite;
+    opacity: 0;
+    transform: translate3d(-180%, 0, 0) rotate(28deg);
+    will-change: transform, opacity;
+    animation: ${trophySheen} 5.6s ease-in-out infinite both;
     pointer-events: none;
   }
 
@@ -144,7 +113,6 @@ export const PerfectCornerBadge = styled.span`
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-    animation: none;
 
     &::after {
       display: none;
@@ -340,9 +308,8 @@ export const PerfectHeroBadge = styled.span`
   );
   border: 1.5px solid rgba(251, 191, 36, 0.85);
   color: #fbbf24;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65), 0 0 12px rgba(251, 191, 36, 0.32);
   pointer-events: none;
-  animation: ${trophyHeroEnter} 0.48s cubic-bezier(0.22, 1, 0.36, 1) both,
-    ${trophyGlow} 4.2s ease-in-out 0.5s infinite;
 
   svg {
     position: relative;
@@ -351,10 +318,6 @@ export const PerfectHeroBadge = styled.span`
     height: 16px;
     display: block;
     filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.6));
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
   }
 `;
 
@@ -376,7 +339,10 @@ export const PerfectHeroSheen = styled.span`
       rgba(254, 243, 199, 0.75),
       transparent
     );
-    animation: ${trophySheen} 5.2s ease-in-out 0.6s infinite;
+    opacity: 0;
+    transform: translate3d(-180%, 0, 0) rotate(28deg);
+    will-change: transform, opacity;
+    animation: ${trophySheen} 5.2s ease-in-out 0.4s infinite both;
   }
 
   @media (prefers-reduced-motion: reduce) {
