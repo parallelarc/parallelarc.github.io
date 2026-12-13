@@ -32,10 +32,11 @@ import {
   GameDetailHeader,
   GameDetailHero,
   GameDetailMetaList,
-  GameDetailNav,
   GameDetailTag,
   PerfectCornerBadge,
   PerfectDetailTag,
+  PerfectHeroBadge,
+  PerfectHeroSheen,
   SteamActionLink,
   SteamCascadeRow,
   SteamFooter,
@@ -137,25 +138,19 @@ function computeFlipTransform(
 }
 
 function GameDetailModal({
-  games,
-  initialKey,
+  game,
+  gameKey,
   getTileRect,
   onClose,
 }: {
-  games: SteamGame[];
-  initialKey: string;
+  game: SteamGame;
+  gameKey: string;
   getTileRect: (key: string) => DOMRect | null;
   onClose: () => void;
 }) {
-  const initialIndex = Math.max(
-    0,
-    games.findIndex(item => getGameKey(item) === initialKey)
-  );
-  const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [phase, setPhase] = useState<"entering" | "open" | "closing">(
     "entering"
   );
-  const game = games[activeIndex];
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closingRef = useRef(false);
   const closeTimerRef = useRef<number | null>(null);
@@ -165,9 +160,6 @@ function GameDetailModal({
       : null
   );
   const titleId = useId();
-
-  const move = (step: number) =>
-    setActiveIndex(index => (index + step + games.length) % games.length);
 
   const requestClose = useCallback(() => {
     if (closingRef.current) return;
@@ -185,8 +177,7 @@ function GameDetailModal({
       return;
     }
 
-    const currentKey = game ? getGameKey(game) : initialKey;
-    const targetRect = getTileRect(currentKey);
+    const targetRect = getTileRect(gameKey);
     const targetTransform = computeFlipTransform(targetRect, dialogRect);
 
     setPhase("closing");
@@ -197,7 +188,7 @@ function GameDetailModal({
     closeTimerRef.current = window.setTimeout(() => {
       onClose();
     }, CLOSE_DURATION_MS);
-  }, [game, getTileRect, initialKey, onClose]);
+  }, [gameKey, getTileRect, onClose]);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -212,7 +203,7 @@ function GameDetailModal({
     let raf2 = 0;
 
     if (shouldAnimate) {
-      const originRect = getTileRect(initialKey);
+      const originRect = getTileRect(gameKey);
       dialog.style.transition = "none";
       dialog.style.transform = computeFlipTransform(originRect, dialogRect);
       dialog.style.opacity = "0.2";
@@ -243,14 +234,9 @@ function GameDetailModal({
       document.body.style.overflow = previousOverflow;
       openerRef.current?.focus({ preventScroll: true });
     };
-  }, [getTileRect, initialKey]);
+  }, [gameKey, getTileRect]);
 
-  if (!game) return null;
-
-  const platformLabel =
-    game.source === "steam-family"
-      ? "Steam · Family Shared"
-      : game.platform || "Steam";
+  const platformLabel = game.platform || "Steam";
   const achievementStats = getAchievementStats(game);
 
   return createPortal(
@@ -267,19 +253,20 @@ function GameDetailModal({
       }}
       onKeyDown={event => {
         event.stopPropagation();
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
-        if (
-          games.length > 1 &&
-          (event.key === "ArrowLeft" || event.key === "ArrowRight")
-        ) {
-          event.preventDefault();
-          move(event.key === "ArrowLeft" ? -1 : 1);
-        }
       }}
     >
-      <GameDetailContent key={getGameKey(game)}>
+      <GameDetailContent>
         <GameDetailHero>
           <img src={game.imageUrl} alt={game.name} />
+          {achievementStats?.isPerfect && (
+            <PerfectHeroBadge
+              aria-hidden="true"
+              data-testid="detail-perfect-badge"
+            >
+              <PerfectHeroSheen />
+              <FaTrophy />
+            </PerfectHeroBadge>
+          )}
         </GameDetailHero>
         <GameDetailBody>
           <GameDetailHeader>
@@ -314,28 +301,8 @@ function GameDetailModal({
             )}
           </GameDetailMetaList>
 
-          <GameDetailActions>
-            {games.length > 1 ? (
-              <GameDetailNav>
-                <GameDetailButton
-                  type="button"
-                  aria-label="Previous game"
-                  onClick={() => move(-1)}
-                >
-                  ← Prev
-                </GameDetailButton>
-                <GameDetailButton
-                  type="button"
-                  aria-label="Next game"
-                  onClick={() => move(1)}
-                >
-                  Next →
-                </GameDetailButton>
-              </GameDetailNav>
-            ) : (
-              <span />
-            )}
-            {game.storeUrl && (
+          {game.storeUrl && (
+            <GameDetailActions>
               <SteamActionLink
                 href={game.storeUrl}
                 target="_blank"
@@ -343,8 +310,8 @@ function GameDetailModal({
               >
                 {formatStoreLinkLabel(game)}
               </SteamActionLink>
-            )}
-          </GameDetailActions>
+            </GameDetailActions>
+          )}
         </GameDetailBody>
       </GameDetailContent>
     </GameDetailDialog>,
@@ -392,6 +359,13 @@ export default function SteamMosaic({
   const allRows = useMemo(
     () => buildCascadingRows(orderedGames),
     [orderedGames]
+  );
+  const openGame = useMemo(
+    () =>
+      openGameKey
+        ? orderedGames.find(item => getGameKey(item) === openGameKey) ?? null
+        : null,
+    [openGameKey, orderedGames]
   );
 
   // Graceful fallback to the existing static collage when live JSON is absent.
@@ -494,10 +468,10 @@ export default function SteamMosaic({
         </SteamFooter>
       )}
 
-      {openGameKey && (
+      {openGame && openGameKey && (
         <GameDetailModal
-          games={orderedGames}
-          initialKey={openGameKey}
+          game={openGame}
+          gameKey={openGameKey}
           getTileRect={getTileRect}
           onClose={() => setOpenGameKey(null)}
         />

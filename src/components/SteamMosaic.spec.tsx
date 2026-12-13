@@ -137,27 +137,56 @@ describe("SteamMosaic", () => {
     expect(within(dialog).getByText("97,487 reviews")).toBeInTheDocument();
     expect(within(dialog).getByText("My rating: 9.5/10")).toBeInTheDocument();
     expect(within(dialog).getByText("Perfect Game")).toBeInTheDocument();
+    expect(
+      within(dialog).getByTestId("detail-perfect-badge")
+    ).toBeInTheDocument();
     expect(within(dialog).queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("button", { name: "Previous game" })
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("button", { name: "Next game" })
+    ).not.toBeInTheDocument();
     expect(
       within(dialog).getByRole("link", { name: /Open on Steam/ })
     ).toHaveAttribute("href", "https://store.steampowered.com/app/219740/");
 
-    await user.click(within(dialog).getByRole("button", { name: "Next game" }));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Close game details" })
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Inspect The Legend of Zelda: Tears of the Kingdom",
+      })
+    );
+    const switchDialog = screen.getByRole("dialog");
     expect(
-      within(dialog).getByText("The Legend of Zelda: Tears of the Kingdom")
+      within(switchDialog).getByText(
+        "The Legend of Zelda: Tears of the Kingdom"
+      )
     ).toBeInTheDocument();
-    expect(within(dialog).getByText("Nintendo Switch")).toBeInTheDocument();
-    expect(within(dialog).queryByText("Perfect Game")).not.toBeInTheDocument();
-    expect(within(dialog).queryByRole("progressbar")).not.toBeInTheDocument();
     expect(
-      within(dialog).getByRole("link", { name: /Open on Nintendo Switch/ })
+      within(switchDialog).getByText("Nintendo Switch")
+    ).toBeInTheDocument();
+    expect(
+      within(switchDialog).queryByText("Perfect Game")
+    ).not.toBeInTheDocument();
+    expect(
+      within(switchDialog).queryByTestId("detail-perfect-badge")
+    ).not.toBeInTheDocument();
+    expect(
+      within(switchDialog).getByRole("link", {
+        name: /Open on Nintendo Switch/,
+      })
     ).toHaveAttribute(
       "href",
       "https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/"
     );
 
     await user.click(
-      within(dialog).getByRole("button", { name: "Close game details" })
+      within(switchDialog).getByRole("button", { name: "Close game details" })
     );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

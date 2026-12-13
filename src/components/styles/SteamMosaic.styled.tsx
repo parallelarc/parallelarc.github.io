@@ -1,4 +1,54 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
+
+const trophySheen = keyframes`
+  0%, 72% {
+    transform: translateX(-160%) rotate(28deg);
+    opacity: 0;
+  }
+
+  78% {
+    opacity: 0.85;
+  }
+
+  94% {
+    transform: translateX(180%) rotate(28deg);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(180%) rotate(28deg);
+    opacity: 0;
+  }
+`;
+
+const trophyGlow = keyframes`
+  0%, 100% {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65),
+      0 0 8px rgba(251, 191, 36, 0.22);
+  }
+
+  50% {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65),
+      0 0 14px rgba(251, 191, 36, 0.44);
+  }
+`;
+
+const trophyHeroEnter = keyframes`
+  0% {
+    opacity: 0;
+    transform: scale(0.55) rotate(-14deg);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+`;
 
 export const SteamMosaicSection = styled.div`
   margin-top: 0.75rem;
@@ -46,6 +96,62 @@ export const SteamCascadeRow = styled.div<{ $columns: number }>`
   }
 `;
 
+export const PerfectCornerBadge = styled.span`
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(
+    145deg,
+    rgba(28, 22, 10, 0.88),
+    rgba(12, 17, 23, 0.9)
+  );
+  border: 1px solid rgba(251, 191, 36, 0.78);
+  color: #fbbf24;
+  overflow: hidden;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: ${trophyGlow} 4.2s ease-in-out infinite;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(254, 243, 199, 0.7),
+      transparent
+    );
+    animation: ${trophySheen} 5.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  svg {
+    position: relative;
+    z-index: 1;
+    width: 11px;
+    height: 11px;
+    display: block;
+    filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.55));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    animation: none;
+
+    &::after {
+      display: none;
+    }
+  }
+`;
+
 export const SteamTileButton = styled.button`
   position: relative;
   width: 100%;
@@ -74,6 +180,10 @@ export const SteamTileButton = styled.button`
     z-index: 4;
     transform: scale(1.04);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+
+    ${PerfectCornerBadge} {
+      transform: scale(1.12) rotate(-6deg);
+    }
   }
 
   &:focus-visible {
@@ -87,35 +197,11 @@ export const SteamTileButton = styled.button`
 
     &:hover {
       transform: none;
+
+      ${PerfectCornerBadge} {
+        transform: none;
+      }
     }
-  }
-`;
-
-export const PerfectCornerBadge = styled.span`
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: linear-gradient(
-    145deg,
-    rgba(28, 22, 10, 0.88),
-    rgba(12, 17, 23, 0.9)
-  );
-  border: 1px solid rgba(251, 191, 36, 0.78);
-  color: #fbbf24;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 10px rgba(251, 191, 36, 0.28);
-  pointer-events: none;
-
-  svg {
-    width: 11px;
-    height: 11px;
-    display: block;
-    filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.55));
   }
 `;
 
@@ -223,6 +309,7 @@ export const GameDetailContent = styled.div`
 `;
 
 export const GameDetailHero = styled.div`
+  position: relative;
   width: 100%;
   aspect-ratio: 460 / 215;
   background: #0c1117;
@@ -233,6 +320,67 @@ export const GameDetailHero = styled.div`
     height: 100%;
     display: block;
     object-fit: cover;
+  }
+`;
+
+export const PerfectHeroBadge = styled.span`
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(
+    145deg,
+    rgba(36, 28, 12, 0.92),
+    rgba(12, 17, 23, 0.92)
+  );
+  border: 1.5px solid rgba(251, 191, 36, 0.85);
+  color: #fbbf24;
+  pointer-events: none;
+  animation: ${trophyHeroEnter} 0.48s cubic-bezier(0.22, 1, 0.36, 1) both,
+    ${trophyGlow} 4.2s ease-in-out 0.5s infinite;
+
+  svg {
+    position: relative;
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    display: block;
+    filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.6));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+export const PerfectHeroSheen = styled.span`
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(254, 243, 199, 0.75),
+      transparent
+    );
+    animation: ${trophySheen} 5.2s ease-in-out 0.6s infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
   }
 `;
 
@@ -301,15 +449,9 @@ export const GameDetailActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.5rem;
   padding-top: 0.25rem;
-`;
-
-export const GameDetailNav = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
 `;
 
 export const SteamActionLink = styled.a`
