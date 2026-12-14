@@ -16,11 +16,6 @@ const BaseOutputStyle = styled.div`
 
 export const OutputContainer = styled(BaseOutputStyle)``;
 
-export const Wrapper = styled.div`
-  margin-top: 0.25rem;
-  margin-bottom: 0.75rem;
-`;
-
 export const UsageDiv = styled(BaseOutputStyle)<{ marginY?: boolean }>`
   ${({ marginY }) =>
     marginY &&
@@ -29,6 +24,3 @@ export const UsageDiv = styled(BaseOutputStyle)<{ marginY?: boolean }>`
     margin-bottom: 1rem;
   `}
 `;
-
-// 导出基础样式供其他文件复用
-export { BaseOutputStyle };

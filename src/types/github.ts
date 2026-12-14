@@ -66,7 +66,6 @@ export interface CategoryStats {
 export interface GitHubConfig {
   owner: string;
   repo: string;
-  token?: string;
   labels?: string[];
   dataSource?: "api" | "static";
   staticUrl?: string;

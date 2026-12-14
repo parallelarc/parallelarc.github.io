@@ -1,10 +1,5 @@
 import styled from "styled-components";
 
-export const Wrapper = styled.span`
-  display: inline-block;
-  margin-right: 0.75rem;
-`;
-
 // Claude Code 风格的输入容器
 export const ClaudeInputContainer = styled.div`
   position: relative;

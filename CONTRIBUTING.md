@@ -44,8 +44,8 @@ place for a credential. Supply GitHub credentials only to the build process.
 | `VITE_GITHUB_BLOG_LABEL` | Required blog label; `blog`                                           |
 
 See `src/config/blog.ts` and `.env.local.example` for the
-implementation. Public GitHub Issues can be read without a browser token;
-avoid configuring `VITE_GITHUB_TOKEN` for the public site.
+implementation. Public GitHub Issues are read without a browser token;
+keep GitHub credentials in build-time secrets only.
 
 ### Editing content
 
@@ -185,10 +185,11 @@ Checked on 2026-11-14. Recheck before treating these results as current status.
 
 ## Deployment and delivery
 
-| Workflow / command                  | Trigger and responsibility                                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/deploy.yml`      | Push to `main` or manual dispatch; regenerate blog data, build, and deploy the frontend to GitHub Pages |
-| `.github/workflows/update-blog.yml` | Issue events / manual dispatch; request a deployment that regenerates blog assets                       |
+| Workflow / command                   | Trigger and responsibility                                                                           |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `.github/workflows/deploy.yml`       | Push to `main` or manual dispatch; regenerate blog and Steam data, build, and deploy to GitHub Pages |
+| `.github/workflows/update-blog.yml`  | Issue events / manual dispatch; request a deployment that regenerates blog assets                    |
+| `.github/workflows/update-steam.yml` | Weekly schedule / manual dispatch; request a deployment that regenerates Steam library data          |
 
 Blog updates dispatch the deployment workflow. The deploy job checks out the
 latest source, regenerates the index, article bodies, and search data, and

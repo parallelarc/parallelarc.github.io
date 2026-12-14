@@ -7,26 +7,16 @@ import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 // Parse owner/repo from environment variables
-const ownerEnv =
-  process.env.VITE_GITHUB_OWNER ||
-  process.env.BLOG_GITHUB_OWNER ||
-  "parallelarc";
-const repoEnv =
-  process.env.VITE_GITHUB_BLOG_REPO ||
-  process.env.BLOG_GITHUB_REPO ||
-  "parallelarc.github.io";
+const ownerEnv = process.env.BLOG_GITHUB_OWNER || "parallelarc";
+const repoEnv = process.env.BLOG_GITHUB_REPO || "parallelarc.github.io";
 
 // Handle both "owner" and "owner/repo" formats
 const [owner, repoName] = repoEnv.includes("/")
   ? repoEnv.split("/")
   : [ownerEnv, repoEnv];
 
-const label =
-  process.env.VITE_GITHUB_BLOG_LABEL || process.env.BLOG_GITHUB_LABEL || "blog";
-const token =
-  process.env.BLOG_GITHUB_TOKEN ||
-  process.env.GITHUB_TOKEN ||
-  process.env.VITE_GITHUB_TOKEN;
+const label = process.env.BLOG_GITHUB_LABEL || "blog";
+const token = process.env.BLOG_GITHUB_TOKEN || process.env.GITHUB_TOKEN;
 
 export async function fetchBlogSnapshot({
   owner,

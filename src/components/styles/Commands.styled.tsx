@@ -514,15 +514,6 @@ export const BlogToolbar = styled.div`
   font-size: 0.875rem;
 `;
 
-export const Pagination = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid ${({ theme }) => theme.colors?.text[300]};
-`;
-
 export const EmptyState = styled.div`
   padding: 2rem 1rem;
   text-align: center;

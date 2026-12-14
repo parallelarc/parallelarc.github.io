@@ -19,7 +19,6 @@ build
 .env
 .env.local
 .env.*.local
-.dev.vars
 *.local
 
 # Editor directories and files
@@ -33,12 +32,7 @@ build
 *.sln
 *.sw?
 
-# AI and development tools
-.serena
-INIT.md
-
 # Temporary documentation
-diffusion.md
 /plan/
 
 # Test coverage
@@ -50,10 +44,8 @@ coverage
 .parcel-cache
 .vite
 .turbo
-.wrangler
 
-# Generated blog assets
+# Generated site assets
 /public/blog/
-/public/blog.json
 /public/rss.xml
 /public/steam/

@@ -13,17 +13,11 @@ import type {
 /**
  * Create GitHub API request headers
  */
-export function createGitHubHeaders(token?: string): HeadersInit {
-  const headers: HeadersInit = {
+function createGitHubHeaders(): HeadersInit {
+  return {
     Accept: "application/vnd.github.v3+json",
     "Content-Type": "application/json",
   };
-
-  if (token) {
-    headers.Authorization = `token ${token}`;
-  }
-
-  return headers;
 }
 
 /**
@@ -32,8 +26,8 @@ export function createGitHubHeaders(token?: string): HeadersInit {
 export async function fetchIssues(
   config: GitHubConfig
 ): Promise<GitHubIssue[]> {
-  const { owner, repo, token } = config;
-  const headers = createGitHubHeaders(token);
+  const { owner, repo } = config;
+  const headers = createGitHubHeaders();
 
   let url = `https://api.github.com/repos/${owner}/${repo}/issues?state=open&per_page=100`;
 
@@ -49,9 +43,7 @@ export async function fetchIssues(
 
       if (!response.ok) {
         if (response.status === 403) {
-          throw new Error(
-            "GitHub API rate limit exceeded. Try again later or configure a Personal Access Token."
-          );
+          throw new Error("GitHub API rate limit exceeded. Try again later.");
         }
         if (response.status === 404) {
           throw new Error(
@@ -250,7 +242,7 @@ export async function fetchBlogPosts(
   config: GitHubConfig
 ): Promise<BlogPost[]> {
   if (config.dataSource === "static") {
-    const staticUrl = config.staticUrl || "/blog.json";
+    const staticUrl = config.staticUrl || "/blog/index.json";
     const posts = await readStaticBlogPosts(staticUrl);
     posts.sort(
       (a, b) =>
