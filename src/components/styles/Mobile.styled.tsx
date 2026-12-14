@@ -1,4 +1,4 @@
-import styled, { keyframes } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 import {
   AboutWrapper,
   ContactGallery,
@@ -35,6 +35,39 @@ const crumbEnter = keyframes`
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+`;
+
+const themeSunEnter = keyframes`
+  from {
+    opacity: 0;
+    transform: rotate(-42deg) scale(0.68);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+`;
+
+const themeMoonEnter = keyframes`
+  from {
+    opacity: 0;
+    transform: rotate(42deg) scale(0.68);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+`;
+
+const themeButtonRipple = keyframes`
+  from {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.05);
   }
 `;
 
@@ -86,11 +119,20 @@ export const BrowseHeader = styled.header<{ $terminal?: boolean }>`
   > div > span {
     flex: 1;
     min-width: 0;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    color: ${({ theme }) => theme.colors?.primary};
+  }
+
+  > div > span > span[data-vt="header-crumb"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 14px;
-    color: ${({ theme }) => theme.colors?.primary};
   }
 
   a,
@@ -175,17 +217,41 @@ export const NavIndicator = styled.span<{
   }
 `;
 
-export const PathCrumb = styled.span`
+export const PathCrumb = styled.span<{ $animate?: boolean }>`
   display: inline-block;
-  animation: ${crumbEnter} 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  ${({ $animate = true }) =>
+    $animate &&
+    css`
+      animation: ${crumbEnter} 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    `}
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
 `;
 
-export const RouteStage = styled.div`
-  animation: ${pageEnter} 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+export const RouteStage = styled.div<{ $animate?: boolean }>`
+  ${({ $animate = true }) =>
+    $animate &&
+    css`
+      animation: ${pageEnter} 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    `}
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+export const TerminalStage = styled.div<{ $animate?: boolean }>`
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  ${({ $animate = true }) =>
+    $animate &&
+    css`
+      animation: ${pageEnter} 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    `}
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -269,13 +335,16 @@ export const BrowseAction = styled.button<{
   $pill?: boolean;
   $muted?: boolean;
   $icon?: boolean;
+  $modeSwitch?: boolean;
 }>`
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   box-sizing: border-box;
   min-height: ${({ $pill, $icon }) => ($pill || $icon ? "34px" : "38px")};
+  min-width: ${({ $modeSwitch }) => ($modeSwitch ? "112px" : "0")};
   width: ${({ $icon }) => ($icon ? "34px" : "auto")};
   padding: ${({ $pill, $icon }) =>
     $icon ? "0" : $pill ? "0 13px" : "6px 10px"};
@@ -312,11 +381,35 @@ export const BrowseAction = styled.button<{
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  span[data-theme-ripple] {
+    position: absolute;
+    inset: -1px;
+    border-radius: 999px;
+    border: 1.5px solid ${({ theme }) => theme.colors?.primary};
+    pointer-events: none;
+    animation: ${themeButtonRipple} 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   span[data-theme-icon] {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     font-size: 14px;
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  span[data-theme-glyph] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  span[data-theme-glyph="sun"] {
+    animation: ${themeSunEnter} 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  span[data-theme-glyph="moon"] {
+    animation: ${themeMoonEnter} 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   &:focus-visible {
@@ -364,7 +457,8 @@ export const BrowseAction = styled.button<{
 
   @media (pointer: coarse) {
     min-height: 44px;
-    min-width: ${({ $icon }) => ($icon ? "44px" : "auto")};
+    min-width: ${({ $icon, $modeSwitch }) =>
+      $icon ? "44px" : $modeSwitch ? "108px" : "auto"};
     width: ${({ $icon }) => ($icon ? "44px" : "auto")};
   }
 
@@ -376,6 +470,14 @@ export const BrowseAction = styled.button<{
     &:hover:not(:disabled) span[data-glyph],
     &:hover:not(:disabled) span[data-theme-icon] {
       transform: none;
+    }
+    span[data-theme-glyph="sun"],
+    span[data-theme-glyph="moon"],
+    span[data-theme-ripple] {
+      animation: none;
+    }
+    span[data-theme-ripple] {
+      display: none;
     }
   }
 `;

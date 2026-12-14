@@ -5,6 +5,7 @@ import {
   useState,
   type MouseEvent,
 } from "react";
+import { flushSync } from "react-dom";
 
 export type BrowseSection =
   | "home"
@@ -88,7 +89,11 @@ export function useBrowseNavigation() {
         return;
       remember();
       current.current = next;
-      setRoute(next);
+      if (document.documentElement.dataset.modeSwitch) {
+        flushSync(() => setRoute(next));
+      } else {
+        setRoute(next);
+      }
     };
     window.addEventListener("popstate", sync);
     window.addEventListener("hashchange", sync);

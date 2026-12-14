@@ -1,0 +1,74 @@
+/* View Transitions circular reveal for light/dark theme switching.
+ * Percentage coordinates and radius keep the clip-path origin accurate across
+ * high-DPI (Retina) displays, including the very first transition after load.
+ */
+@keyframes theme-reveal-expand {
+  from {
+    clip-path: circle(
+      0% at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 50%)
+    );
+  }
+  to {
+    clip-path: circle(
+      var(--theme-reveal-r, 150%) at var(--theme-reveal-x, 50%)
+        var(--theme-reveal-y, 50%)
+    );
+  }
+}
+
+@keyframes theme-reveal-collapse {
+  from {
+    clip-path: circle(
+      var(--theme-reveal-r, 150%) at var(--theme-reveal-x, 50%)
+        var(--theme-reveal-y, 50%)
+    );
+  }
+  to {
+    clip-path: circle(
+      0% at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 50%)
+    );
+  }
+}
+
+html[data-theme-reveal]::view-transition-old(root),
+html[data-theme-reveal]::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+/* Dark -> Light ("Illuminate"): new light theme radiates outward from the toggle */
+html[data-theme-reveal="light"]::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+html[data-theme-reveal="light"]::view-transition-new(root) {
+  animation: theme-reveal-expand 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
+}
+
+/* Light -> Dark ("Eclipse"): old light theme folds back into the toggle, revealing night */
+html[data-theme-reveal="dark"]::view-transition-old(root) {
+  animation: theme-reveal-collapse 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
+}
+
+html[data-theme-reveal="dark"]::view-transition-new(root) {
+  animation: none;
+  z-index: 1;
+}
+
+/* Snapshot final target colors immediately instead of mid-fade CSS transitions */
+html[data-theme-reveal],
+html[data-theme-reveal] *,
+html[data-theme-reveal] *::before,
+html[data-theme-reveal] *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

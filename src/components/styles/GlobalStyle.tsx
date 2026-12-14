@@ -26,6 +26,8 @@ const GlobalStyle = createGlobalStyle<{ theme: DefaultTheme }>`
   }
 
   html {
+    --app-body-bg: ${({ theme }) => theme.colors?.body};
+    background-color: ${({ theme }) => theme.colors?.body};
     scroll-behavior: smooth;
   }
 

@@ -1,5 +1,6 @@
 import {
   lazy,
+  MouseEvent,
   Suspense,
   useEffect,
   useLayoutEffect,
@@ -11,6 +12,12 @@ import { commandRegistry } from "../core/CommandRegistry";
 import { useBlogData } from "../hooks/useBlogData";
 import type { BrowseNavigation } from "../hooks/useBrowseNavigation";
 import { useThemeStore } from "../stores/themeStore";
+import {
+  runModeTransition,
+  supportsModeViewTransition,
+  waitForHistoryCommit,
+} from "../utils/modeTransition";
+import { runThemeTransition } from "../utils/themeTransition";
 import BlogList from "./BlogList";
 import Welcome from "../commands/welcome";
 import About from "../commands/about";
@@ -36,6 +43,7 @@ import {
   PathCrumb,
   RouteStage,
   SectionDivider,
+  TerminalStage,
 } from "./styles/Mobile.styled";
 
 const ArticleReader = lazy(() => import("./ArticleReader"));
@@ -58,6 +66,58 @@ function PortfolioShell({ navigation, compact }: Props) {
   const { posts, loading, error, refresh } = useBlogData(BLOG_CONFIG);
   const theme = useThemeStore(state => state.theme);
   const cycleTheme = useThemeStore(state => state.cycleTheme);
+  const [themeSwitchCount, setThemeSwitchCount] = useState(0);
+  // Skip inner mount keyframes when a View Transition already animated the mode switch,
+  // preventing CSS animations from replaying once data-mode-switch is removed.
+  const routeKey = `${route.path}:${route.implicit ? "1" : "0"}`;
+  const modeSwitchPendingRef = useRef(false);
+  const [animRoute, setAnimRoute] = useState({ key: routeKey, skip: false });
+  if (animRoute.key !== routeKey) {
+    setAnimRoute({ key: routeKey, skip: modeSwitchPendingRef.current });
+    modeSwitchPendingRef.current = false;
+  }
+  const skipStageAnim = animRoute.skip;
+
+  const handleToggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
+    const nextTheme = theme.name === "dark" ? "light" : "dark";
+    runThemeTransition(
+      () => {
+        setThemeSwitchCount(count => count + 1);
+        cycleTheme();
+      },
+      nextTheme,
+      event.currentTarget
+    );
+  };
+
+  const handleToggleMode = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const useVT = supportsModeViewTransition();
+    if (useVT) {
+      modeSwitchPendingRef.current = true;
+    }
+    if (terminal) {
+      runModeTransition(() => {
+        if (window.history.state?.portfolioFrom) {
+          return waitForHistoryCommit(closeTerminal);
+        }
+        closeTerminal();
+      }, "to-browse");
+    } else {
+      runModeTransition(() => {
+        navigate(terminalHref);
+      }, "to-terminal");
+    }
+  };
   const post = posts.find(item => item.number === route.article);
   const terminal =
     route.section === "terminal" || (!compact && route.implicit === true);
@@ -173,13 +233,22 @@ function PortfolioShell({ navigation, compact }: Props) {
       $compact={compact}
       data-testid="browse-shell"
     >
-      <BrowseHeader $terminal={terminal}>
+      <BrowseHeader $terminal={terminal} data-vt="site-header">
         <div>
           <span>
-            ❯ <PathCrumb key={pathLabel}>{pathLabel}</PathCrumb>
+            <span data-vt="header-crumb">
+              ❯{" "}
+              <PathCrumb key={pathLabel} $animate={!skipStageAnim}>
+                {pathLabel}
+              </PathCrumb>
+            </span>
           </span>
           {!terminal && !compact && (
-            <BrowseHeaderNav ref={desktopNavRef} aria-label="Main navigation">
+            <BrowseHeaderNav
+              ref={desktopNavRef}
+              aria-label="Main navigation"
+              data-vt="header-nav"
+            >
               <NavIndicator
                 aria-hidden="true"
                 $left={navPill.left}
@@ -196,6 +265,7 @@ function PortfolioShell({ navigation, compact }: Props) {
                 href="https://github.com/parallelarc/parallelarc.github.io/blob/main/docs/READING_GUIDE.md"
                 target="_blank"
                 rel="noopener noreferrer"
+                data-vt="header-agents"
                 $muted
               >
                 For agents
@@ -203,7 +273,7 @@ function PortfolioShell({ navigation, compact }: Props) {
             )}
             <BrowseAction
               type="button"
-              onClick={cycleTheme}
+              onClick={handleToggleTheme}
               aria-label={
                 theme.name === "dark"
                   ? "Switch to light theme"
@@ -214,31 +284,67 @@ function PortfolioShell({ navigation, compact }: Props) {
                   ? "Switch to light theme"
                   : "Switch to dark theme"
               }
+              data-vt="theme-toggle"
               $muted
               $icon
             >
+              {themeSwitchCount > 0 && (
+                <span
+                  key={themeSwitchCount}
+                  data-theme-ripple
+                  aria-hidden="true"
+                />
+              )}
               <span data-theme-icon aria-hidden="true">
-                {theme.name === "dark" ? "☀" : "☾"}
+                <span
+                  key={theme.name}
+                  data-theme-glyph={
+                    themeSwitchCount > 0
+                      ? theme.name === "dark"
+                        ? "sun"
+                        : "moon"
+                      : undefined
+                  }
+                >
+                  {theme.name === "dark" ? (
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.85"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.85"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z" />
+                    </svg>
+                  )}
+                </span>
               </span>
             </BrowseAction>
             <BrowseAction
               as="a"
               href={terminalHref}
               aria-label={terminal ? "Back to browsing" : "Open terminal"}
+              data-vt="mode-switch"
               $pill
-              onClick={event => {
-                if (
-                  terminal &&
-                  event.button === 0 &&
-                  !event.metaKey &&
-                  !event.ctrlKey &&
-                  !event.shiftKey &&
-                  !event.altKey
-                ) {
-                  event.preventDefault();
-                  closeTerminal();
-                } else follow(event, terminalHref);
-              }}
+              $modeSwitch
+              onClick={handleToggleMode}
             >
               {terminal ? (
                 <>
@@ -261,7 +367,11 @@ function PortfolioShell({ navigation, compact }: Props) {
       </BrowseHeader>
       <BrowseMain $terminal={terminal}>
         {!terminal && (
-          <RouteStage key={`${route.section}-${route.article ?? ""}`}>
+          <RouteStage
+            data-route-stage
+            $animate={!skipStageAnim}
+            key={`${route.section}-${route.article ?? ""}`}
+          >
             {route.section === "home" && (
               <MobileHome>
                 <Welcome onCommand={openBrowseSection} />
@@ -380,7 +490,11 @@ function PortfolioShell({ navigation, compact }: Props) {
             )}
           </RouteStage>
         )}
-        {terminal && <Terminal embedded touchMode={compact} />}
+        {terminal && (
+          <TerminalStage data-terminal-stage $animate={!skipStageAnim}>
+            <Terminal embedded touchMode={compact} />
+          </TerminalStage>
+        )}
         {!terminal && (
           <BrowseFooter>
             <span>Foxiv · parallelarc.github.io</span>
@@ -395,7 +509,7 @@ function PortfolioShell({ navigation, compact }: Props) {
         )}
       </BrowseMain>
       {!terminal && compact && (
-        <BrowseNav aria-label="Main navigation">
+        <BrowseNav aria-label="Main navigation" data-vt="mobile-nav">
           <div>
             <MobileNavIndicator
               aria-hidden="true"
