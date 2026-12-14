@@ -1,95 +1,173 @@
-# Foxiv's Terminal Portfolio
+<div align="center">
 
-A personal website with a terminal interface and a click-first browsing mode.
-Built with React, TypeScript, Vite, styled-components, and Zustand.
+# Terminal Portfolio
 
-[Live site](https://parallelarc.github.io) · [简体中文](README.zh-CN.md) ·
-[Development guide](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
+**A dual-mode personal site engine — Claude Code-inspired terminal on desktop, click-first editorial browsing on mobile — powered by React, TypeScript & GitHub Issues.**
 
-## Using the site
+[![Live Site](https://img.shields.io/badge/Live-parallelarc.github.io-05CE91?style=flat-square)](https://parallelarc.github.io)
+[![Deploy](https://github.com/parallelarc/parallelarc.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/parallelarc/parallelarc.github.io/actions/workflows/deploy.yml)
+[![React 18 + Vite](https://img.shields.io/badge/Stack-React%2018%20·%20TypeScript%20·%20Vite%20·%20Zustand-1D2A35?style=flat-square)](#engineering-highlights)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-- **Browse:** open the blog, filter categories, load more posts, and read articles
-  without typing. Returning to the list retains its category and position.
-- **Terminal:** use commands, history, and completion.
-  The native text input supports selection, multiline editing, and IME input;
-  its block cursor blinks and reverses the colors of the character it covers.
-- **Switch modes explicitly:** use `>_ terminal` or `← browse` in the header.
-  Commands inside the terminal stay in the terminal.
-- **Project photos:** preview four images, then open the complete album. Swipe,
-  use arrow keys, or tap the controls to browse; close to return to your place.
-  Hover over the cover or viewer to switch photos with horizontal trackpad
-  gestures or a mouse drag. Vertical scrolling keeps working on the page.
+[Live Demo](https://parallelarc.github.io) · [简体中文](README.zh-CN.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [For Agents](docs/READING_GUIDE.md)
 
-Without a hash URL, compact screens start in browse mode and desktop screens
-start in terminal mode. Explicit links preserve the chosen mode:
+<br />
 
-| URL                      | Destination                       |
-| ------------------------ | --------------------------------- |
-| `#/`                     | Browse home, including on desktop |
-| `#/blogs`                | Blog list                         |
-| `#/blogs/<issue-number>` | Article reader                    |
-| `#/projects`             | Projects                          |
-| `#/about`                | About and contact                 |
-| `#/contact`              | Contact                           |
-| `#/terminal`             | Terminal on any screen size       |
+![Terminal mode in dark theme showing ASCII fox banner and Claude-style block-caret prompt](docs/assets/terminal-desktop.png)
 
-Interface copy is English. Article titles and bodies retain their original
-language.
+</div>
 
-## Local development
+---
 
-Use Node.js 20.19 or later in the 20.x line, matching the deployment workflows,
-and npm with the committed lockfile. Generate local blog assets with a build-time GitHub token in `GITHUB_TOKEN` or
-`BLOG_GITHUB_TOKEN`:
+## Visual Tour
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/browse-blogs-light.png" alt="Click-first browse mode in light theme showing blog search and category filters" />
+      <br />
+      <sub><b>Browse Mode (Light Theme)</b> — Zero-typing blog search, category pills, and instant hash routing</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/browse-steam-desktop.png" alt="Interactive cascading Steam game mosaic wall on the About page" />
+      <br />
+      <sub><b>Interactive Steam Mosaic</b> — Weighted cascading game wall with trophy detail modals &amp; weekly sync</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Engineering Highlights
+
+This repository powers [parallelarc.github.io](https://parallelarc.github.io), built with a strict separation between **personal content** (`src/content/siteData/`) and a **reusable interactive engine** you can fork or contribute to:
+
+- **Native `<textarea>` + Block-Caret Terminal** — Keeps real browser selection, multiline input (`Shift+Enter`), command history recall, fuzzy suggestions, and full CJK/IME composition while rendering a blinking color-reversing block cursor (`src/hooks/useBlockCaret.ts`).
+- **Dual Mode, Single Source of Truth** — Compact screens start in click-first browse mode (`#/`); desktop starts in terminal mode (`#/terminal`). Explicit header toggles (`>_ terminal` / `← browse`) switch modes cleanly without coupling command execution to hash navigation.
+- **Zero-CMS Static Blog + RSS 2.0** — Open GitHub Issues labeled `blog` compile at build time into a metadata index, content-hashed article bodies (`posts/<n>-<hash>.json`), on-demand full-text search data (`search-<hash>.json`), and `/rss.xml` — with live GitHub API fallback for zero-config local development.
+- **Interactive Media & Steam Mosaic** — A weighted cascading Steam game wall (`SteamMosaic`) refreshed weekly via GitHub Actions (with a static fallback when `STEAM_API_KEY` is unset), plus four-photo project albums and the `/fox` masonry gallery with horizontal trackpad/mouse-drag gestures, swipe support, and native `<dialog>` focus containment.
+- **Dark & Light Themes + PWA** — System-aware dark/light theme persistence and offline-ready PWA caching that keeps text endpoints (`/llms.txt`, `/rss.xml`) out of the app fallback.
+- **AI-Agent Friendly by Design** — Ships `/llms.txt`, `rel="describedby"`, a no-JS fallback, and [a dedicated reading guide](docs/READING_GUIDE.md) pointing agents directly to canonical GitHub Issues.
+
+---
+
+## 30-Second Quick Start
+
+Requires **Node.js 20.19+** (20.x line) and `npm`. **No API tokens are needed** to run and hack on the UI — dev mode automatically falls back to reading public GitHub Issues:
 
 ```bash
+git clone https://github.com/parallelarc/parallelarc.github.io.git
+cd parallelarc.github.io
 npm ci
-npm run blog:generate
-VITE_BLOG_DATA_SOURCE=static npm run dev
+npm run dev
 ```
 
-To build and preview using those generated assets:
+<details>
+<summary><b>Optional: Build with static blog snapshot &amp; Steam library data</b></summary>
+
+To mirror the GitHub Pages production pipeline locally:
 
 ```bash
+# 1. Generate public/blog/ and public/rss.xml (requires GITHUB_TOKEN or BLOG_GITHUB_TOKEN)
+npm run blog:generate
+
+# 2. (Optional) Generate public/steam/games.json (requires STEAM_API_KEY; skips cleanly if unset)
+npm run steam:generate
+
+# 3. Preview in static mode
 VITE_BLOG_DATA_SOURCE=static npm run build
 npm run preview
 ```
 
-`npm run build` uses the existing snapshot. Run `npm run blog:generate`
-explicitly to generate the metadata index, individual article bodies, and on-demand
-search data under `public/blog/`. Generated files are excluded from Git. See [configuration and verification](CONTRIBUTING.md).
+Generated files under `public/blog/`, `public/rss.xml`, and `public/steam/` are ignored by Git. See [CONTRIBUTING.md](CONTRIBUTING.md) for all environment variables and test commands.
 
-## Reading with agents
+</details>
 
-The header's **For agents** link opens the [GitHub reading guide](docs/READING_GUIDE.md).
-A short `/llms.txt` points to the guide, blog Issues, and repository. GitHub holds
-the original articles; the site does not generate separate article pages or
-Markdown copies. Existing hash links and both interactive modes remain available.
+---
 
-## Terminal commands
+## Make It Yours (Fork & Customize)
 
-| Command     | Description                                        |
-| ----------- | -------------------------------------------------- |
-| `/about`    | Personal introduction                              |
-| `/projects` | Projects                                           |
-| `/contact`  | Contact information                                |
-| `/blogs`    | Keyboard-accessible blog panel inside the terminal |
-| `/welcome`  | Welcome message and clickable commands             |
-| `/clear`    | Clear the terminal                                 |
+Because authored content is decoupled from the UI engine, you can turn a fork into your own portfolio in three steps:
 
-Recognized command names also work without `/`. Unregistered input displays an
-unknown-command message. `/` opens the command menu;
-`?` in an empty prompt opens shortcut help. `Enter` submits and `Shift+Enter`
-inserts a newline.
+1. **Swap authored content** in `src/content/siteData/` (`welcome.ts`, `about.ts`, `projects.ts`, `contact.ts`, `fox.ts`, `extraGames.json`) and replace images under `public/profile-media/`.
+2. **Point blog config to your repo** in `src/config/blog.ts` (or via `VITE_GITHUB_OWNER` / `VITE_GITHUB_BLOG_REPO` / `VITE_GITHUB_BLOG_LABEL`).
+3. **Enable GitHub Pages** (Source: GitHub Actions) and push to `main`. Optionally add `STEAM_API_KEY` and `STEAM_ID` repository secrets to enable the weekly Steam game wall sync.
+
+---
+
+## Commands & Hash Routes
+
+Without a hash, compact screens open in browse mode and desktops open in terminal mode. Explicit URLs preserve the chosen mode across resizes:
+
+<table>
+  <tr>
+    <td valign="top" width="50%">
+
+### Terminal Commands
+
+| Command     | Description                           |
+| ----------- | ------------------------------------- |
+| `/welcome`  | Welcome banner and clickable commands |
+| `/about`    | Bio, links, and Steam game mosaic     |
+| `/projects` | Projects with interactive photo album |
+| `/blogs`    | Keyboard-driven terminal blog panel   |
+| `/contact`  | Contact links and gallery             |
+| `/fox`      | Masonry fox photo gallery             |
+| `/help`     | List available commands               |
+| `/clear`    | Clear terminal history                |
+
+<sub>Commands also work without <code>/</code> (<code>blog</code> aliases <code>blogs</code>). Press <code>/</code> for the command menu, <code>?</code> on an empty prompt for shortcuts, <code>Enter</code> to run, and <code>Shift+Enter</code> for a newline.</sub>
+
+</td>
+    <td valign="top" width="50%">
+
+### Browse Routes & Feeds
+
+| Route                    | Destination                       |
+| ------------------------ | --------------------------------- |
+| `#/`                     | Browse home, including on desktop |
+| `#/blogs`                | Blog list with search & filters   |
+| `#/blogs/<issue-number>` | In-site Markdown article reader   |
+| `#/projects`             | Projects & photo albums           |
+| `#/about`                | About, contact & Steam mosaic     |
+| `#/contact`              | Contact                           |
+| `#/fox`                  | Fox photo gallery                 |
+| `#/terminal`             | Terminal on any screen size       |
+| `/rss.xml`               | RSS 2.0 blog feed                 |
+| `/llms.txt`              | Machine-readable agent index      |
+
+</td>
+  </tr>
+</table>
+
+---
+
+## Contributing & PR Ideas
+
+Pull requests, bug reports, and ideas that improve the shared engine are warmly welcome!
+
+### Great Areas to Contribute
+
+- **Terminal UX & Commands** — New interactive commands, autocomplete/fuzzy-match enhancements, keyboard shortcuts, or tricky CJK/IME & mobile-keyboard edge cases.
+- **Visual Craft & Accessibility** — Contrast/focus-ring polish, touch-target ergonomics, reduced-motion refinements, or subtle micro-interactions.
+- **Media & Data Pipelines** — Improvements to `SteamMosaic` layout/details, `PhotoViewer` trackpad/swipe gestures, RSS/search snapshot generation, or build-time scripts.
+- **Tests & Documentation** — Regression tests for routing, caret measurement, or content generators.
+
+### Quick Ground Rules
+
+- **Issues vs. Blog Posts**: This repository uses the `blog` label on GitHub Issues to publish blog articles. Please feel free to open Bug Reports or Feature Proposals as normal Issues — just **do not add the `blog` label**.
+- **Scope**: Contribute freely to engine code, components, hooks, scripts, tests, and docs; leave personal bio/project copy in `src/content/siteData/` untouched unless requested.
+- **Quality Checks**: Follow [Conventional Commits](CONTRIBUTING.md#commit-messages) and run `npm run test:once`, `npm run test:content`, and `npm run lint` before opening a PR.
+
+---
 
 ## Documentation
 
-| Document                             | Purpose                                                         |
-| ------------------------------------ | --------------------------------------------------------------- |
-| [AGENTS.md](AGENTS.md)               | Engineering principles, product constraints, and agent workflow |
-| [CONTRIBUTING.md](CONTRIBUTING.md)   | Setup, configuration, checks, UI review, and deployment         |
-| [Architecture](docs/ARCHITECTURE.md) | Entry points, state ownership, and content/data flow            |
+| Document                                       | Purpose                                                           |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| [CONTRIBUTING.md](CONTRIBUTING.md)             | First-PR walkthrough, env config, checks, UI review & deployment  |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)   | Directory map, state ownership, data pipelines & extension points |
+| [AGENTS.md](AGENTS.md)                         | Engineering principles, product contracts & agent workflow        |
+| [docs/READING_GUIDE.md](docs/READING_GUIDE.md) | Guide for AI agents reading published site and blog content       |
 
-The site deploys to [GitHub Pages](.github/workflows/deploy.yml) on pushes to
-`main` or manual dispatch. Issue changes request a deployment, which regenerates
-blog assets during the build.
+Deployed automatically to [GitHub Pages](.github/workflows/deploy.yml) on pushes to `main`, blog Issue updates ([`update-blog.yml`](.github/workflows/update-blog.yml)), and weekly Steam refreshes ([`update-steam.yml`](.github/workflows/update-steam.yml)).

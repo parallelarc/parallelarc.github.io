@@ -3,6 +3,22 @@
 The website uses React and native browser behavior for both browsing and terminal
 interaction.
 
+## Repository map
+
+```text
+src/
+├── commands/        # Terminal command definitions & views (/about, /blogs, /fox, ...)
+├── components/      # Shell, terminal composer, article reader, albums, Steam mosaic
+│   └── styles/      # styled-components primitives and dark/light theme tokens
+├── config/          # Shared blog and terminal configuration
+├── content/siteData/# Single source of truth for authored bio, projects, contact & media
+├── core/            # CommandRegistry (lookup, aliases, fuzzy suggestions)
+├── hooks/           # Hash navigation, block caret, keyboard shortcuts & photo gestures
+├── stores/          # Zustand stores (terminal, blog, theme)
+└── utils/           # GitHub/blog fetchers, Steam cascade layout & storage helpers
+scripts/             # Build-time static generators (blog + RSS, Steam library)
+```
+
 ## Entry points
 
 | Responsibility                            | Implementation                                                                                      |
@@ -13,6 +29,8 @@ interaction.
 | Shared browse/terminal shell              | `src/components/PortfolioShell.tsx`                                                                 |
 | Hash URLs and page scroll restoration     | `src/hooks/useBrowseNavigation.ts`                                                                  |
 | Blog article rendering                    | `src/components/ArticleReader.tsx`                                                                  |
+| Interactive Steam game wall               | `src/components/SteamMosaic.tsx`, `src/utils/steamMosaicLayout.ts`                                  |
+| Masonry fox photo gallery                 | `src/commands/fox/index.tsx`                                                                        |
 | Terminal output/history                   | `src/components/Terminal.tsx`, `src/components/CommandHistoryItem.tsx`, `src/components/Output.tsx` |
 | Prompt and command menu                   | `src/components/TerminalComposer.tsx`                                                               |
 | Caret measurement, selection, composition | `src/hooks/useBlockCaret.ts`                                                                        |
@@ -71,12 +89,13 @@ Blog configuration is shared in `src/config/blog.ts`:
 
 ```mermaid
 flowchart TD
-  Issues[GitHub Issues] --> Generator[Snapshot generator]
+  Issues[GitHub Issues] --> Generator[scripts/generate-blog-json.mjs]
   Generator --> Snapshot[public/blog/index.json]
-  Issues -->|API mode| Fetch[src/utils/github.ts]
-  Snapshot -->|Static mode| Fetch
   Generator --> Bodies[Per-article bodies]
   Generator --> Search[Search data]
+  Generator --> RSS[public/rss.xml]
+  Issues -->|API mode| Fetch[src/utils/github.ts]
+  Snapshot -->|Static mode| Fetch
   Bodies -->|Open article| Browse
   Search -->|First search query| Terminal
   Fetch --> Store[Shared blog store]
@@ -86,13 +105,22 @@ flowchart TD
 
 `VITE_BLOG_DATA_SOURCE=static` selects generated assets under `public/blog/`.
 The index contains metadata and content URLs; article bodies load on demand.
-Full-text search loads its own data on the first query. These files are generated
-during deployment and excluded from Git. Issue events dispatch deployment without
-committing generated content. Otherwise the browser reads
-the API. CI explicitly selects static mode. The generator requires a build-time
-token and paginates all open issues with the configured blog label. The browser
-API mode also paginates. Closing an issue or removing its label withdraws it on
-the next successful content deployment.
+Full-text search loads its own data on the first query, and `public/rss.xml`
+publishes an RSS 2.0 feed. These files are generated during deployment and
+excluded from Git. Issue events dispatch deployment without committing
+generated content. Otherwise the browser reads the API. CI explicitly selects
+static mode. The generator requires a build-time token and paginates all open
+issues with the configured blog label. The browser API mode also paginates.
+Closing an issue or removing its label withdraws it on the next successful
+content deployment.
+
+The Steam game wall follows a similar build-time snapshot pattern:
+`scripts/generate-steam-json.mjs` queries the Steam Web API, merges curated
+entries and personal ratings from `src/content/siteData/extraGames.json`, and
+writes `public/steam/games.json` (excluded from Git and refreshed weekly by
+`.github/workflows/update-steam.yml`). `SteamMosaic` renders the cascading
+layout computed by `src/utils/steamMosaicLayout.ts` and falls back cleanly to
+`public/profile-media/steam_mosaic.jpg` when no generated snapshot is available.
 
 The header's For agents link opens [the GitHub reading guide](READING_GUIDE.md).
 `public/llms.txt` points directly to GitHub content and the guide. `index.html`

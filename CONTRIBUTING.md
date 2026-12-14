@@ -1,22 +1,54 @@
 # Development and maintenance
 
-Use this guide for setup, verification, and deployment. Product constraints and
-agent workflow live in [AGENTS.md](AGENTS.md); entry points and data ownership
-live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Use this guide for contributing, setup, verification, and deployment. Product
+constraints and agent workflow live in [AGENTS.md](AGENTS.md); entry points and
+data ownership live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Your first PR
+
+Contributions to the shared UI engine, terminal experience, accessibility,
+content scripts, tests, and documentation are welcome.
+
+- **Opening Issues:** GitHub Issues with the `blog` label publish blog articles
+  on the site. Open Bug Reports or Feature Proposals as normal Issues **without**
+  the `blog` label.
+- **Content boundary:** Personal biography, project descriptions, and photo
+  assets live in `src/content/siteData/` and `public/profile-media/`. Keep those
+  unchanged unless a task specifically asks for content edits.
+- **Adding a terminal command:** Create a component under
+  `src/commands/<name>/index.tsx`, register it in `src/commands/index.ts`, and
+  add a focused Vitest test in `src/test/Terminal.spec.tsx` or alongside the
+  command.
+- **Before opening a PR:** Run `npm run test:once`, `npm run test:content`,
+  `npm run lint`, and `npm run format:check`, and follow the
+  [commit message format](#commit-messages).
 
 ## Setup and local preview
 
 Use Node.js 20.x (at least 20.19, as required by Vite) and npm. The workflows
-select the 20.x line:
+select the 20.x line.
+
+For everyday UI and engine work, **no tokens are required** — dev mode reads
+public GitHub Issues directly:
 
 ```bash
 npm ci
+npm run dev
+```
+
+To test the production static snapshot pipeline locally, provide a build-time
+GitHub token in `GITHUB_TOKEN` or `BLOG_GITHUB_TOKEN` (and optionally
+`STEAM_API_KEY` for the Steam game mosaic):
+
+```bash
 npm run blog:generate
+npm run steam:generate
 VITE_BLOG_DATA_SOURCE=static npm run dev
 ```
 
-Generate blog assets once with a build-time GitHub token in `GITHUB_TOKEN` or
-`BLOG_GITHUB_TOKEN`. The generated `public/blog/` directory stays local. Both browse and terminal interfaces run entirely in the browser.
+The generated `public/blog/`, `public/rss.xml`, and `public/steam/` artifacts
+stay local and untracked. Both browse and terminal interfaces run entirely in
+the browser.
 
 To build and serve the frontend with the existing snapshot:
 
@@ -55,12 +87,14 @@ keep GitHub credentials in build-time secrets only.
 - Articles: GitHub Issues with the `blog` label. Preserve titles and bodies in
   their authored language.
 - Generated assets: `public/blog/index.json` lists metadata, content-addressed
-  `posts/*.json` files hold individual bodies, and `search-*.json` supports full-text
-  search. These files are ignored by Git. Edit the original Issues.
+  `posts/*.json` files hold individual bodies, `search-*.json` supports full-text
+  search, `public/rss.xml` provides an RSS 2.0 feed, and `public/steam/games.json`
+  backs the interactive Steam mosaic. These files are ignored by Git. Edit the
+  original Issues or `src/content/siteData/extraGames.json`.
 
-### Regenerating the blog snapshot
+### Regenerating blog and Steam snapshots
 
-The generator requires `BLOG_GITHUB_TOKEN` or `GITHUB_TOKEN` in its process
+The blog generator requires `BLOG_GITHUB_TOKEN` or `GITHUB_TOKEN` in its process
 environment. It is a Node script and does not load `.env.local` itself. With a
 token already configured in the shell or CI:
 
@@ -69,6 +103,12 @@ BLOG_GITHUB_REPO=parallelarc/parallelarc.github.io \
 BLOG_GITHUB_LABEL=blog \
 npm run blog:generate
 ```
+
+The Steam library generator (`npm run steam:generate`) reads `STEAM_API_KEY`
+plus optional `STEAM_ID` / `STEAM_VANITY_URL` and merges overrides from
+`src/content/siteData/extraGames.json` into `public/steam/games.json`. When
+`STEAM_API_KEY` is unset, it exits cleanly and the UI falls back to the static
+mosaic image.
 
 `npm run build` compiles the frontend using the existing snapshot.
 The reader fetches one body when opened; the terminal loads search data on its
@@ -168,16 +208,16 @@ the scope of any simulated checks.
 
 ### Verification baseline
 
-Checked on 2026-11-14. Recheck before treating these results as current status.
+Checked on 2026-12-14. Recheck before treating these results as current status.
 
-- The full `npm run test:once` run passes: 10 files, 69 tests. Terminal integration
-  covers commands, unknown input, usage, clearing history,
-  completion, draft restoration, touch commands, and blog filtering/retry/exit.
-  Album tests cover preview selection, wheel navigation, close/cancel, swipes, image
-  retry, empty/single-photo data, and cleanup on unmount.
-- `npm run test:content` covers snapshot pagination with mocked
-  GitHub responses.
-- `npm run lint` has no errors or warnings.
+- The full `npm run test:once` run passes: 10 files, 84 tests. Suites cover
+  terminal commands, unknown input, usage, clearing history, completion, draft
+  restoration, touch commands, blog filtering/retry/exit, album previews and
+  gestures, Fox gallery, Steam mosaic layout/modals, article reader, and hash
+  navigation.
+- `npm run test:content` passes: 10 tests covering blog/RSS snapshot pagination
+  and Steam library snapshot generation with mocked HTTP responses.
+- `npm run lint` and `npm run format:check` pass with no errors or warnings.
 - Workflow changes should validate YAML and shell syntax and exercise changed
   generated assets, manual dispatch, and
   rejected deploy requests. Use an isolated Git remote and mocked HTTP endpoint
