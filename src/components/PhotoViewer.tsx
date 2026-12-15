@@ -207,7 +207,7 @@ export default function PhotoViewer({
             onClick={() => setActiveIndex(index)}
           >
             <img
-              src={resolveAsset(image.src)}
+              src={resolveAsset(image.thumbSrc ?? image.src)}
               alt=""
               aria-hidden="true"
               loading="lazy"

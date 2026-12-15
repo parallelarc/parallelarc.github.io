@@ -30,7 +30,7 @@ export const CONTACT_CONTENT: ContactContent = {
       url: "https://steamcommunity.com/id/parallelarc",
       gallery: [
         {
-          src: "/profile-media/steam_mosaic.jpg",
+          src: "/profile-media/steam_mosaic.webp",
           alt: "Steam library collage",
         },
       ],

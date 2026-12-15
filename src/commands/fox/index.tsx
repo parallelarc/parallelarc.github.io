@@ -243,7 +243,7 @@ function FoxLightbox({
     >
       <FoxLightboxAura
         key={`aura-${selected.id}`}
-        src={src}
+        src={resolveAsset(selected.thumbSrc ?? selected.src)}
         alt=""
         aria-hidden="true"
       />
@@ -332,7 +332,7 @@ function FoxLightbox({
               onClick={() => setActiveIndex(index)}
             >
               <img
-                src={resolveAsset(photo.src)}
+                src={resolveAsset(photo.thumbSrc ?? photo.src)}
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
@@ -396,7 +396,7 @@ function Fox() {
                           markLoaded(photo.id);
                         }
                       }}
-                      src={resolveAsset(photo.src)}
+                      src={resolveAsset(photo.thumbSrc ?? photo.src)}
                       alt={photo.alt}
                       width={photo.width}
                       height={photo.height}

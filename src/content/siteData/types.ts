@@ -15,6 +15,7 @@ export interface WelcomeContent {
 export interface ProjectImage {
   id: string;
   src: string;
+  thumbSrc?: string;
   alt: string;
 }
 

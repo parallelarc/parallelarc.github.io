@@ -13,7 +13,10 @@ import type { ContactGalleryImage } from "../content/siteData";
 import {
   buildCascadingRows,
   buildCompactMosaicRows,
+  CASCADE_TIER_SIZES,
   COMPACT_DEFAULT_VISIBLE_ROWS,
+  STEAM_HEADER_HEIGHT,
+  STEAM_HEADER_WIDTH,
   DEFAULT_VISIBLE_ROWS,
   getGameKey,
   sortGamesByWeight,
@@ -43,6 +46,7 @@ import {
   SteamCascadeRow,
   SteamFooter,
   SteamMosaicSection,
+  SteamSkeletonTile,
   SteamTileButton,
   SteamTileCaption,
   SteamToggleButton,
@@ -260,7 +264,13 @@ function GameDetailModal({
     >
       <GameDetailContent>
         <GameDetailHero>
-          <img src={game.imageUrl} alt={game.name} />
+          <img
+            src={game.imageUrl}
+            alt={game.name}
+            width={STEAM_HEADER_WIDTH}
+            height={STEAM_HEADER_HEIGHT}
+            decoding="async"
+          />
           {achievementStats?.isPerfect && (
             <PerfectHeroBadge
               aria-hidden="true"
@@ -393,8 +403,34 @@ export default function SteamMosaic({
     [openGameKey, orderedGames]
   );
 
-  // Graceful fallback to the existing static collage when live JSON is absent.
-  if (!snapshot) {
+  const defaultVisibleRows = compactWall
+    ? COMPACT_DEFAULT_VISIBLE_ROWS
+    : DEFAULT_VISIBLE_ROWS;
+
+  if (snapshot === undefined) {
+    return (
+      <SteamMosaicSection data-testid="steam-mosaic-loading" aria-busy="true">
+        <SteamWallFrame>
+          {Array.from({ length: defaultVisibleRows }, (_, row) => {
+            const columns = compactWall
+              ? row === 0
+                ? 2
+                : 3
+              : CASCADE_TIER_SIZES[row];
+            return (
+              <SteamCascadeRow key={row} $columns={columns}>
+                {Array.from({ length: columns }, (_, column) => (
+                  <SteamSkeletonTile key={column} />
+                ))}
+              </SteamCascadeRow>
+            );
+          })}
+        </SteamWallFrame>
+      </SteamMosaicSection>
+    );
+  }
+
+  if (snapshot === null) {
     if (!fallbackGallery || fallbackGallery.length === 0) return null;
     return (
       <ContactGallery aria-label={`${title} collection preview`}>
@@ -421,9 +457,6 @@ export default function SteamMosaic({
     );
   }
 
-  const defaultVisibleRows = compactWall
-    ? COMPACT_DEFAULT_VISIBLE_ROWS
-    : DEFAULT_VISIBLE_ROWS;
   const hasOverflow = allRows.length > defaultVisibleRows;
   const visibleRows = showAll ? allRows : allRows.slice(0, defaultVisibleRows);
   const visibleCount = visibleRows.reduce(
@@ -461,7 +494,9 @@ export default function SteamMosaic({
                   <img
                     src={game.imageUrl}
                     alt={game.name}
-                    loading="lazy"
+                    width={STEAM_HEADER_WIDTH}
+                    height={STEAM_HEADER_HEIGHT}
+                    loading={row.rowIndex === 0 ? "eager" : "lazy"}
                     decoding="async"
                   />
                   {ach?.isPerfect && (

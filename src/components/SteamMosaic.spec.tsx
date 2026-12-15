@@ -66,7 +66,7 @@ function renderMosaic(props?: Partial<Parameters<typeof SteamMosaic>[0]>) {
         title="Steam"
         fallbackGallery={[
           {
-            src: "/profile-media/steam_mosaic.jpg",
+            src: "/profile-media/steam_mosaic.webp",
             alt: "Steam library collage",
           },
         ]}
@@ -93,6 +93,32 @@ describe("SteamMosaic", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("reserves the wall without loading the collage while the request is pending", async () => {
+    let resolveRequest!: (response: Response) => void;
+    const pending = new Promise<Response>(resolve => {
+      resolveRequest = resolve;
+    });
+    const fetchSnapshot = vi
+      .spyOn(globalThis, "fetch")
+      .mockReturnValue(pending);
+    const { container } = renderMosaic();
+    expect(fetchSnapshot).toHaveBeenCalledWith("/steam/games.json");
+    expect(screen.getByTestId("steam-mosaic-loading")).toHaveAttribute(
+      "aria-busy",
+      "true"
+    );
+    expect(container.querySelector("img")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Open Steam photos" })
+    ).toBeNull();
+
+    resolveRequest(new Response(JSON.stringify(sampleSnapshot)));
+    const wall = await screen.findByTestId("steam-mosaic");
+    expect(screen.queryByTestId("steam-mosaic-loading")).toBeNull();
+    expect(wall.querySelectorAll('img[loading="eager"]')).toHaveLength(2);
+    expect(wall.querySelectorAll('img[loading="lazy"]')).toHaveLength(18);
   });
 
   it("shows top 20 games by default with Updated date, expands cleanly, and opens per-game detail modal", async () => {
@@ -203,6 +229,7 @@ describe("SteamMosaic", () => {
     const fallbackBtn = await screen.findByRole("button", {
       name: "Open Steam photos",
     });
+    expect(screen.queryByTestId("steam-mosaic-loading")).toBeNull();
     await user.click(fallbackBtn);
     expect(onOpenFallback).toHaveBeenCalledWith(0);
   });

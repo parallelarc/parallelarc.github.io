@@ -6,7 +6,8 @@ export const FOX_CONTENT: FoxContent = {
   photos: [
     {
       id: "fox-01",
-      src: "/profile-media/fox/fox-01.jpg",
+      src: "/profile-media/fox/fox-01.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-01.webp",
       alt: "A red fox smiling beneath pink cherry blossoms",
       caption: "Cherry blossom smile",
       tag: "playful",
@@ -15,7 +16,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-02",
-      src: "/profile-media/fox/fox-02.jpg",
+      src: "/profile-media/fox/fox-02.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-02.webp",
       alt: "A fluffy red fox looking up at falling snowflakes",
       caption: "Catching snowflakes",
       tag: "snow",
@@ -24,7 +26,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-03",
-      src: "/profile-media/fox/fox-03.jpg",
+      src: "/profile-media/fox/fox-03.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-03.webp",
       alt: "A red fox curled up sleeping peacefully",
       caption: "Afternoon nap",
       tag: "cozy",
@@ -33,7 +36,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-04",
-      src: "/profile-media/fox/fox-04.jpg",
+      src: "/profile-media/fox/fox-04.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-04.webp",
       alt: "Close-up of a sleepy red fox resting its chin",
       caption: "Rest mode",
       tag: "cozy",
@@ -42,7 +46,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-05",
-      src: "/profile-media/fox/fox-05.jpg",
+      src: "/profile-media/fox/fox-05.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-05.webp",
       alt: "A fluffy red fox looking straight up from the snow",
       caption: "Boop the snoot",
       tag: "snow",
@@ -51,7 +56,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-06",
-      src: "/profile-media/fox/fox-06.jpg",
+      src: "/profile-media/fox/fox-06.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-06.webp",
       alt: "Three playful foxes leaping and diving in fresh snow",
       caption: "Snow pounce squad",
       tag: "playful",
@@ -60,7 +66,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-07",
-      src: "/profile-media/fox/fox-07.jpg",
+      src: "/profile-media/fox/fox-07.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-07.webp",
       alt: "A red fox curled into a warm ball on white snow",
       caption: "Cinnamon roll",
       tag: "snow",
@@ -69,7 +76,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-08",
-      src: "/profile-media/fox/fox-08.jpg",
+      src: "/profile-media/fox/fox-08.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-08.webp",
       alt: "A round fluffy red fox smiling with closed eyes",
       caption: "Maximum fluff",
       tag: "cozy",
@@ -78,7 +86,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-09",
-      src: "/profile-media/fox/fox-09.jpg",
+      src: "/profile-media/fox/fox-09.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-09.webp",
       alt: "A pure white arctic fox smiling in the snow",
       caption: "Snow cloud smile",
       tag: "arctic",
@@ -87,7 +96,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-10",
-      src: "/profile-media/fox/fox-10.jpg",
+      src: "/profile-media/fox/fox-10.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-10.webp",
       alt: "A happy red fox grinning with eyes squeezed shut",
       caption: "Pure joy",
       tag: "playful",
@@ -96,7 +106,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-11",
-      src: "/profile-media/fox/fox-11.jpg",
+      src: "/profile-media/fox/fox-11.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-11.webp",
       alt: "A white arctic fox peeking over a snowy ridge",
       caption: "Stealth mode",
       tag: "arctic",
@@ -105,7 +116,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-12",
-      src: "/profile-media/fox/fox-12.jpg",
+      src: "/profile-media/fox/fox-12.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-12.webp",
       alt: "A red fox poking its head out of a snow den",
       caption: "Den peek",
       tag: "snow",
@@ -114,7 +126,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-13",
-      src: "/profile-media/fox/fox-13.jpg",
+      src: "/profile-media/fox/fox-13.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-13.webp",
       alt: "A cream-white fluffy fox tilting its head curiously",
       caption: "Head tilt",
       tag: "arctic",
@@ -123,7 +136,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-14",
-      src: "/profile-media/fox/fox-14.jpg",
+      src: "/profile-media/fox/fox-14.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-14.webp",
       alt: "A red fox peeking out of deep white snow",
       caption: "Peek-a-boo",
       tag: "snow",
@@ -132,7 +146,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-15",
-      src: "/profile-media/fox/fox-15.jpg",
+      src: "/profile-media/fox/fox-15.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-15.webp",
       alt: "A white arctic fox standing in misty winter woods",
       caption: "Winter spirit",
       tag: "arctic",
@@ -141,7 +156,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-16",
-      src: "/profile-media/fox/fox-16.jpg",
+      src: "/profile-media/fox/fox-16.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-16.webp",
       alt: "A grinning red fox getting its fluffy cheeks squished",
       caption: "Cheek squish",
       tag: "playful",
@@ -150,7 +166,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-17",
-      src: "/profile-media/fox/fox-17.jpg",
+      src: "/profile-media/fox/fox-17.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-17.webp",
       alt: "A red fox raising one paw in the snow",
       caption: "Hi there",
       tag: "snow",
@@ -159,7 +176,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-18",
-      src: "/profile-media/fox/fox-18.jpg",
+      src: "/profile-media/fox/fox-18.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-18.webp",
       alt: "A snow-dusted red fox gazing into winter flurries",
       caption: "Frost coat",
       tag: "snow",
@@ -168,7 +186,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-19",
-      src: "/profile-media/fox/fox-19.jpg",
+      src: "/profile-media/fox/fox-19.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-19.webp",
       alt: "A fluffy white fox peeking forward with golden eyes",
       caption: "Golden eyes",
       tag: "arctic",
@@ -177,7 +196,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-20",
-      src: "/profile-media/fox/fox-20.jpg",
+      src: "/profile-media/fox/fox-20.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-20.webp",
       alt: "A red fox drinking from a mirror-still pond",
       caption: "Mirror sip",
       tag: "wild",
@@ -186,7 +206,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-21",
-      src: "/profile-media/fox/fox-21.jpg",
+      src: "/profile-media/fox/fox-21.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-21.webp",
       alt: "A red fox walking across calm water with a clear reflection",
       caption: "Walking on water",
       tag: "wild",
@@ -195,7 +216,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-22",
-      src: "/profile-media/fox/fox-22.jpg",
+      src: "/profile-media/fox/fox-22.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-22.webp",
       alt: "A red fox mid-air during a snow pounce",
       caption: "Airborne pounce",
       tag: "playful",
@@ -204,7 +226,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-23",
-      src: "/profile-media/fox/fox-23.jpg",
+      src: "/profile-media/fox/fox-23.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-23.webp",
       alt: "Two red foxes cuddling by the snowy coast",
       caption: "Warm company",
       tag: "cozy",
@@ -213,7 +236,8 @@ export const FOX_CONTENT: FoxContent = {
     },
     {
       id: "fox-24",
-      src: "/profile-media/fox/fox-24.jpg",
+      src: "/profile-media/fox/fox-24.webp",
+      thumbSrc: "/profile-media/fox/thumbs/fox-24.webp",
       alt: "A golden-lit fluffy red fox napping with paws tucked",
       caption: "Sunbeam snooze",
       tag: "cozy",

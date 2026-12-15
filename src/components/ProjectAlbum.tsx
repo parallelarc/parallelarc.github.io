@@ -53,7 +53,10 @@ function ProjectAlbum({ title, images, previewImageIds = [] }: Props) {
               setActiveIndex((previewIndex + index) % photos.length);
             }}
           >
-            <TransitionPhoto image={image} lazy />
+            <TransitionPhoto
+              image={{ ...image, src: image.thumbSrc ?? image.src }}
+              lazy
+            />
             {index === 0 && (
               <PhotoCount aria-hidden="true">
                 {previewIndex + 1} / {photos.length}

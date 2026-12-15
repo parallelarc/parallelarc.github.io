@@ -1,5 +1,7 @@
 /* eslint-env node */
 /* eslint camelcase: "off" */
+import { createHash } from "node:crypto";
+import sharp from "sharp";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -17,9 +19,10 @@ import {
 test("parseAppIdList handles defaults, empty strings, and comma lists", () => {
   assert.deepEqual(parseAppIdList(undefined), [431960, 1281930]);
   assert.deepEqual(parseAppIdList(""), []);
-  assert.deepEqual(parseAppIdList(" 431960, invalid, 1281930 "), [
-    431960, 1281930,
-  ]);
+  assert.deepEqual(
+    parseAppIdList(" 431960, invalid, 1281930 "),
+    [431960, 1281930]
+  );
 });
 
 test("computeGameWeight excludes playtime hours and combines reviews, recency, and personal rating", () => {
@@ -315,4 +318,63 @@ test("fetchSteamSnapshot fetches owned, recent, and store reviews/assets, then w
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("writes content-hashed WebP covers and skips local images", async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "steam-covers-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const png = await sharp({
+    create: { width: 32, height: 16, channels: 3, background: "red" },
+  })
+    .png()
+    .toBuffer();
+  const games = [
+    { id: "steam:42", imageUrl: "https://example.test/header.png" },
+    { id: "manual:local", imageUrl: "/profile-media/steam_mosaic.webp" },
+  ];
+  const calls = [];
+  await writeSteamArtifacts({ games }, dir, {
+    localizeCovers: true,
+    fetchImpl: async url => {
+      calls.push(url);
+      return new Response(png);
+    },
+  });
+
+  assert.deepEqual(calls, [games[0].imageUrl]);
+  const written = JSON.parse(
+    await readFile(path.join(dir, "steam/games.json"), "utf8")
+  );
+  assert.deepEqual(written.games[1], games[1]);
+  const url = written.games[0].imageUrl;
+  assert.match(url, /^\/steam\/covers\/steam-42-[a-f0-9]{8}\.webp$/);
+  const webp = await readFile(path.join(dir, url));
+  const hash = createHash("sha256").update(webp).digest("hex").slice(0, 8);
+  assert.equal(url, `/steam/covers/steam-42-${hash}.webp`);
+  const { format, width, height } = await sharp(webp).metadata();
+  assert.deepEqual([format, width, height], ["webp", 32, 16]);
+});
+
+test("keeps remote URLs on HTTP, decode, and network failures", async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "steam-fallback-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const games = ["http", "broken", "offline"].map(id => ({
+    id,
+    imageUrl: `http://example.test/${id}`,
+  }));
+  const calls = [];
+  await writeSteamArtifacts({ games }, dir, {
+    localizeCovers: true,
+    fetchImpl: async url => {
+      calls.push(url);
+      if (url.endsWith("/offline")) throw new Error("Offline");
+      if (url.endsWith("/http")) return new Response(null, { status: 500 });
+      return new Response("not an image");
+    },
+  });
+  assert.deepEqual(calls.sort(), games.map(game => game.imageUrl).sort());
+  const written = JSON.parse(
+    await readFile(path.join(dir, "steam/games.json"), "utf8")
+  );
+  assert.deepEqual(written.games, games);
 });

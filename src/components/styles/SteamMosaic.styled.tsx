@@ -55,6 +55,14 @@ export const SteamCascadeRow = styled.div<{ $columns: number }>`
   width: 100%;
 `;
 
+export const SteamSkeletonTile = styled.span`
+  display: block;
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  border-radius: 4px;
+  background: linear-gradient(110deg, #19222e, #253344);
+`;
+
 export const SteamTileCaption = styled.span`
   position: absolute;
   left: 0;

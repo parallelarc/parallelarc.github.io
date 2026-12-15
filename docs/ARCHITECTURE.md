@@ -120,7 +120,7 @@ entries and personal ratings from `src/content/siteData/extraGames.json`, and
 writes `public/steam/games.json` (excluded from Git and refreshed weekly by
 `.github/workflows/update-steam.yml`). `SteamMosaic` renders the cascading
 layout computed by `src/utils/steamMosaicLayout.ts` and falls back cleanly to
-`public/profile-media/steam_mosaic.jpg` when no generated snapshot is available.
+`public/profile-media/steam_mosaic.webp` when no generated snapshot is available.
 
 The header's For agents link opens [the GitHub reading guide](READING_GUIDE.md).
 `public/llms.txt` points directly to GitHub content and the guide. `index.html`

@@ -2,9 +2,11 @@
 /* eslint-env node */
 /* eslint camelcase: "off" */
 
+import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import sharp from "sharp";
 
 const DEFAULT_VANITY_URL = "parallelarc";
 const DEFAULT_MIN_MINUTES = 120;
@@ -684,13 +686,60 @@ export async function fetchSteamSnapshot({
   });
 }
 
-export async function writeSteamArtifacts(snapshot, publicDir = "public") {
+export async function localizeSteamCovers(games, outputDir, fetchImpl = fetch) {
+  const coversDir = path.join(outputDir, "covers");
+  await mkdir(coversDir, { recursive: true });
+  const localized = [...games];
+  const queue = games.entries();
+
+  async function worker() {
+    for (const [index, game] of queue) {
+      if (!/^https?:\/\//i.test(game.imageUrl)) continue;
+      try {
+        const response = await fetchImpl(game.imageUrl, {
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!response.ok) continue;
+
+        const webp = await sharp(Buffer.from(await response.arrayBuffer()))
+          .resize({ width: 460, withoutEnlargement: true })
+          .webp({ quality: 76, effort: 4 })
+          .toBuffer();
+        const hash = createHash("sha256")
+          .update(webp)
+          .digest("hex")
+          .slice(0, 8);
+        const safeId = String(game.id ?? game.appId ?? index).replace(
+          /[^a-zA-Z0-9_-]+/g,
+          "-"
+        );
+        const filename = `${safeId}-${hash}.webp`;
+        await writeFile(path.join(coversDir, filename), webp);
+        localized[index] = { ...game, imageUrl: `/steam/covers/${filename}` };
+      } catch {
+        // Keep this game's remote URL if its cover is unavailable or invalid.
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: 8 }, worker));
+  return localized;
+}
+
+export async function writeSteamArtifacts(
+  snapshot,
+  publicDir = "public",
+  { localizeCovers = false, fetchImpl = fetch } = {}
+) {
   const outputDir = path.join(publicDir, "steam");
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
+  const games = localizeCovers
+    ? await localizeSteamCovers(snapshot.games, outputDir, fetchImpl)
+    : snapshot.games;
   await writeFile(
     path.join(outputDir, "games.json"),
-    JSON.stringify(snapshot),
+    JSON.stringify({ ...snapshot, games }),
     "utf8"
   );
 }
@@ -742,7 +791,7 @@ async function main() {
     ratings: extraConfig.ratings,
   });
 
-  await writeSteamArtifacts(snapshot);
+  await writeSteamArtifacts(snapshot, "public", { localizeCovers: true });
   console.log(
     `Wrote ${snapshot.games.length} games to public/steam/games.json`
   );
