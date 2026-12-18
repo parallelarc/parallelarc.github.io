@@ -1,8 +1,8 @@
 <div align="center">
 
-# Terminal Portfolio
+# Foxiv.site
 
-**双模个人主页引擎 —— 桌面端 Claude Code 风格终端、移动端点击优先浏览体验，基于 React、TypeScript 与 GitHub Issues 构建。**
+**双模个人站点引擎 —— 默认中英双语杂志风浏览主页，右上角一键切换 Claude Code 风格纯英文极客终端，基于 React、TypeScript 与 GitHub Issues 构建。**
 
 [![在线演示](https://img.shields.io/badge/Live-parallelarc.github.io-05CE91?style=flat-square)](https://parallelarc.github.io)
 [![部署状态](https://github.com/parallelarc/parallelarc.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/parallelarc/parallelarc.github.io/actions/workflows/deploy.yml)
@@ -13,7 +13,7 @@
 
 <br />
 
-![暗色主题下的桌面终端模式，展示 ASCII 狐狸欢迎画与 Claude 风格方块反色光标输入框](docs/assets/terminal-desktop.png)
+![暗色主题下的浏览首页，展示彩色流动 Foxiv 主标题、个人简介、Find me on、最近写作与满宽 Steam 游戏墙](docs/assets/browse-home-desktop.png)
 
 </div>
 
@@ -24,14 +24,14 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/browse-blogs-light.png" alt="亮色主题下的点击优先浏览模式，展示博客搜索与分类标签筛选" />
+      <img src="docs/assets/browse-blogs-light.png" alt="亮色主题下的浏览模式博客列表，展示中英滑动切换开关、全文搜索与分类标签筛选" />
       <br />
-      <sub><b>浏览模式（亮色主题）</b> —— 无需输入命令的博客检索、分类筛选与可分享 Hash 路由</sub>
+      <sub><b>浏览模式（亮色主题）</b> —— 顶栏 <code>中 | EN</code> 滑动开关、无需输入命令的博客检索与分类筛选</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/browse-steam-desktop.png" alt="About 页面中的交互式 Steam 游戏库马赛克墙" />
+      <img src="docs/assets/terminal-desktop.png" alt="暗色主题下的纯英文极客终端模式，展示 ASCII 狐狸欢迎画与 Claude 风格方块反色光标输入框" />
       <br />
-      <sub><b>交互式 Steam 游戏墙</b> —— 加权瀑布流马赛克布局、奖杯详情弹窗与每周自动同步</sub>
+      <sub><b>纯英文极客终端模式</b> —— Claude Code 风格交互终端、闪烁反色方块光标与斜杠命令</sub>
     </td>
   </tr>
 </table>
@@ -42,12 +42,13 @@
 
 本仓库驱动 [parallelarc.github.io](https://parallelarc.github.io)，在架构上严格分离了**个人内容层**（`src/content/siteData/`）与**可复用交互引擎**——既可以直接 Fork 改成你的个人站点，也欢迎针对通用引擎能力提 PR：
 
+- **默认杂志风浏览首页 + 一键切入纯英文终端** —— 桌面端与移动端访问 `/` 或 `#/` 均默认进入点击优先的浏览模式，导航精简为 3 项（`首页 / 博客 / 造物`，英文 `/home /blog /craft`）；首页融合彩色流动 `Foxiv` 主标题、个人简介、`FIND ME ON`、最新 3 篇写作与满宽 Steam 游戏墙。点击右上角 `>_ terminal` 或访问 `#/terminal` 进入纯英文极客终端，命令执行与 Hash 路由职责彻底解耦。
+- **Browse 模式中英双语切换与终端隔离** —— 首次访问自动识别浏览器语言，手动切换持久化到 `localStorage`；顶栏内置弹簧滑块式 `中 | EN` 双态胶囊，配合仅作用于变动文字的柔光墨水显影（`LocaleInk`），图片与 Steam 游戏墙零闪烁。`<Terminal />` 通过 `<LocaleOverrideProvider locale="en">` 严格锁定纯英文极客风。
 - **原生 `<textarea>` + 方块反色光标终端** —— 完整保留浏览器原生文本选区、多行编辑（`Shift+Enter`）、历史命令回溯、模糊建议与中文 IME 输入法组合态，同时实现闪烁反色方块光标（`src/hooks/useBlockCaret.ts`）。
-- **双模共存，单一数据源** —— 紧凑屏幕默认进入点击浏览模式（`#/`），桌面端默认进入终端模式（`#/terminal`）。仅页头显式按钮（`>_ terminal` / `← browse`）切换模式，命令执行与 Hash 路由职责彻底解耦。
 - **零后端静态博客 + RSS 2.0** —— 以带 `blog` 标签的开放 GitHub Issues 为文章源，构建期拆分生成目录索引、内容哈希单篇正文（`posts/<n>-<hash>.json`）、按需加载的全文搜索数据（`search-<hash>.json`）以及 `/rss.xml`；本地开发自动回退到公开 GitHub API，零配置即可运行。
-- **交互式媒体与 Steam 游戏墙** —— 加权级联排布的 Steam 游戏马赛克墙（`SteamMosaic`），由 GitHub Actions 每周自动刷新（未配置 `STEAM_API_KEY` 时平滑降级为静态图）；另含四图预览项目相册与 `/fox` 瀑布流画廊，支持触控板横滑、鼠标拖拽、手势切图与原生 `<dialog>` 焦点锁。
-- **明暗双主题 + PWA** —— 自动跟随系统配色并持久化，PWA 离线缓存将文本端点（`/llms.txt`、`/rss.xml`）排除在应用回退之外。
-- **AI Agent 原生友好** —— 内置 `/llms.txt`、`rel="describedby"`、无 JS 降级链接与[阅读指南](docs/READING_GUIDE.md)，引导 Agent 直接读取 GitHub 原始 Issues。
+- **交互式媒体、Steam 游戏墙与隐藏狐狸画廊** —— 加权级联排布的 Steam 游戏马赛克墙（`SteamMosaic`），由 GitHub Actions 每周自动刷新（未配置 `STEAM_API_KEY` 时平滑降级为静态图）；另含四图预览项目相册与隐藏 `/fox` 瀑布流画廊（浏览首页点击左上角 `❯ ~/foxiv` 或终端执行 `/fox` 进入），支持触控板横滑、鼠标拖拽、手势切图与原生 `<dialog>` 焦点锁。
+- **明暗双主题 + 细腻过渡动效 + PWA** —— 自动跟随系统配色并持久化，具备按钮中心圆形扩散主题切换、Browse ↔ Terminal 空间共享元素过渡、`prefers-reduced-motion` 适配，以及排除 `/llms.txt` 与 `/rss.xml` 的 PWA 离线缓存。
+- **AI Agent 原生友好** —— 内置 `/llms.txt`、`rel="describedby"`、无 JS 降级链接与[阅读指南](docs/READING_GUIDE.md)，引导 Agent 直接读取 GitHub 原始 Issues 与站内双语资料。
 
 ---
 
@@ -89,7 +90,7 @@ npm run preview
 
 内容与引擎已解耦，Fork 后按以下 3 步即可部署成你自己的站点：
 
-1. **替换个人内容**：修改 `src/content/siteData/`（`welcome.ts`、`about.ts`、`projects.ts`、`contact.ts`、`fox.ts`、`extraGames.json`）与 `public/profile-media/` 下的图片。
+1. **替换个人内容**：修改 `src/content/siteData/`（`welcome.ts`、`about.ts`、`projects.ts`、`contact.ts`、`fox.ts`、`zh.ts`、`extraGames.json`），按需调整 `src/i18n/`（`en.ts`、`zh.ts`）中的界面词条，并替换 `public/profile-media/` 下的图片。
 2. **指向你的博客仓库**：更新 `src/config/blog.ts`（或通过 `VITE_GITHUB_OWNER` / `VITE_GITHUB_BLOG_REPO` / `VITE_GITHUB_BLOG_LABEL` 指定）。
 3. **开启 GitHub Pages**（Source 选择 GitHub Actions）并推送 `main`。如需开启 Steam 游戏墙周更，在仓库 Secrets 中配置 `STEAM_API_KEY` 与 `STEAM_ID` 即可。
 
@@ -97,44 +98,44 @@ npm run preview
 
 ## 终端命令与 Hash 路由
 
-没有 Hash 时，紧凑屏幕默认进入浏览模式，桌面端默认进入终端模式；显式链接在窗口尺寸变化时会保留当前模式：
+没有 Hash 时，桌面端与移动端均默认进入浏览模式（`#/`）；显式链接在窗口尺寸变化时会保留当前模式：
 
 <table>
   <tr>
     <td valign="top" width="50%">
 
-### 终端命令
+### 终端命令（纯英文）
 
-| 命令        | 用途                       |
-| ----------- | -------------------------- |
-| `/welcome`  | 欢迎横幅与可点击快捷命令   |
-| `/about`    | 个人介绍、社交链接与游戏墙 |
-| `/projects` | 项目列表与交互式项目相册   |
-| `/blogs`    | 终端内键盘可操作的博客面板 |
-| `/contact`  | 联系方式与画廊             |
-| `/fox`      | 瀑布流狐狸图片画廊         |
-| `/help`     | 列出全部可用命令           |
-| `/clear`    | 清空终端历史               |
+| 命令       | 用途                       |
+| ---------- | -------------------------- |
+| `/welcome` | 欢迎横幅与可点击快捷命令   |
+| `/about`   | 个人简介与经历             |
+| `/craft`   | 造物列表与交互式项目相册   |
+| `/blogs`   | 终端内键盘可操作的博客面板 |
+| `/contact` | 联系方式与 Steam 游戏墙    |
+| `/fox`     | 瀑布流狐狸图片画廊         |
+| `/help`    | 列出全部可用命令           |
+| `/clear`   | 清空终端历史               |
 
-<sub>命令可省略 <code>/</code>（<code>blog</code> 是 <code>blogs</code> 的别名）。输入 <code>/</code> 打开命令菜单，空输入框按 <code>?</code> 查看快捷键，<code>Enter</code> 执行，<code>Shift+Enter</code> 换行。</sub>
+<sub>命令可省略 <code>/</code>（<code>blog</code> 别名 <code>blogs</code>，<code>projects</code> 别名 <code>craft</code>）。输入 <code>/</code> 打开命令菜单，空输入框按 <code>?</code> 查看快捷键，<code>Enter</code> 执行，<code>Shift+Enter</code> 换行。</sub>
 
 </td>
     <td valign="top" width="50%">
 
-### 浏览路由与订阅端点
+### 浏览路由与订阅端点（中 / EN）
 
-| 路径                     | 页面                       |
-| ------------------------ | -------------------------- |
-| `#/`                     | 浏览首页（桌面端同样适用） |
-| `#/blogs`                | 博客列表、搜索与分类筛选   |
-| `#/blogs/<issue-number>` | 站内 Markdown 文章阅读器   |
-| `#/projects`             | 项目与相册                 |
-| `#/about`                | 个人介绍、联系与游戏墙     |
-| `#/contact`              | 联系方式                   |
-| `#/fox`                  | 狐狸图片画廊               |
-| `#/terminal`             | 任意屏幕尺寸下的终端模式   |
-| `/rss.xml`               | RSS 2.0 博客订阅源         |
-| `/llms.txt`              | 面向 Agent 的站点索引      |
+| 路径                     | 页面                                      |
+| ------------------------ | ----------------------------------------- |
+| `#/`                     | 浏览首页（简介、社交、最近写作与游戏墙）  |
+| `#/blogs`                | 博客列表、全文搜索与分类筛选              |
+| `#/blogs/<issue-number>` | 站内 Markdown 文章阅读器                  |
+| `#/craft`                | 造物列表与交互式相册（兼容 `#/projects`） |
+| `#/about`                | 兼容深链：个人介绍与联系                  |
+| `#/contact`              | 兼容深链：联系方式与游戏墙                |
+| `#/fox`                  | 隐藏狐狸画廊（首页点左上角 `❯ ~/foxiv`）  |
+| `#/terminal`             | 任意屏幕尺寸下的纯英文极客终端            |
+| `/rss.xml`               | RSS 2.0 博客订阅源                        |
+| `/llms.txt`              | 面向 Agent 的站点索引                     |
 
 </td>
   </tr>
@@ -151,13 +152,13 @@ npm run preview
 - **终端体验与命令**：新增有趣的交互式命令、补全与模糊匹配优化、快捷键增强，或中文 IME / 移动端软键盘边界修复。
 - **视觉打磨与无障碍**：对比度与焦点环细节、触控热区优化、`prefers-reduced-motion` 适配或克制的微交互打磨。
 - **媒体组件与数据流水线**：改进 `SteamMosaic` 布局与弹窗、`PhotoViewer` 触控板/手势体验、RSS 与全文检索生成脚本。
-- **测试与文档**：为路由恢复、方块光标测量或内容生成脚本补充回归测试。
+- **测试与文档**：为路由恢复、中英终端隔离、方块光标测量或内容生成脚本补充回归测试。
 
 ### 协作约定
 
 - **关于 GitHub Issues**：本仓库使用带 `blog` 标签的 Issues 发布博客文章。反馈 Bug 或提功能建议时，**照常新建 Issue 即可，请勿添加 `blog` 标签**。
 - **改动边界**：引擎代码、组件、Hooks、脚本、测试与文档均可自由贡献；除非任务需要，请保持 `src/content/siteData/` 中的个人简介与作品文案不变。
-- **提交前自检**：遵循 [Conventional Commits](CONTRIBUTING.md#commit-messages)，并在提交 PR 前通过 `npm run test:once`、`npm run test:content` 与 `npm run lint`。
+- **提交前自检**：遵循 [Conventional Commits](CONTRIBUTING.md#commit-messages)，并在提交 PR 前通过 `npm run test:once`、`npm run test:content`、`npm run lint` 与 `npm run format:check`。
 
 ---
 

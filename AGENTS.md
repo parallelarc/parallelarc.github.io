@@ -7,16 +7,25 @@ This portfolio provides browse and terminal interfaces. Read
 ## Product contracts
 
 - Preserve the terminal / Claude Code visual style and the separate browse and
-  terminal modes. Only explicit mode controls switch modes; executing commands
-  must stay in the terminal.
-- Mobile browsing must work through taps without typing. Browse mode has bottom
-  navigation and no prompt; terminal mode has a prompt and no bottom navigation.
-  Navigation labels display `/xxx` once, without a duplicate caption.
-- Preserve shareable hash URLs, browser back/forward, article deep links, and
-  restoration of blog category, loaded count, and scroll position.
-- Keep interface copy in English. Preserve article titles/bodies in their
-  original language. Do not rewrite personal introduction, project details, or
-  other authored content unless the task requests it.
+  terminal modes. Browse mode is the default across desktop and mobile; only
+  explicit mode controls or `#/terminal` enter terminal mode, and executing
+  commands must stay in the terminal.
+- Mobile browsing must work through taps without typing. Browse mode has 3-tab
+  navigation (`首页 / 博客 / 造物` in Chinese, `/home /blog /craft` in English)
+  — bottom nav on compact screens, pill nav in header on desktop — and no
+  prompt; terminal mode has a prompt and no browse navigation. Navigation labels
+  display once without duplicate captions.
+- Preserve shareable hash URLs (`#/`, `#/blogs`, `#/craft`, compatibility
+  `#/projects`, `#/about`, and `#/contact`, hidden `#/fox`, `#/terminal`),
+  browser back/forward, article deep links, and restoration of blog category,
+  loaded count, and scroll position.
+- Browse mode supports English / Simplified Chinese switching (auto-detected
+  from browser language on first visit and persisted in localStorage) while
+  keeping `>_ terminal`, `FIND ME ON`, and exact publication dates (`Nov 20,
+2026`) in English. Terminal mode stays strictly English without a language
+  toggle. Preserve article titles/bodies in their original language. Do not
+  rewrite personal introduction, project details, or other authored content
+  unless the task requests it.
 - Keep native textarea editing, IME composition, selection, and multiline input.
   The block caret blinks and reverses the covered character's colors; typing or
   moving the caret makes it visible immediately. Hide the custom caret during

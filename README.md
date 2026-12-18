@@ -1,8 +1,8 @@
 <div align="center">
 
-# Terminal Portfolio
+# Foxiv.site
 
-**A dual-mode personal site engine — Claude Code-inspired terminal on desktop, click-first editorial browsing on mobile — powered by React, TypeScript & GitHub Issues.**
+**A dual-mode personal site engine — bilingual editorial browsing by default, with a pure-English Claude Code-inspired geek terminal one click away — powered by React, TypeScript & GitHub Issues.**
 
 [![Live Site](https://img.shields.io/badge/Live-parallelarc.github.io-05CE91?style=flat-square)](https://parallelarc.github.io)
 [![Deploy](https://github.com/parallelarc/parallelarc.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/parallelarc/parallelarc.github.io/actions/workflows/deploy.yml)
@@ -13,7 +13,7 @@
 
 <br />
 
-![Terminal mode in dark theme showing ASCII fox banner and Claude-style block-caret prompt](docs/assets/terminal-desktop.png)
+![Browse home in dark theme showing flowing Foxiv heading, bio, Find me on links, recent writing, and full-width Steam mosaic](docs/assets/browse-home-desktop.png)
 
 </div>
 
@@ -24,14 +24,14 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/browse-blogs-light.png" alt="Click-first browse mode in light theme showing blog search and category filters" />
+      <img src="docs/assets/browse-blogs-light.png" alt="Browse blog list in light theme showing bilingual toggle, full-text search, and category filters" />
       <br />
-      <sub><b>Browse Mode (Light Theme)</b> — Zero-typing blog search, category pills, and instant hash routing</sub>
+      <sub><b>Browse Mode (Light Theme)</b> — Bilingual <code>中 | EN</code> toggle, zero-typing blog search, category pills, and instant hash routing</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/browse-steam-desktop.png" alt="Interactive cascading Steam game mosaic wall on the About page" />
+      <img src="docs/assets/terminal-desktop.png" alt="Pure-English terminal mode in dark theme showing ASCII fox banner and Claude-style block-caret prompt" />
       <br />
-      <sub><b>Interactive Steam Mosaic</b> — Weighted cascading game wall with trophy detail modals &amp; weekly sync</sub>
+      <sub><b>Geek Terminal Mode</b> — Pure-English Claude Code-inspired shell with block caret, slash commands, and interactive TUI</sub>
     </td>
   </tr>
 </table>
@@ -42,12 +42,13 @@
 
 This repository powers [parallelarc.github.io](https://parallelarc.github.io), built with a strict separation between **personal content** (`src/content/siteData/`) and a **reusable interactive engine** you can fork or contribute to:
 
+- **Browse-First Editorial Home + Pure-English Geek Terminal** — Both desktop and mobile open directly in click-first editorial browse mode (`#/`), featuring a unified homepage (flowing-gradient `Foxiv` heading, bio, `FIND ME ON`, latest writing, and a full-width Steam game wall) with a compact 3-tab navigation (`Home / Blog / Craft`, or `首页 / 博客 / 造物` in Chinese). Clicking `>_ terminal` or visiting `#/terminal` enters the pure-English terminal mode without coupling command execution to hash navigation.
+- **Browse EN / ZH Switching with Terminal Isolation** — Auto-detects browser language on first visit, persists choices in `localStorage`, and switches smoothly via a spring-animated `中 | EN` header capsule with text-only ink-reveal transitions (`LocaleInk`) so images and the Steam wall never flicker. `<Terminal />` stays strictly English via `<LocaleOverrideProvider locale="en">`.
 - **Native `<textarea>` + Block-Caret Terminal** — Keeps real browser selection, multiline input (`Shift+Enter`), command history recall, fuzzy suggestions, and full CJK/IME composition while rendering a blinking color-reversing block cursor (`src/hooks/useBlockCaret.ts`).
-- **Dual Mode, Single Source of Truth** — Compact screens start in click-first browse mode (`#/`); desktop starts in terminal mode (`#/terminal`). Explicit header toggles (`>_ terminal` / `← browse`) switch modes cleanly without coupling command execution to hash navigation.
 - **Zero-CMS Static Blog + RSS 2.0** — Open GitHub Issues labeled `blog` compile at build time into a metadata index, content-hashed article bodies (`posts/<n>-<hash>.json`), on-demand full-text search data (`search-<hash>.json`), and `/rss.xml` — with live GitHub API fallback for zero-config local development.
-- **Interactive Media & Steam Mosaic** — A weighted cascading Steam game wall (`SteamMosaic`) refreshed weekly via GitHub Actions (with a static fallback when `STEAM_API_KEY` is unset), plus four-photo project albums and the `/fox` masonry gallery with horizontal trackpad/mouse-drag gestures, swipe support, and native `<dialog>` focus containment.
-- **Dark & Light Themes + PWA** — System-aware dark/light theme persistence and offline-ready PWA caching that keeps text endpoints (`/llms.txt`, `/rss.xml`) out of the app fallback.
-- **AI-Agent Friendly by Design** — Ships `/llms.txt`, `rel="describedby"`, a no-JS fallback, and [a dedicated reading guide](docs/READING_GUIDE.md) pointing agents directly to canonical GitHub Issues.
+- **Interactive Media, Steam Mosaic & Secret Fox Den** — A weighted cascading Steam game wall (`SteamMosaic`) refreshed weekly via GitHub Actions (with a static fallback when `STEAM_API_KEY` is unset), four-photo project albums, and the hidden `/fox` masonry gallery (accessible from the top-left `❯ ~/foxiv` crumb on browse home, or `/fox` / ASCII art in terminal) with trackpad/mouse-drag gestures, swipe support, and native `<dialog>` focus containment.
+- **Dark & Light Themes + Tactile Transitions + PWA** — System-aware dark/light theme persistence with circular View Transition reveals, spatial Browse ↔ Terminal transitions, `prefers-reduced-motion` support, and offline-ready PWA caching that keeps text endpoints (`/llms.txt`, `/rss.xml`) out of the app fallback.
+- **AI-Agent Friendly by Design** — Ships `/llms.txt`, `rel="describedby"`, a no-JS fallback, and [a dedicated reading guide](docs/READING_GUIDE.md) pointing agents directly to canonical GitHub Issues and site data.
 
 ---
 
@@ -87,9 +88,9 @@ Generated files under `public/blog/`, `public/rss.xml`, and `public/steam/` are 
 
 ## Make It Yours (Fork & Customize)
 
-Because authored content is decoupled from the UI engine, you can turn a fork into your own portfolio in three steps:
+Because authored content is decoupled from the UI engine, you can turn a fork into your own site in three steps:
 
-1. **Swap authored content** in `src/content/siteData/` (`welcome.ts`, `about.ts`, `projects.ts`, `contact.ts`, `fox.ts`, `extraGames.json`) and replace images under `public/profile-media/`.
+1. **Swap authored content** in `src/content/siteData/` (`welcome.ts`, `about.ts`, `projects.ts`, `contact.ts`, `fox.ts`, `zh.ts`, `extraGames.json`), adjust UI copy in `src/i18n/` (`en.ts`, `zh.ts`), and replace images under `public/profile-media/`.
 2. **Point blog config to your repo** in `src/config/blog.ts` (or via `VITE_GITHUB_OWNER` / `VITE_GITHUB_BLOG_REPO` / `VITE_GITHUB_BLOG_LABEL`).
 3. **Enable GitHub Pages** (Source: GitHub Actions) and push to `main`. Optionally add `STEAM_API_KEY` and `STEAM_ID` repository secrets to enable the weekly Steam game wall sync.
 
@@ -97,44 +98,44 @@ Because authored content is decoupled from the UI engine, you can turn a fork in
 
 ## Commands & Hash Routes
 
-Without a hash, compact screens open in browse mode and desktops open in terminal mode. Explicit URLs preserve the chosen mode across resizes:
+Without a hash, all screen sizes open in browse mode (`#/`). Explicit URLs preserve the chosen mode across resizes:
 
 <table>
   <tr>
     <td valign="top" width="50%">
 
-### Terminal Commands
+### Terminal Commands (Pure English)
 
-| Command     | Description                           |
-| ----------- | ------------------------------------- |
-| `/welcome`  | Welcome banner and clickable commands |
-| `/about`    | Bio, links, and Steam game mosaic     |
-| `/projects` | Projects with interactive photo album |
-| `/blogs`    | Keyboard-driven terminal blog panel   |
-| `/contact`  | Contact links and gallery             |
-| `/fox`      | Masonry fox photo gallery             |
-| `/help`     | List available commands               |
-| `/clear`    | Clear terminal history                |
+| Command    | Description                                 |
+| ---------- | ------------------------------------------- |
+| `/welcome` | Welcome banner and clickable commands       |
+| `/about`   | Bio and background                          |
+| `/craft`   | Craft (`造物`) with interactive photo album |
+| `/blogs`   | Keyboard-driven terminal blog panel         |
+| `/contact` | Contact links and Steam game mosaic         |
+| `/fox`     | Masonry fox photo gallery                   |
+| `/help`    | List available commands                     |
+| `/clear`   | Clear terminal history                      |
 
-<sub>Commands also work without <code>/</code> (<code>blog</code> aliases <code>blogs</code>). Press <code>/</code> for the command menu, <code>?</code> on an empty prompt for shortcuts, <code>Enter</code> to run, and <code>Shift+Enter</code> for a newline.</sub>
+<sub>Commands also work without <code>/</code> (<code>blog</code> aliases <code>blogs</code>; <code>projects</code> aliases <code>craft</code>). Press <code>/</code> for the command menu, <code>?</code> on an empty prompt for shortcuts, <code>Enter</code> to run, and <code>Shift+Enter</code> for a newline.</sub>
 
 </td>
     <td valign="top" width="50%">
 
-### Browse Routes & Feeds
+### Browse Routes & Feeds (EN / ZH)
 
-| Route                    | Destination                       |
-| ------------------------ | --------------------------------- |
-| `#/`                     | Browse home, including on desktop |
-| `#/blogs`                | Blog list with search & filters   |
-| `#/blogs/<issue-number>` | In-site Markdown article reader   |
-| `#/projects`             | Projects & photo albums           |
-| `#/about`                | About, contact & Steam mosaic     |
-| `#/contact`              | Contact                           |
-| `#/fox`                  | Fox photo gallery                 |
-| `#/terminal`             | Terminal on any screen size       |
-| `/rss.xml`               | RSS 2.0 blog feed                 |
-| `/llms.txt`              | Machine-readable agent index      |
+| Route                    | Destination                                                      |
+| ------------------------ | ---------------------------------------------------------------- |
+| `#/`                     | Browse home (bio, links, recent posts, Steam wall)               |
+| `#/blogs`                | Blog list with full-text search & category filters               |
+| `#/blogs/<issue-number>` | In-site Markdown article reader                                  |
+| `#/craft`                | Craft (`造物`) & interactive photo albums (`#/projects` aliased) |
+| `#/about`                | Compatibility deep link for bio & contact                        |
+| `#/contact`              | Compatibility deep link for contact & Steam wall                 |
+| `#/fox`                  | Hidden fox photo gallery (via `❯ ~/foxiv` crumb)                 |
+| `#/terminal`             | Pure-English terminal on any screen size                         |
+| `/rss.xml`               | RSS 2.0 blog feed                                                |
+| `/llms.txt`              | Machine-readable agent index                                     |
 
 </td>
   </tr>
@@ -151,13 +152,13 @@ Pull requests, bug reports, and ideas that improve the shared engine are warmly 
 - **Terminal UX & Commands** — New interactive commands, autocomplete/fuzzy-match enhancements, keyboard shortcuts, or tricky CJK/IME & mobile-keyboard edge cases.
 - **Visual Craft & Accessibility** — Contrast/focus-ring polish, touch-target ergonomics, reduced-motion refinements, or subtle micro-interactions.
 - **Media & Data Pipelines** — Improvements to `SteamMosaic` layout/details, `PhotoViewer` trackpad/swipe gestures, RSS/search snapshot generation, or build-time scripts.
-- **Tests & Documentation** — Regression tests for routing, caret measurement, or content generators.
+- **Tests & Documentation** — Regression tests for routing, locale isolation, caret measurement, or content generators.
 
 ### Quick Ground Rules
 
 - **Issues vs. Blog Posts**: This repository uses the `blog` label on GitHub Issues to publish blog articles. Please feel free to open Bug Reports or Feature Proposals as normal Issues — just **do not add the `blog` label**.
 - **Scope**: Contribute freely to engine code, components, hooks, scripts, tests, and docs; leave personal bio/project copy in `src/content/siteData/` untouched unless requested.
-- **Quality Checks**: Follow [Conventional Commits](CONTRIBUTING.md#commit-messages) and run `npm run test:once`, `npm run test:content`, and `npm run lint` before opening a PR.
+- **Quality Checks**: Follow [Conventional Commits](CONTRIBUTING.md#commit-messages) and run `npm run test:once`, `npm run test:content`, `npm run lint`, and `npm run format:check` before opening a PR.
 
 ---
 

@@ -11,10 +11,11 @@ src/
 ├── components/      # Shell, terminal composer, article reader, albums, Steam mosaic
 │   └── styles/      # styled-components primitives and dark/light theme tokens
 ├── config/          # Shared blog and terminal configuration
-├── content/siteData/# Single source of truth for authored bio, projects, contact & media
+├── content/siteData/# Single source of truth for authored bio, projects, contact & media (EN + ZH)
 ├── core/            # CommandRegistry (lookup, aliases, fuzzy suggestions)
 ├── hooks/           # Hash navigation, block caret, keyboard shortcuts & photo gestures
-├── stores/          # Zustand stores (terminal, blog, theme)
+├── i18n/            # Browse-mode EN/ZH dictionaries and Terminal English override context
+├── stores/          # Zustand stores (terminal, blog, theme, locale)
 └── utils/           # GitHub/blog fetchers, Steam cascade layout & storage helpers
 scripts/             # Build-time static generators (blog + RSS, Steam library)
 ```
@@ -27,6 +28,9 @@ scripts/             # Build-time static generators (blog + RSS, Steam library)
 | Theme and global styles                   | `src/App.tsx`, `src/hooks/useTheme.ts`, `src/components/styles/themes.ts`                           |
 | Screen-size detection and route owner     | `src/components/Portfolio.tsx`                                                                      |
 | Shared browse/terminal shell              | `src/components/PortfolioShell.tsx`                                                                 |
+| Browse editorial homepage                 | `src/components/BrowseHome.tsx`                                                                     |
+| Locale store and EN/ZH dictionaries       | `src/stores/localeStore.ts`, `src/i18n/`                                                            |
+| Theme & mode View Transitions             | `src/utils/themeTransition.ts`, `src/utils/modeTransition.ts`                                       |
 | Hash URLs and page scroll restoration     | `src/hooks/useBrowseNavigation.ts`                                                                  |
 | Blog article rendering                    | `src/components/ArticleReader.tsx`                                                                  |
 | Interactive Steam game wall               | `src/components/SteamMosaic.tsx`, `src/utils/steamMosaicLayout.ts`                                  |
@@ -42,35 +46,50 @@ scripts/             # Build-time static generators (blog + RSS, Steam library)
 
 `Portfolio` detects a compact layout with
 `(max-width: 767px), (max-width: 1023px) and (pointer: coarse)`.
-When the URL has no hash, this chooses browse mode on compact screens and
-terminal mode on desktop. `#/` explicitly means browse home; `#/terminal`
-explicitly means terminal. An explicit route survives viewport changes.
+Browse mode is the default across both desktop and compact viewports when the
+URL has no hash or `#/`. `#/terminal` explicitly enters terminal mode.
+An explicit route survives viewport changes.
+
+Browse mode supports English / Simplified Chinese switching via
+`src/stores/localeStore.ts` (auto-detected from browser language on first visit
+and persisted in `localStorage`), `src/i18n/`, and `src/content/siteData/zh.ts`.
+The browse header renders a spring-animated `中 | EN` segmented switch
+(`LocaleSwitch`), while translated text blocks use `LocaleInk` mask reveals so
+images and the Steam wall stay steady. `<Terminal />` is wrapped in
+`<LocaleOverrideProvider locale="en">` (with `lang="en" translate="no"`) so
+shared content components always stay pure English inside terminal mode.
 
 `useBrowseNavigation` owns hash parsing, browser history, and page scroll
 positions. Hash routes work on static hosting without server rewrites.
+Browse navigation has 3 tabs (`Home / Blog / Craft` in English,
+`首页 / 博客 / 造物` in Chinese); `#/projects`, `#/about`, and `#/contact`
+remain supported as compatibility deep links.
 `BlogList` owns the browse list's category and loaded count; those and
 page scroll positions are saved in session storage. `ArticleReader` restores
 scroll after its lazy-loaded content mounts.
 
 Terminal commands are resolved and executed through the command registry and
 terminal store. They do not call browse navigation. Only explicit mode controls
-cross between the two modes. The browse homepage supplies its own command-link
-callback to `Welcome`, so the shared content can navigate in browse mode and
-execute commands in terminal mode.
+cross between the two modes. Browse mode renders `BrowseHome` (flowing `Foxiv`
+heading, bio, `FIND ME ON` links, latest 3 blog posts, and full-width
+`SteamMosaic`), and clicking the top-left `❯ ~/foxiv` crumb opens the hidden
+`#/fox` gallery. Terminal mode renders `Welcome` (with ASCII art, fox
+illustration above 1200px, and clickable command shortcuts) plus `/about`,
+`/craft` (with `/projects` aliased), `/blogs`, `/contact`, `/fox`, `/help`,
+and `/clear`.
 
-Browse mode renders bottom navigation without a prompt. Terminal mode renders a
-prompt without bottom navigation. `/blogs` opens an interactive panel inside the
-terminal; its escape/back control returns to the prompt, not to browse mode.
-
-The welcome illustration is hidden below a 1200px viewport width. Its two-column
-layout starts at the same breakpoint so narrow terminal windows use the full
-content width instead of stacking the ASCII fox above the introduction. Browse
-home continues to hide the illustration at every width.
+Browse mode renders bottom navigation on compact screens and pill navigation in
+the header on desktop, with no prompt. Terminal mode renders a prompt without
+browse navigation. `/blogs` opens an interactive panel inside the terminal; its
+escape/back control returns to the prompt, not to browse mode.
 
 ## Content and blog data
 
-Personal content has one source: `src/content/siteData/`. About, projects,
-contact, and welcome components consume that data. Both browse and terminal interfaces consume these shared modules.
+Personal content has one source: `src/content/siteData/` (English modules plus
+`zh.ts` for Chinese browse mode). `BrowseHome`, `About`, `Projects`, `Contact`,
+`Fox`, and `Welcome` consume `getSiteData(locale)` so both browse and terminal
+interfaces stay aligned without duplicating content. Exact publication dates
+stay in concise English monospace format (`Nov 20, 2026`) in both locales.
 
 `ProjectAlbum` owns the four-photo preview. `PhotoViewer` is the shared modal
 used by project albums and contact galleries, with `TransitionPhoto` handling

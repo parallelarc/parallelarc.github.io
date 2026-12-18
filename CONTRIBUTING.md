@@ -75,9 +75,8 @@ place for a credential. Supply GitHub credentials only to the build process.
 | `VITE_GITHUB_BLOG_REPO`  | Issue repository name; `parallelarc.github.io`                        |
 | `VITE_GITHUB_BLOG_LABEL` | Required blog label; `blog`                                           |
 
-See `src/config/blog.ts` and `.env.local.example` for the
-implementation. Public GitHub Issues are read without a browser token;
-keep GitHub credentials in build-time secrets only.
+See `src/config/blog.ts` for the implementation. Public GitHub Issues are read
+without a browser token; keep GitHub credentials in build-time secrets only.
 
 ### Editing content
 
@@ -166,6 +165,8 @@ Current regression suites:
 ```bash
 npx vitest run \
   src/test/Terminal.spec.tsx \
+  src/components/PortfolioShell.spec.tsx \
+  src/stores/localeStore.spec.ts \
   src/hooks/useBrowseNavigation.spec.ts \
   src/components/TerminalComposer.spec.tsx \
   src/components/ProjectAlbum.spec.tsx \
@@ -196,26 +197,28 @@ the scope of any simulated checks.
 
 | Area            | Expected behavior                                                                                                                                           |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Initial mode    | No hash: compact screens browse, desktop uses terminal; `#/` and `#/terminal` override that default                                                         |
-| Mode controls   | Only header controls switch modes; terminal commands and welcome shortcuts stay in terminal mode                                                            |
-| Mobile controls | Browse has `/xxx` navigation and no prompt; terminal has a prompt and no browse navigation; no forced keyboard when opening the touch command menu          |
-| Blog            | Category, load more, onsite reading, direct article link, refresh, back/forward, and return-to-list position work                                           |
+| Initial mode    | No hash or `#/` opens browse mode across desktop and mobile; `#/terminal` enters terminal mode and survives resizes                                         |
+| Mode controls   | Only header controls switch modes (`>_ terminal` stays English with `translate="no"`); terminal commands and welcome shortcuts stay in terminal mode        |
+| Localization    | Browse auto-detects EN/ZH on first visit, persists via `中 \| EN` toggle, reveals text cleanly without flickering images; terminal stays strictly English   |
+| Mobile controls | Browse has 3-tab bottom navigation (`首页/博客/造物` or `/home /blog /projects`) and no prompt; terminal has a prompt and no browse navigation              |
+| Blog            | Category, full-text search, load more, onsite reading, direct article link, refresh, back/forward, and return-to-list position work                         |
 | Editing         | Selection, paste, multiline input, history recall followed by editing, completion, and IME confirmation work                                                |
 | Caret           | Blinks with the covered character reversed; immediately visible after typing/moving; no extra bar during the off phase; hidden during selection/composition |
-| Layout          | No horizontal page overflow, clipped controls, hidden focus, or unusable touch targets                                                                      |
+| Layout          | No horizontal page overflow, clipped controls, hidden focus, or unusable touch targets; Steam wall aligns cleanly to full browse width                      |
 | Project albums  | Four-photo preview, full-image viewer, touch/keyboard navigation, modal focus containment, and focus/scroll restoration on close                            |
 | Failures        | Loading, empty, not-found, and retry states remain usable; failed refresh preserves loaded content                                                          |
 
 ### Verification baseline
 
-Checked on 2026-12-14. Recheck before treating these results as current status.
+Checked on 2026-12-18. Recheck before treating these results as current status.
 
-- The full `npm run test:once` run passes: 10 files, 84 tests. Suites cover
-  terminal commands, unknown input, usage, clearing history, completion, draft
-  restoration, touch commands, blog filtering/retry/exit, album previews and
-  gestures, Fox gallery, Steam mosaic layout/modals, article reader, and hash
-  navigation.
-- `npm run test:content` passes: 10 tests covering blog/RSS snapshot pagination
+- The full `npm run test:once` run passes: 14 files, 112 tests. Suites cover
+  browse default/locale switching/terminal isolation, locale detection and
+  persistence, terminal commands, unknown input, usage, clearing history,
+  completion, draft restoration, touch commands, blog filtering/retry/exit,
+  album previews and gestures, Fox gallery, Steam mosaic layout/modals, article
+  reader, hash navigation, and theme/mode View Transitions.
+- `npm run test:content` passes: 12 tests covering blog/RSS snapshot pagination
   and Steam library snapshot generation with mocked HTTP responses.
 - `npm run lint` and `npm run format:check` pass with no errors or warnings.
 - Workflow changes should validate YAML and shell syntax and exercise changed
