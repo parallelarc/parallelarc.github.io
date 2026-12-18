@@ -35,9 +35,15 @@ describe("PortfolioShell browse default & locale isolation", () => {
     document.documentElement.lang = "en";
   });
 
-  it("opens browse mode by default on desktop when URL has no hash", () => {
+  it("opens browse mode by default on desktop when URL has no hash", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(null, { status: 404 })
+    );
     render(<TestShell compact={false} />);
 
+    expect(
+      await screen.findByRole("button", { name: "Open Steam photos" })
+    ).toBeVisible();
     expect(screen.getByTestId("welcome")).toBeInTheDocument();
     expect(screen.queryByTestId("terminal-wrapper")).not.toBeInTheDocument();
     expect(
@@ -71,6 +77,9 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(screen.getByRole("link", { name: "Craft" })).toHaveTextContent(
       "/craft"
     );
+    expect(screen.getByRole("link", { name: "Uses" })).toHaveTextContent(
+      "/uses"
+    );
 
     await user.click(screen.getByRole("button", { name: "Switch to Chinese" }));
 
@@ -91,6 +100,9 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(screen.getByRole("link", { name: "造物" })).toHaveTextContent(
       "造物"
     );
+    expect(screen.getByRole("link", { name: "器用" })).toHaveTextContent(
+      "器用"
+    );
     expect(
       screen.queryByRole("link", { name: "关于" })
     ).not.toBeInTheDocument();
@@ -107,6 +119,116 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(
       screen.getByText(/泥上偶然留指爪，鸿飞那复计东西。/)
     ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "器用" }));
+    expect(screen.getByRole("heading", { name: "器用" })).toBeInTheDocument();
+    expect(screen.getByText(/君子役物，不役于物。/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mac mini" })).toBeInTheDocument();
+  });
+
+  it("keeps Uses product links intact when switching languages", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "#/uses");
+    render(<TestShell compact />);
+
+    const uses = within(screen.getByTestId("uses"));
+    expect(uses.getAllByRole("heading").map(h => h.textContent)).toEqual([
+      "Everyday",
+      "Pastimes",
+    ]);
+    const links = uses
+      .getAllByRole("link")
+      .map(link => link.getAttribute("href"));
+    expect(links).toHaveLength(uses.getAllByRole("listitem").length);
+    expect(new Set(links).size).toBe(links.length);
+    for (const href of links) {
+      expect(href).toMatch(/^https:\/\/[^/]+\/[^/?#]/);
+    }
+    expect(uses.getByRole("link", { name: "iPhone Duo" })).toHaveAttribute(
+      "href",
+      "https://www.apple.com/iphone-duo/"
+    );
+    await user.click(screen.getByRole("button", { name: "Switch to Chinese" }));
+    const daily = within(uses.getByRole("region", { name: "日用" }));
+    const hobbies = within(uses.getByRole("region", { name: "闲趣" }));
+    expect(daily.getByRole("link", { name: "nwm ONE" })).toHaveAttribute(
+      "href",
+      "https://nwm.natec.cn/products/one"
+    );
+    expect(daily.getByRole("link", { name: "HHKB HYBRID" })).toHaveAttribute(
+      "href",
+      "https://happyhackingkb.com/jp/products/hybrid/"
+    );
+    expect(
+      hobbies.getByRole("link", { name: "诡镇奇谈：卡牌版" })
+    ).toHaveAttribute(
+      "href",
+      "https://www.fantasyflightgames.com/product/arkham-horror-the-card-game/"
+    );
+    expect(hobbies.getByRole("link", { name: "蕾米莉亚" })).toHaveAttribute(
+      "href",
+      "https://alter-web.jp/products/543/"
+    );
+    expect(hobbies.getByRole("link", { name: "芙兰朵露" })).toHaveAttribute(
+      "href",
+      "https://alter-web.jp/products/516/"
+    );
+    expect(
+      uses.getAllByRole("link").map(link => link.getAttribute("href"))
+    ).toEqual(links);
+  });
+
+  it("opens the same products from /help and returns to the Chinese Uses page", async () => {
+    const user = userEvent.setup();
+    useLocaleStore.getState().setLocale("zh-CN");
+    window.history.replaceState(null, "", "#/uses");
+    render(<TestShell compact />);
+
+    const nav = within(screen.getByRole("navigation"));
+    expect(nav.getAllByRole("link").map(link => link.textContent)).toEqual([
+      "首页",
+      "博客",
+      "造物",
+      "器用",
+    ]);
+    const browse = within(screen.getByTestId("uses"));
+    const urls = browse
+      .getAllByRole("link")
+      .map(link => link.getAttribute("href"));
+    const miku = browse.getByRole("link", {
+      name: /初音未来 Land of the Eternal/,
+    });
+    expect(miku).toHaveAttribute(
+      "href",
+      expect.stringContaining("goodsmile.com/en/product/9369/")
+    );
+
+    await user.click(screen.getByRole("link", { name: "Open terminal" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Command" }),
+      "/help{Enter}"
+    );
+    const help = within(await screen.findByTestId("help"));
+    expect(
+      help.getByText(/everyday gear, board games, and figures/)
+    ).toBeVisible();
+    await user.click(help.getByRole("button", { name: "/uses" }));
+    const output = within(await screen.findByTestId("uses"));
+    expect(window.location.hash).toBe("#/terminal");
+    expect(output.getByText("Everyday")).toBeVisible();
+    expect(output.getByText("Pastimes")).toBeVisible();
+    expect(output.getByRole("link", { name: /Hatsune Miku/ })).toBeVisible();
+    expect(
+      output.getAllByRole("link").map(link => link.getAttribute("href"))
+    ).toEqual(urls);
+
+    await user.click(screen.getByRole("link", { name: "Back to browsing" }));
+    expect(await screen.findByRole("heading", { name: "器用" })).toBeVisible();
+    expect(window.location.hash).toBe("#/uses");
+    expect(screen.getByRole("link", { name: "器用" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
   });
 
   it("keeps terminal mode strictly English even when browse locale is Chinese", async () => {

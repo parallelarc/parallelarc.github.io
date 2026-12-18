@@ -9,6 +9,8 @@ import {
 
 const SANS_FONT =
   '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif';
+const SERIF_FONT =
+  'Georgia, "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif';
 const MONO_FONT =
   '"IBM Plex Mono", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", monospace';
 
@@ -83,7 +85,9 @@ const localeInkReveal = keyframes`
 export const BrowseShell = styled.div<{
   $terminal: boolean;
   $compact?: boolean;
+  $tabCount: number;
 }>`
+  --browse-tab-count: ${({ $tabCount }) => $tabCount};
   box-sizing: border-box;
   min-height: 100dvh;
   display: flex;
@@ -149,11 +153,27 @@ export const BrowseHeader = styled.header<{ $terminal?: boolean }>`
   button {
     flex-shrink: 0;
   }
+
+  @media (max-width: 379px) {
+    > div {
+      box-sizing: border-box;
+      padding: 6px 10px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    > div > span {
+      flex: 1 0 auto;
+      max-width: 100%;
+      font-size: 12px;
+    }
+  }
 `;
 
 export const BrowseHeaderNav = styled.nav`
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--browse-tab-count), 66px);
   align-items: center;
   gap: 2px;
   padding: 3px;
@@ -167,11 +187,13 @@ export const BrowseHeaderNav = styled.nav`
   a {
     position: relative;
     z-index: 1;
+    box-sizing: border-box;
+    width: 100%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 30px;
-    padding: 4px 12px;
+    padding: 4px 0;
     border-radius: 999px;
     font-size: 12.5px;
     white-space: nowrap;
@@ -303,6 +325,27 @@ export const BrowseHeaderActions = styled.div`
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+
+  @media (max-width: 379px) {
+    margin-left: auto;
+    gap: 4px;
+
+    > a,
+    > button {
+      min-height: 44px;
+    }
+
+    [data-vt="theme-toggle"] {
+      width: 44px;
+    }
+
+    [data-vt="mode-switch"] {
+      min-width: 0;
+      padding-inline: 6px;
+      gap: 4px;
+      font-size: 12px;
+    }
+  }
 `;
 
 export const BrowseMain = styled.main<{ $terminal: boolean }>`
@@ -353,6 +396,10 @@ export const BrowseMain = styled.main<{ $terminal: boolean }>`
       transition: border-color 0.28s ease, background-color 0.28s ease,
         transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    ${ProjectLayout}:first-child {
+      margin-top: 0;
     }
 
     ${ProjectLayout}:hover {
@@ -670,7 +717,7 @@ export const BrowseNav = styled.nav`
   > div {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--browse-tab-count), minmax(0, 1fr));
     max-width: 800px;
     margin: 0 auto;
   }
@@ -709,7 +756,7 @@ export const MobileNavIndicator = styled.span<{
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(100% / 3);
+  width: calc(100% / var(--browse-tab-count));
   height: 2px;
   pointer-events: none;
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
@@ -789,22 +836,43 @@ export const BrowseFooter = styled.footer`
   }
 `;
 
-export const BrowseHeading = styled.div`
-  margin-bottom: 24px;
+export const BrowseHeading = styled.header<{ $zh?: boolean }>`
+  margin-bottom: 28px;
+
   h1 {
+    margin: 0;
     font-family: ${SANS_FONT};
-    font-size: 28px;
+    font-size: clamp(1.75rem, 3.2vw, 2rem);
     font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.3;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    color: ${({ theme }) => theme.colors?.text[100]};
   }
+
   p {
-    margin-top: 8px;
-    font-family: ${SANS_FONT};
-    font-size: 14.5px;
+    position: relative;
+    margin: 12px 0 0;
+    padding: 1px 0 1px 14px;
+    font-family: ${SERIF_FONT};
+    font-size: 15px;
     font-weight: 400;
-    color: ${({ theme }) => theme.colors?.text[200]};
-    line-height: 1.65;
+    font-style: ${({ $zh }) => ($zh ? "normal" : "italic")};
+    letter-spacing: ${({ $zh }) => ($zh ? "0.08em" : "0.01em")};
+    line-height: 1.75;
+    color: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 74%, transparent)`};
+  }
+
+  p::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5px;
+    bottom: 5px;
+    width: 2px;
+    border-radius: 999px;
+    background: ${({ theme }) =>
+      `linear-gradient(180deg, color-mix(in srgb, ${theme.colors?.primary} 78%, transparent), color-mix(in srgb, ${theme.colors?.primary} 28%, transparent))`};
   }
 `;
 

@@ -13,7 +13,7 @@
 
 <br />
 
-![暗色主题下的浏览首页，展示彩色流动 Foxiv 主标题、个人简介、Find me on、最近写作与满宽 Steam 游戏墙](docs/assets/browse-home-desktop.png)
+![暗色主题下的浏览首页，展示彩色流动 Foxiv 主标题、个人简介、Find me on、最近写作与满宽 Steam 游戏墙](docs/assets/browse-home-desktop.jpg)
 
 </div>
 
@@ -24,7 +24,7 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/browse-blogs-light.png" alt="亮色主题下的浏览模式博客列表，展示中英滑动切换开关、全文搜索与分类标签筛选" />
+      <img src="docs/assets/browse-blogs-light.jpg" alt="亮色主题下的浏览模式博客列表，展示中英滑动切换开关、全文搜索与分类标签筛选" />
       <br />
       <sub><b>浏览模式（亮色主题）</b> —— 顶栏 <code>中 | EN</code> 滑动开关、无需输入命令的博客检索与分类筛选</sub>
     </td>
@@ -42,7 +42,7 @@
 
 本仓库驱动 [parallelarc.github.io](https://parallelarc.github.io)，在架构上严格分离了**个人内容层**（`src/content/siteData/`）与**可复用交互引擎**——既可以直接 Fork 改成你的个人站点，也欢迎针对通用引擎能力提 PR：
 
-- **默认杂志风浏览首页 + 一键切入纯英文终端** —— 桌面端与移动端访问 `/` 或 `#/` 均默认进入点击优先的浏览模式，导航精简为 3 项（`首页 / 博客 / 造物`，英文 `/home /blog /craft`）；首页融合彩色流动 `Foxiv` 主标题、个人简介、`FIND ME ON`、最新 3 篇写作与满宽 Steam 游戏墙。点击右上角 `>_ terminal` 或访问 `#/terminal` 进入纯英文极客终端，命令执行与 Hash 路由职责彻底解耦。
+- **浏览与终端模式** —— 桌面和移动端默认打开浏览首页（`#/`）。四个导航项为 `首页 / 博客 / 造物 / 器用`（英文 `Home / Blog / Craft / Uses`）。首页展示彩色流动的 `Foxiv` 标题、个人简介、`FIND ME ON`、最近写作与满宽 Steam 游戏墙。「器用」按「日用」和「闲趣」列出物品，点击名称可查看产品详情。点击 `>_ terminal` 或访问 `#/terminal` 可进入纯英文终端，执行命令时会留在终端内。
 - **Browse 模式中英双语切换与终端隔离** —— 首次访问自动识别浏览器语言，手动切换持久化到 `localStorage`；顶栏内置弹簧滑块式 `中 | EN` 双态胶囊，配合仅作用于变动文字的柔光墨水显影（`LocaleInk`），图片与 Steam 游戏墙零闪烁。`<Terminal />` 通过 `<LocaleOverrideProvider locale="en">` 严格锁定纯英文极客风。
 - **原生 `<textarea>` + 方块反色光标终端** —— 完整保留浏览器原生文本选区、多行编辑（`Shift+Enter`）、历史命令回溯、模糊建议与中文 IME 输入法组合态，同时实现闪烁反色方块光标（`src/hooks/useBlockCaret.ts`）。
 - **零后端静态博客 + RSS 2.0** —— 以带 `blog` 标签的开放 GitHub Issues 为文章源，构建期拆分生成目录索引、内容哈希单篇正文（`posts/<n>-<hash>.json`）、按需加载的全文搜索数据（`search-<hash>.json`）以及 `/rss.xml`；本地开发自动回退到公开 GitHub API，零配置即可运行。
@@ -90,7 +90,7 @@ npm run preview
 
 内容与引擎已解耦，Fork 后按以下 3 步即可部署成你自己的站点：
 
-1. **替换个人内容**：修改 `src/content/siteData/`（`welcome.ts`、`about.ts`、`projects.ts`、`contact.ts`、`fox.ts`、`zh.ts`、`extraGames.json`），按需调整 `src/i18n/`（`en.ts`、`zh.ts`）中的界面词条，并替换 `public/profile-media/` 下的图片。
+1. **替换个人内容**：修改 `src/content/siteData/`（`welcome.ts`、`about.ts`、`projects.ts`、`uses.ts`、`contact.ts`、`fox.ts`、`zh.ts`、`extraGames.json`），按需调整 `src/i18n/`（`en.ts`、`zh.ts`）中的界面词条，并替换 `public/profile-media/` 下的图片。
 2. **指向你的博客仓库**：更新 `src/config/blog.ts`（或通过 `VITE_GITHUB_OWNER` / `VITE_GITHUB_BLOG_REPO` / `VITE_GITHUB_BLOG_LABEL` 指定）。
 3. **开启 GitHub Pages**（Source 选择 GitHub Actions）并推送 `main`。如需开启 Steam 游戏墙周更，在仓库 Secrets 中配置 `STEAM_API_KEY` 与 `STEAM_ID` 即可。
 
@@ -111,6 +111,7 @@ npm run preview
 | `/welcome` | 欢迎横幅与可点击快捷命令   |
 | `/about`   | 个人简介与经历             |
 | `/craft`   | 造物列表与交互式项目相册   |
+| `/uses`    | 日用装备、桌游与手办       |
 | `/blogs`   | 终端内键盘可操作的博客面板 |
 | `/contact` | 联系方式与 Steam 游戏墙    |
 | `/fox`     | 瀑布流狐狸图片画廊         |
@@ -130,6 +131,7 @@ npm run preview
 | `#/blogs`                | 博客列表、全文搜索与分类筛选              |
 | `#/blogs/<issue-number>` | 站内 Markdown 文章阅读器                  |
 | `#/craft`                | 造物列表与交互式相册（兼容 `#/projects`） |
+| `#/uses`                 | 器用清单（日用与闲趣，含产品详情链接）    |
 | `#/about`                | 兼容深链：个人介绍与联系                  |
 | `#/contact`              | 兼容深链：联系方式与游戏墙                |
 | `#/fox`                  | 隐藏狐狸画廊（首页点左上角 `❯ ~/foxiv`）  |

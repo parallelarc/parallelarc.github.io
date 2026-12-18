@@ -11,7 +11,7 @@ src/
 ├── components/      # Shell, terminal composer, article reader, albums, Steam mosaic
 │   └── styles/      # styled-components primitives and dark/light theme tokens
 ├── config/          # Shared blog and terminal configuration
-├── content/siteData/# Single source of truth for authored bio, projects, contact & media (EN + ZH)
+├── content/siteData/# Single source of truth for authored bio, projects, Uses, contact & media (EN + ZH)
 ├── core/            # CommandRegistry (lookup, aliases, fuzzy suggestions)
 ├── hooks/           # Hash navigation, block caret, keyboard shortcuts & photo gestures
 ├── i18n/            # Browse-mode EN/ZH dictionaries and Terminal English override context
@@ -29,6 +29,7 @@ scripts/             # Build-time static generators (blog + RSS, Steam library)
 | Screen-size detection and route owner     | `src/components/Portfolio.tsx`                                                                      |
 | Shared browse/terminal shell              | `src/components/PortfolioShell.tsx`                                                                 |
 | Browse editorial homepage                 | `src/components/BrowseHome.tsx`                                                                     |
+| Uses page and terminal command            | `src/components/UsesGallery.tsx`, `src/commands/uses/index.tsx`                                     |
 | Locale store and EN/ZH dictionaries       | `src/stores/localeStore.ts`, `src/i18n/`                                                            |
 | Theme & mode View Transitions             | `src/utils/themeTransition.ts`, `src/utils/modeTransition.ts`                                       |
 | Hash URLs and page scroll restoration     | `src/hooks/useBrowseNavigation.ts`                                                                  |
@@ -61,9 +62,10 @@ shared content components always stay pure English inside terminal mode.
 
 `useBrowseNavigation` owns hash parsing, browser history, and page scroll
 positions. Hash routes work on static hosting without server rewrites.
-Browse navigation has 3 tabs (`Home / Blog / Craft` in English,
-`首页 / 博客 / 造物` in Chinese); `#/projects`, `#/about`, and `#/contact`
-remain supported as compatibility deep links.
+The four tabs (`Home / Blog / Craft / Uses` in English and
+`首页 / 博客 / 造物 / 器用` in Chinese) link to `#/`, `#/blogs`, `#/craft`, and
+`#/uses`. The compatibility deep links `#/projects`, `#/about`, and `#/contact`
+remain supported.
 `BlogList` owns the browse list's category and loaded count; those and
 page scroll positions are saved in session storage. `ArticleReader` restores
 scroll after its lazy-loaded content mounts.
@@ -75,8 +77,8 @@ heading, bio, `FIND ME ON` links, latest 3 blog posts, and full-width
 `SteamMosaic`), and clicking the top-left `❯ ~/foxiv` crumb opens the hidden
 `#/fox` gallery. Terminal mode renders `Welcome` (with ASCII art, fox
 illustration above 1200px, and clickable command shortcuts) plus `/about`,
-`/craft` (with `/projects` aliased), `/blogs`, `/contact`, `/fox`, `/help`,
-and `/clear`.
+`/craft` (with `/projects` aliased), `/uses`, `/blogs`, `/contact`, `/fox`,
+`/help`, and `/clear`.
 
 Browse mode renders bottom navigation on compact screens and pill navigation in
 the header on desktop, with no prompt. Terminal mode renders a prompt without
@@ -90,6 +92,11 @@ Personal content has one source: `src/content/siteData/` (English modules plus
 `Fox`, and `Welcome` consume `getSiteData(locale)` so both browse and terminal
 interfaces stay aligned without duplicating content. Exact publication dates
 stay in concise English monospace format (`Nov 20, 2026`) in both locales.
+
+`UsesGallery` and the terminal's `/uses` command read the same groups and
+product URLs from `src/content/siteData/uses.ts`. The Chinese browse view
+maps group and item IDs to translated names in `zh.ts`. The optional
+`startsRow` flag starts a fresh line in browse mode without adding a group.
 
 `ProjectAlbum` owns the four-photo preview. `PhotoViewer` is the shared modal
 used by project albums and contact galleries, with `TransitionPhoto` handling

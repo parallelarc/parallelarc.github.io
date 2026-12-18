@@ -2,11 +2,13 @@ import { ABOUT_CONTENT } from "./about";
 import { CONTACT_CONTENT } from "./contact";
 import { FOX_CONTENT } from "./fox";
 import { PROJECTS_CONTENT } from "./projects";
+import { USES_CONTENT } from "./uses";
 import type {
   AboutContent,
   ContactContent,
   FoxContent,
   ProjectsContent,
+  UsesContent,
   WelcomeContent,
 } from "./types";
 import { WELCOME_CONTENT } from "./welcome";
@@ -129,5 +131,32 @@ export const FOX_CONTENT_ZH: FoxContent = {
     ...photo,
     alt: FOX_PHOTO_ZH[photo.id]?.alt ?? photo.alt,
     caption: FOX_PHOTO_ZH[photo.id]?.caption ?? photo.caption,
+  })),
+};
+
+const USES_GROUP_TITLE_ZH: Record<string, string> = {
+  everyday: "日用",
+  pastimes: "闲趣",
+};
+
+const USES_ITEM_NAME_ZH: Record<string, string> = {
+  libernovo: "清闲 OC1",
+  "arkham-horror": "诡镇奇谈：卡牌版",
+  oathsworn: "守誓者",
+  arydia: "阿瑞迪亚",
+  remilia: "蕾米莉亚",
+  flandre: "芙兰朵露",
+  "miku-land-of-the-eternal": "初音未来 Land of the Eternal",
+};
+
+export const USES_CONTENT_ZH: UsesContent = {
+  intro: "君子役物，不役于物。",
+  groups: USES_CONTENT.groups.map(group => ({
+    ...group,
+    title: USES_GROUP_TITLE_ZH[group.id] ?? group.title,
+    items: group.items.map(item => ({
+      ...item,
+      name: USES_ITEM_NAME_ZH[item.id] ?? item.name,
+    })),
   })),
 };

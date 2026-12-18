@@ -6,7 +6,7 @@ Read the original GitHub content using the links below.
 ## Find content
 
 - [Blog articles](https://github.com/parallelarc/parallelarc.github.io/issues?q=is%3Aissue%20is%3Aopen%20label%3Ablog): open Issues with the `blog` label. Use titles and additional labels to select relevant articles; `podcast` identifies interview notes.
-- [Biography and projects](https://github.com/parallelarc/parallelarc.github.io/tree/main/src/content/siteData): the public facts used by both website modes (English modules plus `zh.ts` for Chinese browse mode).
+- [Biography, projects, and Uses](https://github.com/parallelarc/parallelarc.github.io/tree/main/src/content/siteData): the public facts used by both website modes (English modules plus `zh.ts` for Chinese browse mode).
 - [Site overview](../README.md): navigation and features.
 - [GitHub profile](https://github.com/parallelarc): public projects and profile.
 

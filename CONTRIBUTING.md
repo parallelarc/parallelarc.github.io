@@ -80,9 +80,12 @@ without a browser token; keep GitHub credentials in build-time secrets only.
 
 ### Editing content
 
-- Personal introduction, projects, contact, and welcome data:
+- Personal introduction, projects, Uses, contact, and welcome data:
   `src/content/siteData/`. Change this data only when the task calls for content
   edits. Browse and terminal interfaces both consume it.
+- For `#/uses` and the `/uses` command, add items and product-specific URLs to
+  `src/content/siteData/uses.ts`. Keep the same IDs in `zh.ts` when localizing
+  names. Both modes share the links.
 - Articles: GitHub Issues with the `blog` label. Preserve titles and bodies in
   their authored language.
 - Generated assets: `public/blog/index.json` lists metadata, content-addressed
@@ -200,7 +203,8 @@ the scope of any simulated checks.
 | Initial mode    | No hash or `#/` opens browse mode across desktop and mobile; `#/terminal` enters terminal mode and survives resizes                                         |
 | Mode controls   | Only header controls switch modes (`>_ terminal` stays English with `translate="no"`); terminal commands and welcome shortcuts stay in terminal mode        |
 | Localization    | Browse auto-detects EN/ZH on first visit, persists via `中 \| EN` toggle, reveals text cleanly without flickering images; terminal stays strictly English   |
-| Mobile controls | Browse has 3-tab bottom navigation (`首页/博客/造物` or `/home /blog /projects`) and no prompt; terminal has a prompt and no browse navigation              |
+| Mobile controls | Browse has four bottom tabs (`首页/博客/造物/器用` or `/home /blog /craft /uses`). Only the terminal shows a prompt and hides the tabs.                     |
+| Uses            | Check `~/uses` at 320px, compare product links across languages and `/uses`, then return from the terminal to `#/uses`.                                     |
 | Blog            | Category, full-text search, load more, onsite reading, direct article link, refresh, back/forward, and return-to-list position work                         |
 | Editing         | Selection, paste, multiline input, history recall followed by editing, completion, and IME confirmation work                                                |
 | Caret           | Blinks with the covered character reversed; immediately visible after typing/moving; no extra bar during the off phase; hidden during selection/composition |
@@ -210,11 +214,12 @@ the scope of any simulated checks.
 
 ### Verification baseline
 
-Checked on 2026-12-18. Recheck before treating these results as current status.
+Checked on 2026-12-19. Recheck before treating these results as current status.
 
-- The full `npm run test:once` run passes: 14 files, 112 tests. Suites cover
+- The full `npm run test:once` run passes: 14 files, 115 tests. Suites cover
   browse default/locale switching/terminal isolation, locale detection and
-  persistence, terminal commands, unknown input, usage, clearing history,
+  persistence, Uses links across languages and modes, terminal commands,
+  unknown input, usage, clearing history,
   completion, draft restoration, touch commands, blog filtering/retry/exit,
   album previews and gestures, Fox gallery, Steam mosaic layout/modals, article
   reader, hash navigation, and theme/mode View Transitions.

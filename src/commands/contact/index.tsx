@@ -46,7 +46,7 @@ const CONTACT_ICONS: Record<
   steam: FaSteam,
 };
 
-function Contact() {
+function Contact({ showIntro = true }: { showIntro?: boolean } = {}) {
   const { locale, t } = useI18n();
   const contact = getSiteData(locale).contact;
   const [album, setAlbum] = useState<{
@@ -57,7 +57,7 @@ function Contact() {
 
   return (
     <HelpWrapper data-testid="contact">
-      <ProjectsIntro>{contact.intro}</ProjectsIntro>
+      {showIntro && <ProjectsIntro>{contact.intro}</ProjectsIntro>}
       {contact.items.map(({ kind, title, url, desc, gallery }) => {
         const Icon = CONTACT_ICONS[kind];
 

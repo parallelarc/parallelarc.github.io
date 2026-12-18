@@ -1,6 +1,7 @@
 import About from "./about";
 import Contact from "./contact";
 import Projects from "./projects";
+import Uses from "./uses";
 import Welcome from "./welcome";
 import Blog from "./blog";
 import Clear from "./clear";
@@ -24,6 +25,11 @@ export const commands: Command[] = [
     description: "things I've made, in no particular order",
     acceptsArgs: true,
     component: Projects,
+  },
+  {
+    name: "uses",
+    description: "everyday gear, board games, and figures",
+    component: Uses,
   },
   {
     name: "welcome",

@@ -4,9 +4,11 @@ export interface Messages {
     home: string;
     blogs: string;
     projects: string;
+    uses: string;
     homeAria: string;
     blogsAria: string;
     projectsAria: string;
+    usesAria: string;
   };
   header: {
     switchToLight: string;
@@ -20,6 +22,7 @@ export interface Messages {
     home: string;
     blogs: string;
     projects: string;
+    uses: string;
     about: string;
     contact: string;
     fox: string;
@@ -122,9 +125,11 @@ export const enMessages: Messages = {
     home: "/home",
     blogs: "/blog",
     projects: "/craft",
+    uses: "/uses",
     homeAria: "Home",
     blogsAria: "Blog",
     projectsAria: "Craft",
+    usesAria: "Uses",
   },
   header: {
     switchToLight: "Switch to light theme",
@@ -138,6 +143,7 @@ export const enMessages: Messages = {
     home: "Home",
     blogs: "Blog",
     projects: "Craft",
+    uses: "Uses",
     about: "About",
     contact: "Contact",
     fox: "Fox Gallery",

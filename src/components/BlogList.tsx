@@ -89,7 +89,7 @@ export default function BlogList({
   return (
     <section aria-label={t.blog.sectionAria} data-testid="browse-blog-list">
       <LocaleInk key={`blog-h-${locale}`} $animate={switchCount > 0}>
-        <BrowseHeading>
+        <BrowseHeading $zh={locale === "zh-CN"}>
           <h1>{t.blog.heading}</h1>
           <p>{t.blog.subtitle}</p>
         </BrowseHeading>

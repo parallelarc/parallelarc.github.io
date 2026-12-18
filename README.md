@@ -13,7 +13,7 @@
 
 <br />
 
-![Browse home in dark theme showing flowing Foxiv heading, bio, Find me on links, recent writing, and full-width Steam mosaic](docs/assets/browse-home-desktop.png)
+![Browse home in dark theme showing flowing Foxiv heading, bio, Find me on links, recent writing, and full-width Steam mosaic](docs/assets/browse-home-desktop.jpg)
 
 </div>
 
@@ -24,7 +24,7 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/browse-blogs-light.png" alt="Browse blog list in light theme showing bilingual toggle, full-text search, and category filters" />
+      <img src="docs/assets/browse-blogs-light.jpg" alt="Browse blog list in light theme showing bilingual toggle, full-text search, and category filters" />
       <br />
       <sub><b>Browse Mode (Light Theme)</b> — Bilingual <code>中 | EN</code> toggle, zero-typing blog search, category pills, and instant hash routing</sub>
     </td>
@@ -42,7 +42,7 @@
 
 This repository powers [parallelarc.github.io](https://parallelarc.github.io), built with a strict separation between **personal content** (`src/content/siteData/`) and a **reusable interactive engine** you can fork or contribute to:
 
-- **Browse-First Editorial Home + Pure-English Geek Terminal** — Both desktop and mobile open directly in click-first editorial browse mode (`#/`), featuring a unified homepage (flowing-gradient `Foxiv` heading, bio, `FIND ME ON`, latest writing, and a full-width Steam game wall) with a compact 3-tab navigation (`Home / Blog / Craft`, or `首页 / 博客 / 造物` in Chinese). Clicking `>_ terminal` or visiting `#/terminal` enters the pure-English terminal mode without coupling command execution to hash navigation.
+- **Browsing and terminal mode** — Desktop and mobile open in browse mode (`#/`). The four tabs are `Home / Blog / Craft / Uses` (`首页 / 博客 / 造物 / 器用`). The homepage combines a flowing-gradient `Foxiv` heading, bio, `FIND ME ON`, recent writing, and a full-width Steam game wall. Uses links to individual products under Everyday and Pastimes. Click `>_ terminal` or visit `#/terminal` to enter the English terminal. Running commands keeps you in the terminal.
 - **Browse EN / ZH Switching with Terminal Isolation** — Auto-detects browser language on first visit, persists choices in `localStorage`, and switches smoothly via a spring-animated `中 | EN` header capsule with text-only ink-reveal transitions (`LocaleInk`) so images and the Steam wall never flicker. `<Terminal />` stays strictly English via `<LocaleOverrideProvider locale="en">`.
 - **Native `<textarea>` + Block-Caret Terminal** — Keeps real browser selection, multiline input (`Shift+Enter`), command history recall, fuzzy suggestions, and full CJK/IME composition while rendering a blinking color-reversing block cursor (`src/hooks/useBlockCaret.ts`).
 - **Zero-CMS Static Blog + RSS 2.0** — Open GitHub Issues labeled `blog` compile at build time into a metadata index, content-hashed article bodies (`posts/<n>-<hash>.json`), on-demand full-text search data (`search-<hash>.json`), and `/rss.xml` — with live GitHub API fallback for zero-config local development.
@@ -90,7 +90,7 @@ Generated files under `public/blog/`, `public/rss.xml`, and `public/steam/` are 
 
 Because authored content is decoupled from the UI engine, you can turn a fork into your own site in three steps:
 
-1. **Swap authored content** in `src/content/siteData/` (`welcome.ts`, `about.ts`, `projects.ts`, `contact.ts`, `fox.ts`, `zh.ts`, `extraGames.json`), adjust UI copy in `src/i18n/` (`en.ts`, `zh.ts`), and replace images under `public/profile-media/`.
+1. **Swap authored content** in `src/content/siteData/` (`welcome.ts`, `about.ts`, `projects.ts`, `uses.ts`, `contact.ts`, `fox.ts`, `zh.ts`, `extraGames.json`), adjust UI copy in `src/i18n/` (`en.ts`, `zh.ts`), and replace images under `public/profile-media/`.
 2. **Point blog config to your repo** in `src/config/blog.ts` (or via `VITE_GITHUB_OWNER` / `VITE_GITHUB_BLOG_REPO` / `VITE_GITHUB_BLOG_LABEL`).
 3. **Enable GitHub Pages** (Source: GitHub Actions) and push to `main`. Optionally add `STEAM_API_KEY` and `STEAM_ID` repository secrets to enable the weekly Steam game wall sync.
 
@@ -111,6 +111,7 @@ Without a hash, all screen sizes open in browse mode (`#/`). Explicit URLs prese
 | `/welcome` | Welcome banner and clickable commands       |
 | `/about`   | Bio and background                          |
 | `/craft`   | Craft (`造物`) with interactive photo album |
+| `/uses`    | Everyday gear, board games, and figures     |
 | `/blogs`   | Keyboard-driven terminal blog panel         |
 | `/contact` | Contact links and Steam game mosaic         |
 | `/fox`     | Masonry fox photo gallery                   |
@@ -130,6 +131,7 @@ Without a hash, all screen sizes open in browse mode (`#/`). Explicit URLs prese
 | `#/blogs`                | Blog list with full-text search & category filters               |
 | `#/blogs/<issue-number>` | In-site Markdown article reader                                  |
 | `#/craft`                | Craft (`造物`) & interactive photo albums (`#/projects` aliased) |
+| `#/uses`                 | Uses (`器用`) with links to product pages                        |
 | `#/about`                | Compatibility deep link for bio & contact                        |
 | `#/contact`              | Compatibility deep link for contact & Steam wall                 |
 | `#/fox`                  | Hidden fox photo gallery (via `❯ ~/foxiv` crumb)                 |

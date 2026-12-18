@@ -117,6 +117,7 @@ describe("Terminal integration", () => {
     ["about", "about"],
     ["contact", "contact"],
     ["craft", "projects"],
+    ["uses", "uses"],
   ])(
     "renders /%s through the registered command and clears the prompt",
     async (command, testId) => {

@@ -73,3 +73,22 @@ export interface FoxContent {
   intro: string;
   photos: FoxPhoto[];
 }
+
+export interface UsesItem {
+  id: string;
+  name: string;
+  url: string;
+  meta?: string;
+  startsRow?: boolean;
+}
+
+export interface UsesGroup {
+  id: string;
+  title: string;
+  items: UsesItem[];
+}
+
+export interface UsesContent {
+  intro: string;
+  groups: UsesGroup[];
+}

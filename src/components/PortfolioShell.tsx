@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { BLOG_CONFIG } from "../config/blog";
+import { getSiteData } from "../content/siteData";
 import { useBlogData } from "../hooks/useBlogData";
 import type { BrowseNavigation } from "../hooks/useBrowseNavigation";
 import { enMessages, useI18n } from "../i18n";
@@ -20,6 +21,7 @@ import {
 import { runThemeTransition } from "../utils/themeTransition";
 import BlogList from "./BlogList";
 import BrowseHome from "./BrowseHome";
+import UsesGallery from "./UsesGallery";
 import About from "../commands/about";
 import Contact from "../commands/contact";
 import Fox from "../commands/fox";
@@ -56,6 +58,7 @@ function PortfolioShell({ navigation, compact }: Props) {
   const { route, navigate, follow, backToBlogs, restoreScroll, closeTerminal } =
     navigation;
   const { locale, switchCount, t, toggleLocale } = useI18n();
+  const siteData = getSiteData(locale);
   const { posts, loading, error, refresh } = useBlogData(BLOG_CONFIG);
   const theme = useThemeStore(state => state.theme);
   const cycleTheme = useThemeStore(state => state.cycleTheme);
@@ -135,6 +138,12 @@ function PortfolioShell({ navigation, compact }: Props) {
       text: t.nav.projects,
       section: "projects",
     },
+    {
+      path: "#/uses",
+      label: t.nav.usesAria,
+      text: t.nav.uses,
+      section: "uses",
+    },
   ];
   const headerCopy = terminal ? enMessages.header : t.header;
 
@@ -155,6 +164,7 @@ function PortfolioShell({ navigation, compact }: Props) {
         home: t.pages.home,
         blogs: t.pages.blogs,
         projects: t.pages.projects,
+        uses: t.pages.uses,
         about: t.pages.about,
         contact: t.pages.contact,
         fox: t.pages.fox,
@@ -237,6 +247,7 @@ function PortfolioShell({ navigation, compact }: Props) {
     <BrowseShell
       $terminal={terminal}
       $compact={compact}
+      $tabCount={tabs.length}
       data-testid="browse-shell"
     >
       <BrowseHeader
@@ -489,17 +500,29 @@ function PortfolioShell({ navigation, compact }: Props) {
                   key={`projects-h-${locale}`}
                   $animate={switchCount > 0}
                 >
-                  <BrowseHeading>
+                  <BrowseHeading $zh={locale === "zh-CN"}>
                     <h1>{t.pages.projects}</h1>
+                    <p>{siteData.projects.intro}</p>
                   </BrowseHeading>
                 </LocaleInk>
-                <Projects />
+                <Projects showIntro={false} />
+              </section>
+            )}
+            {route.section === "uses" && (
+              <section aria-label={t.pages.uses}>
+                <LocaleInk key={`uses-h-${locale}`} $animate={switchCount > 0}>
+                  <BrowseHeading $zh={locale === "zh-CN"}>
+                    <h1>{t.pages.uses}</h1>
+                    <p>{siteData.uses.intro}</p>
+                  </BrowseHeading>
+                </LocaleInk>
+                <UsesGallery />
               </section>
             )}
             {route.section === "about" && (
               <section aria-label={t.pages.about}>
                 <LocaleInk key={`about-h-${locale}`} $animate={switchCount > 0}>
-                  <BrowseHeading>
+                  <BrowseHeading $zh={locale === "zh-CN"}>
                     <h1>{t.pages.about}</h1>
                   </BrowseHeading>
                 </LocaleInk>
@@ -514,18 +537,20 @@ function PortfolioShell({ navigation, compact }: Props) {
                   key={`contact-h-${locale}`}
                   $animate={switchCount > 0}
                 >
-                  <BrowseHeading>
+                  <BrowseHeading $zh={locale === "zh-CN"}>
                     <h1>{t.pages.contact}</h1>
+                    <p>{siteData.contact.intro}</p>
                   </BrowseHeading>
                 </LocaleInk>
-                <Contact />
+                <Contact showIntro={false} />
               </section>
             )}
             {route.section === "fox" && (
               <section aria-label={t.pages.fox}>
                 <LocaleInk key={`fox-h-${locale}`} $animate={switchCount > 0}>
-                  <BrowseHeading>
+                  <BrowseHeading $zh={locale === "zh-CN"}>
                     <h1>{t.pages.fox}</h1>
+                    <p>{siteData.fox.intro}</p>
                   </BrowseHeading>
                 </LocaleInk>
                 <Fox />

@@ -11,16 +11,18 @@ import ProjectAlbum from "../../components/ProjectAlbum";
 import { getSiteData, type ProjectImage } from "../../content/siteData";
 import { useI18n } from "../../i18n";
 
-function Projects() {
+function Projects({ showIntro = true }: { showIntro?: boolean } = {}) {
   const { locale, switchCount } = useI18n();
   const projects = getSiteData(locale).projects;
   const animateInk = switchCount > 0;
 
   return (
     <div data-testid="projects">
-      <LocaleInk key={`projects-intro-${locale}`} $animate={animateInk}>
-        <ProjectsIntro>{projects.intro}</ProjectsIntro>
-      </LocaleInk>
+      {showIntro && (
+        <LocaleInk key={`projects-intro-${locale}`} $animate={animateInk}>
+          <ProjectsIntro>{projects.intro}</ProjectsIntro>
+        </LocaleInk>
+      )}
       {projects.items.map((project, index) => {
         const imageIds = [
           ...new Set(

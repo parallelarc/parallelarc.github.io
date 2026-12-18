@@ -19,6 +19,10 @@ describe("browse navigation", () => {
       section: "projects",
       path: "#/craft",
     });
+    expect(parseBrowseRoute("#/uses/")).toEqual({
+      section: "uses",
+      path: "#/uses",
+    });
     expect(parseBrowseRoute("#/projects/")).toEqual({
       section: "projects",
       path: "#/projects",

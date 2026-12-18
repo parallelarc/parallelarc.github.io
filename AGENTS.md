@@ -10,12 +10,12 @@ This portfolio provides browse and terminal interfaces. Read
   terminal modes. Browse mode is the default across desktop and mobile; only
   explicit mode controls or `#/terminal` enter terminal mode, and executing
   commands must stay in the terminal.
-- Mobile browsing must work through taps without typing. Browse mode has 3-tab
-  navigation (`首页 / 博客 / 造物` in Chinese, `/home /blog /craft` in English)
-  — bottom nav on compact screens, pill nav in header on desktop — and no
-  prompt; terminal mode has a prompt and no browse navigation. Navigation labels
-  display once without duplicate captions.
-- Preserve shareable hash URLs (`#/`, `#/blogs`, `#/craft`, compatibility
+- Mobile browsing must work through taps without typing. Browse mode has four
+  tabs (`首页 / 博客 / 造物 / 器用` in Chinese, `/home /blog /craft /uses` in English).
+  Show them at the bottom on compact screens and in the header on desktop.
+  Display each label once. Only terminal mode has a prompt, and it hides the
+  browse navigation.
+- Preserve shareable hash URLs (`#/`, `#/blogs`, `#/craft`, `#/uses`, compatibility
   `#/projects`, `#/about`, and `#/contact`, hidden `#/fox`, `#/terminal`),
   browser back/forward, article deep links, and restoration of blog category,
   loaded count, and scroll position.
