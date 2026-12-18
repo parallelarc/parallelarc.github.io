@@ -4,7 +4,7 @@ export const WELCOME_CONTENT: WelcomeContent = {
   headline: "I'm a friend of AI.",
   intro: "Welcome to my terminal portfolio.",
   philosophy:
-    "I enjoy philosophy and games, and care more about brain-computer interfaces and immortality than about living on Mars.",
+    "I enjoy philosophy and games; rather than living on Mars, I hope to achieve cybernetic ascension.",
   exploreCommand: "/about",
-  tryCommands: ["/projects", "/blogs", "/contact"],
+  tryCommands: ["/craft", "/blogs", "/contact"],
 };

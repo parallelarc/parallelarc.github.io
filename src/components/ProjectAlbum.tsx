@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ProjectImage } from "../content/siteData";
 import { usePhotoGestures } from "../hooks/usePhotoGestures";
+import { useI18n } from "../i18n";
 import TransitionPhoto from "./TransitionPhoto";
 import PhotoViewer from "./PhotoViewer";
 import {
@@ -18,6 +19,7 @@ type Props = {
 };
 
 function ProjectAlbum({ title, images, previewImageIds = [] }: Props) {
+  const { t } = useI18n();
   const preferred = previewImageIds
     .map(id => images.find(image => image.id === id))
     .filter((image): image is ProjectImage => Boolean(image));
@@ -38,16 +40,18 @@ function ProjectAlbum({ title, images, previewImageIds = [] }: Props) {
   if (photos.length === 0) return null;
 
   return (
-    <Album aria-label={`${title} photos`}>
+    <Album aria-label={t.album.photosAria(title)}>
       <AlbumPreview $thumbnails={preview.length - 1}>
         {preview.map((image, index) => (
           <PreviewImage
             key={index}
             type="button"
             $cover={index === 0}
-            aria-label={`Open photo ${
-              ((previewIndex + index) % photos.length) + 1
-            } of ${photos.length}: ${image.alt}`}
+            aria-label={t.album.openPhotoAria(
+              ((previewIndex + index) % photos.length) + 1,
+              photos.length,
+              image.alt
+            )}
             {...(index === 0 ? previewGestures : {})}
             onClick={() => {
               setActiveIndex((previewIndex + index) % photos.length);
@@ -74,8 +78,7 @@ function ProjectAlbum({ title, images, previewImageIds = [] }: Props) {
           setActiveIndex(previewIndex);
         }}
       >
-        [ View all {photos.length} {photos.length === 1 ? "photo" : "photos"} →
-        ]
+        {t.album.viewAll(photos.length)}
       </AlbumAction>
 
       {activeIndex !== null && (

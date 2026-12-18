@@ -1,0 +1,128 @@
+import type { Messages } from "./en";
+
+/**
+ * Browse 模式中文界面词条。
+ * 如需微调界面上的按钮、提示或标签文字，直接修改本文件即可。
+ */
+export const zhMessages: Messages = {
+  nav: {
+    ariaLabel: "主导航",
+    home: "首页",
+    blogs: "博客",
+    projects: "造物",
+    homeAria: "首页",
+    blogsAria: "博客",
+    projectsAria: "造物",
+  },
+  header: {
+    switchToLight: "切换到浅色主题",
+    switchToDark: "切换到深色主题",
+    openTerminal: "Open terminal",
+    backToBrowse: "Back to browsing",
+    switchLocaleAria: "Switch to English",
+    forAgents: "For agents",
+  },
+  pages: {
+    home: "首页",
+    blogs: "博客",
+    projects: "造物",
+    about: "关于",
+    contact: "联系",
+    fox: "狐狸画廊",
+    terminal: "Terminal",
+    notFound: "页面未找到",
+  },
+  home: {
+    heroPrefix: "Hi，我是 ",
+    heroSuffix: "，AI 的朋友",
+    findMeOn: "Find me on",
+    recentWriting: "最近写作",
+    allPostsLink: "全部 →",
+    recentlyPlaying: "最近在玩",
+    openFoxGalleryAria: "打开狐狸画廊",
+    foxTriggerTitle: "嘘……点这里看狐狸",
+  },
+  shell: {
+    loading: "加载中…",
+    loadingArticle: "正在加载文章…",
+    openingArticle: "正在打开文章…",
+    articleLoadError: "无法加载文章，请重试。",
+    articleNotFound: "未找到该文章。",
+    pageNotFound: "页面未找到。",
+    retry: "[重试]",
+    backToBlog: "返回博客",
+  },
+  blog: {
+    sectionAria: "博客文章",
+    heading: "博客",
+    subtitle: "文章千古事，得失寸心知。",
+    searchAria: "搜索博客文章",
+    searchPlaceholder: "搜索文章、标签或主题…",
+    clearSearchAria: "清除搜索",
+    categoriesAria: "博客分类",
+    allPosts: "全部文章",
+    loadingPosts: "正在加载文章…",
+    loadPostsError: "无法加载文章列表，请重试。",
+    searchingFullText: "正在全文搜索…",
+    loadMore: "加载更多 ↓",
+    allCaughtUp: "— 已是全部 —",
+    noSearchResults: "没有匹配搜索条件的文章。",
+    noCategoryPosts: "该分类下暂时没有文章。",
+    showingCount: (visible, total) => `显示 ${visible} / ${total} 篇`,
+    refreshError: "刷新失败，当前显示已加载的内容。",
+  },
+  reader: {
+    copyLink: "复制链接",
+    copied: "✓ 已复制",
+    linkCopiedStatus: "链接已复制",
+    copyFallbackStatus: "请从浏览器地址栏复制链接。",
+    fallbackTag: "文章",
+    viewOnGitHub: "在 GitHub 查看 ↗",
+    backToTopAria: "回到顶部",
+    backToTop: "↑ 顶部",
+  },
+  album: {
+    photosAria: title => `${title} 相册`,
+    openPhotoAria: (current, total, alt) =>
+      `打开第 ${current} / ${total} 张照片：${alt}`,
+    viewAll: count => `[ 查看全部 ${count} 张照片 → ]`,
+    viewerTitle: title => `${title} / 相册`,
+    closePhotosAria: "关闭相册",
+    closeButton: "[ 关闭 × ]",
+    navigationAria: "切换照片",
+    prevPhotoAria: "上一张",
+    nextPhotoAria: "下一张",
+    allPhotosAria: "全部照片",
+    thumbAria: (index, alt) => `第 ${index} 张：${alt}`,
+    loadingPhoto: "正在加载图片…",
+    photoLoadError: "图片加载失败。",
+    retryPhoto: "[ 重试 ]",
+  },
+  contact: {
+    collectionPreviewAria: title => `${title} 图库预览`,
+    openCollectionAria: title => `查看 ${title} 图片`,
+    clickToInspect: "点击查看大图 ↗",
+  },
+  fox: {
+    galleryAria: "狐狸画廊",
+    placeholderAria: "狐狸画廊占位图",
+    closeAria: "关闭",
+  },
+  steam: {
+    galleryAria: "互动游戏墙",
+    inspectGameAria: (name, perfect) =>
+      perfect ? `查看 ${name}（全成就）` : `查看 ${name}`,
+    closeDetailAria: "关闭游戏详情",
+    positiveRate: percent => `${percent}% 好评`,
+    reviewCount: count => `${count.toLocaleString("zh-CN")} 条评测`,
+    personalRating: rating => `我的评分：${rating}/10`,
+    perfectGame: "全成就",
+    openOnPlatform: platform =>
+      !platform || platform === "Steam"
+        ? "在 Steam 查看 ↗"
+        : `在 ${platform} 查看 ↗`,
+    updatedAt: formattedDate => `更新于 ${formattedDate}`,
+    showLess: "收起 ↑",
+    showMore: hiddenCount => `展开更多（+${hiddenCount}）↓`,
+  },
+};

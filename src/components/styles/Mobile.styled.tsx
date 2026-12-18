@@ -2,19 +2,15 @@ import styled, { css, keyframes } from "styled-components";
 import {
   AboutWrapper,
   ContactGallery,
-  PreImg,
-  PreName,
-  PreNameMobile,
   ProjectDesc,
   ProjectLayout,
   ProjectsIntro,
-  RainbowText,
-  WelcomeInstructions,
 } from "./Commands.styled";
 
 const SANS_FONT =
-  '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
-const MONO_FONT = '"IBM Plex Mono", monospace';
+  '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif';
+const MONO_FONT =
+  '"IBM Plex Mono", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", monospace';
 
 const pageEnter = keyframes`
   from {
@@ -71,6 +67,19 @@ const themeButtonRipple = keyframes`
   }
 `;
 
+const localeInkReveal = keyframes`
+  from {
+    opacity: 0.35;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    opacity: 1;
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+`;
+
 export const BrowseShell = styled.div<{
   $terminal: boolean;
   $compact?: boolean;
@@ -79,6 +88,7 @@ export const BrowseShell = styled.div<{
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  ${({ $terminal }) => !$terminal && `font-family: ${MONO_FONT};`}
   padding-bottom: ${({ $terminal, $compact }) =>
     $terminal
       ? "env(safe-area-inset-bottom, 0px)"
@@ -164,6 +174,7 @@ export const BrowseHeaderNav = styled.nav`
     padding: 4px 12px;
     border-radius: 999px;
     font-size: 12.5px;
+    white-space: nowrap;
     color: ${({ theme }) => theme.colors?.text[200]};
     text-decoration: none;
     transition: color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
@@ -227,6 +238,35 @@ export const PathCrumb = styled.span<{ $animate?: boolean }>`
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+`;
+
+export const CrumbFoxLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    color: ${({ theme }) => theme.colors?.secondary};
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.secondary} 8%, transparent)`};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors?.primary};
+    outline-offset: 2px;
   }
 `;
 
@@ -482,6 +522,136 @@ export const BrowseAction = styled.button<{
   }
 `;
 
+export const LocaleSwitch = styled.button`
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  box-sizing: border-box;
+  height: 34px;
+  min-width: 66px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.text[100]} 4%, transparent)`};
+  font-family: ${MONO_FONT};
+  font-size: 11.5px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.primary} 38%, transparent)`};
+    background: ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.primary} 6%, transparent)`};
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors?.primary};
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    height: 44px;
+    min-width: 74px;
+    font-size: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    &:active {
+      transform: none;
+    }
+  }
+`;
+
+export const LocaleSwitchThumb = styled.span<{ $activeRight: boolean }>`
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  pointer-events: none;
+  box-sizing: border-box;
+  background: ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors?.primary} 15%, transparent)`};
+  border: 1px solid
+    ${({ theme }) =>
+      `color-mix(in srgb, ${theme.colors?.primary} 28%, transparent)`};
+  box-shadow: 0 2px 8px -3px ${({ theme }) => `color-mix(in srgb, ${theme.colors?.primary} 32%, transparent)`};
+  transform: translateX(
+    ${({ $activeRight }) => ($activeRight ? "100%" : "0%")}
+  );
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease, border-color 0.2s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+export const LocaleSwitchOption = styled.span<{ $active: boolean }>`
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  font-weight: ${({ $active }) => ($active ? 600 : 500)};
+  color: ${({ $active, theme }) =>
+    $active ? theme.colors?.primary : theme.colors?.text[300]};
+  transition: color 0.22s ease;
+
+  ${LocaleSwitch}:hover & {
+    color: ${({ $active, theme }) =>
+      $active ? theme.colors?.primary : theme.colors?.text[100]};
+  }
+`;
+
+export const LocaleInk = styled.div<{ $animate?: boolean; $delayMs?: number }>`
+  ${({ $animate, $delayMs = 0 }) =>
+    $animate &&
+    css`
+      -webkit-mask-image: linear-gradient(
+        90deg,
+        #000 0%,
+        #000 42%,
+        transparent 58%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        90deg,
+        #000 0%,
+        #000 42%,
+        transparent 58%,
+        transparent 100%
+      );
+      -webkit-mask-size: 260% 100%;
+      mask-size: 260% 100%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      animation: ${localeInkReveal} 0.32s cubic-bezier(0.22, 1, 0.36, 1)
+        ${$delayMs}ms both;
+    `}
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+`;
+
 export const BrowseNav = styled.nav`
   position: fixed;
   z-index: 30;
@@ -500,7 +670,7 @@ export const BrowseNav = styled.nav`
   > div {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     max-width: 800px;
     margin: 0 auto;
   }
@@ -513,6 +683,7 @@ export const BrowseNav = styled.nav`
     justify-content: center;
     padding: 10px 4px;
     font-size: 13px;
+    white-space: nowrap;
     color: ${({ theme }) => theme.colors?.text[200]};
     text-decoration: none;
     touch-action: manipulation;
@@ -538,7 +709,7 @@ export const MobileNavIndicator = styled.span<{
   position: absolute;
   top: 0;
   left: 0;
-  width: 25%;
+  width: calc(100% / 3);
   height: 2px;
   pointer-events: none;
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
@@ -584,45 +755,6 @@ export const ReadingProgress = styled.div<{ $progress: number }>`
     );
     transition: transform 0.1s linear;
   }
-`;
-
-export const MobileHome = styled.div`
-  padding-top: 8px;
-
-  ${PreName}, ${PreImg}, .illu-section, [data-fox-trigger="desktop"] {
-    display: none;
-  }
-  [data-fox-trigger="mobile"] {
-    display: inline-block;
-  }
-  ${PreNameMobile} {
-    display: inline-block;
-  }
-  ${RainbowText} {
-    background: none;
-    -webkit-background-clip: border-box;
-    background-clip: border-box;
-    animation: none;
-    color: ${({ theme }) => theme.colors?.text[100]};
-    font-family: ${SANS_FONT};
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1.8;
-  }
-  ${WelcomeInstructions} {
-    margin-top: 1.5rem;
-    font-family: ${MONO_FONT};
-    font-size: 14px;
-    line-height: 2.1;
-    color: ${({ theme }) => theme.colors?.text[200]};
-  }
-`;
-
-export const HomeActions = styled.div`
-  margin-top: 28px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
 `;
 
 export const BrowseFooter = styled.footer`
@@ -788,10 +920,8 @@ export const CategoryBar = styled.div`
   @media (max-width: 640px) {
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 14px;
-    margin: 0 -20px;
-    padding-left: 20px;
-    padding-right: 20px;
+    padding: 6px 20px 14px;
+    margin: -6px -20px 0;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     scrollbar-width: none;

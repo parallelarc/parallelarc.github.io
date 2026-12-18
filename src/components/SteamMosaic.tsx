@@ -10,6 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { FaTrophy } from "react-icons/fa6";
 import type { ContactGalleryImage } from "../content/siteData";
+import { useI18n } from "../i18n";
 import {
   buildCascadingRows,
   buildCompactMosaicRows,
@@ -95,13 +96,6 @@ function formatUpdatedDate(iso: string): string {
   });
 }
 
-function formatStoreLinkLabel(game: SteamGame): string {
-  if (!game.platform || game.platform === "Steam") {
-    return "Open on Steam ↗";
-  }
-  return `Open on ${game.platform} ↗`;
-}
-
 function getAchievementStats(game: SteamGame) {
   const ach = game.achievements;
   if (!ach || ach.total <= 0) return null;
@@ -155,6 +149,7 @@ function GameDetailModal({
   getTileRect: (key: string) => DOMRect | null;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [phase, setPhase] = useState<"entering" | "open" | "closing">(
     "entering"
   );
@@ -286,30 +281,34 @@ function GameDetailModal({
             <h2 id={titleId}>{game.name}</h2>
             <GameDetailButton
               type="button"
-              aria-label="Close game details"
+              aria-label={t.steam.closeDetailAria}
               onClick={requestClose}
             >
-              [ Close × ]
+              {t.album.closeButton}
             </GameDetailButton>
           </GameDetailHeader>
 
           <GameDetailMetaList>
             <GameDetailTag>{platformLabel}</GameDetailTag>
             {typeof game.percentPositive === "number" && (
-              <GameDetailTag>{game.percentPositive}% positive</GameDetailTag>
+              <GameDetailTag>
+                {t.steam.positiveRate(game.percentPositive)}
+              </GameDetailTag>
             )}
             {typeof game.reviewCount === "number" && game.reviewCount > 0 && (
               <GameDetailTag>
-                {game.reviewCount.toLocaleString("en-US")} reviews
+                {t.steam.reviewCount(game.reviewCount)}
               </GameDetailTag>
             )}
             {typeof game.personalRating === "number" && (
-              <GameDetailTag>My rating: {game.personalRating}/10</GameDetailTag>
+              <GameDetailTag>
+                {t.steam.personalRating(game.personalRating)}
+              </GameDetailTag>
             )}
             {achievementStats?.isPerfect && (
               <PerfectDetailTag>
                 <FaTrophy aria-hidden="true" />
-                Perfect Game
+                {t.steam.perfectGame}
               </PerfectDetailTag>
             )}
           </GameDetailMetaList>
@@ -321,7 +320,7 @@ function GameDetailModal({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {formatStoreLinkLabel(game)}
+                {t.steam.openOnPlatform(game.platform)}
               </SteamActionLink>
             </GameDetailActions>
           )}
@@ -341,6 +340,7 @@ export default function SteamMosaic({
   fallbackGallery?: ContactGalleryImage[];
   onOpenFallback?: (index: number) => void;
 }) {
+  const { t } = useI18n();
   const [snapshot, setSnapshot] = useState<SteamSnapshot | null | undefined>(
     cachedSnapshot
   );
@@ -433,12 +433,12 @@ export default function SteamMosaic({
   if (snapshot === null) {
     if (!fallbackGallery || fallbackGallery.length === 0) return null;
     return (
-      <ContactGallery aria-label={`${title} collection preview`}>
+      <ContactGallery aria-label={t.contact.collectionPreviewAria(title)}>
         {fallbackGallery.map((image, index) => (
           <ContactGalleryItem
             as="button"
             type="button"
-            aria-label={`Open ${title} photos`}
+            aria-label={t.contact.openCollectionAria(title)}
             key={image.src}
             onClick={() => onOpenFallback?.(index)}
           >
@@ -449,7 +449,7 @@ export default function SteamMosaic({
               decoding="async"
             />
             <GalleryCaption aria-hidden="true">
-              Click to inspect ↗
+              {t.contact.clickToInspect}
             </GalleryCaption>
           </ContactGalleryItem>
         ))}
@@ -468,7 +468,7 @@ export default function SteamMosaic({
 
   return (
     <SteamMosaicSection data-testid="steam-mosaic">
-      <SteamWallFrame role="group" aria-label="Interactive game gallery">
+      <SteamWallFrame role="group" aria-label={t.steam.galleryAria}>
         {visibleRows.map(row => (
           <SteamCascadeRow key={row.rowIndex} $columns={row.items.length}>
             {row.items.map(({ key, game }) => {
@@ -484,11 +484,10 @@ export default function SteamMosaic({
                     }
                   }}
                   type="button"
-                  aria-label={
-                    ach?.isPerfect
-                      ? `Inspect ${game.name} (Perfect Game)`
-                      : `Inspect ${game.name}`
-                  }
+                  aria-label={t.steam.inspectGameAria(
+                    game.name,
+                    Boolean(ach?.isPerfect)
+                  )}
                   onClick={() => setOpenGameKey(key)}
                 >
                   <img
@@ -519,14 +518,14 @@ export default function SteamMosaic({
 
       {(updatedLabel || hasOverflow) && (
         <SteamFooter>
-          <span>{updatedLabel ? `Updated ${updatedLabel}` : ""}</span>
+          <span>{updatedLabel ? t.steam.updatedAt(updatedLabel) : ""}</span>
           {hasOverflow && (
             <SteamToggleButton
               type="button"
               aria-expanded={showAll}
               onClick={() => setShowAll(prev => !prev)}
             >
-              {showAll ? "Show less ↑" : `Show more (+${hiddenCount}) ↓`}
+              {showAll ? t.steam.showLess : t.steam.showMore(hiddenCount)}
             </SteamToggleButton>
           )}
         </SteamFooter>

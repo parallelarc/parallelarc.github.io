@@ -3,6 +3,7 @@
  * Fetches blog data from GitHub Issues
  */
 
+import type { Locale } from "../stores/localeStore";
 import type {
   GitHubIssue,
   BlogPost,
@@ -314,7 +315,10 @@ export function formatDate(dateString: string): string {
 /**
  * Use relative calendar days for the past week, then an exact date.
  */
-export function formatRelativeTime(dateString: string): string {
+export function formatRelativeTime(
+  dateString: string,
+  locale: Locale = "en"
+): string {
   const date = new Date(dateString);
   const now = new Date();
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
@@ -326,10 +330,12 @@ export function formatRelativeTime(dateString: string): string {
   const diffDays = (today - published) / (1000 * 60 * 60 * 24);
 
   if (diffDays === 0) {
-    return "today";
+    return locale === "zh-CN" ? "今天" : "today";
   }
   if (diffDays > 0 && diffDays < 7) {
-    return `${diffDays} day${diffDays === 1 ? "" : "s"} ago`;
+    return locale === "zh-CN"
+      ? `${diffDays} 天前`
+      : `${diffDays} day${diffDays === 1 ? "" : "s"} ago`;
   }
 
   return formatDate(dateString);

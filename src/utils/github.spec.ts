@@ -38,6 +38,18 @@ describe("blog publication dates", () => {
       formatRelativeTime(new Date(2026, 10, 19, 23, 55).toISOString())
     ).toBe("Nov 19, 2026");
   });
+
+  it.each([
+    [26, "今天"],
+    [25, "1 天前"],
+    [20, "6 天前"],
+    [19, "Nov 19, 2026"],
+    [1, "Nov 1, 2026"],
+  ])("formats November %s in zh-CN as %s", (day, expected) => {
+    expect(
+      formatRelativeTime(new Date(2026, 10, day).toISOString(), "zh-CN")
+    ).toBe(expected);
+  });
 });
 
 it("loads all raw issue pages and filters PRs after pagination", async () => {

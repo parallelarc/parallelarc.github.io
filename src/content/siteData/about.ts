@@ -4,7 +4,7 @@ export const ABOUT_CONTENT: AboutContent = {
   displayName: "Foxiv",
   introPrefix: "Hi, my name is",
   paragraphs: [
-    "My work focuses on robotics, algorithms, and AI systems. I am currently an algorithm engineer at a power trading company.",
-    "Previously a researcher at IIIS, Tsinghua University. I collaborated with Xiaomi Auto and Li Auto.",
+    "Currently an Algorithm & Infrastructure Architect at an energy quant firm, building the next-generation automated trading system.",
+    "Previously a researcher at IIIS, Tsinghua University. I also collaborated with Xiaomi Auto, Li Auto, and Horizon Robotics.",
   ],
 };

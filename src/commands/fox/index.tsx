@@ -16,8 +16,9 @@ import {
   FoxPlaceholderCard,
   FoxWrapper,
 } from "../../components/styles/FoxGallery.styled";
-import { FOX_CONTENT, type FoxPhoto } from "../../content/siteData";
+import { getSiteData, type FoxPhoto } from "../../content/siteData";
 import { usePhotoGestures } from "../../hooks/usePhotoGestures";
+import { useI18n } from "../../i18n";
 
 type IndexedPhoto = {
   photo: FoxPhoto;
@@ -133,14 +134,17 @@ function ChevronIcon({ direction }: { direction: "left" | "right" }) {
 }
 
 function FoxLightbox({
+  title,
   photos,
   initialIndex,
   onClose,
 }: {
+  title: string;
   photos: FoxPhoto[];
   initialIndex: number;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const selected = photos[activeIndex];
   const isOpen = Boolean(selected);
@@ -209,7 +213,7 @@ function FoxLightbox({
   return createPortal(
     <FoxLightboxDialog
       ref={dialogRef}
-      aria-label={FOX_CONTENT.title}
+      aria-label={title}
       onCancel={event => {
         event.preventDefault();
         onClose();
@@ -248,7 +252,11 @@ function FoxLightbox({
         aria-hidden="true"
       />
 
-      <FoxLightboxClose type="button" aria-label="Close" onClick={onClose}>
+      <FoxLightboxClose
+        type="button"
+        aria-label={t.fox.closeAria}
+        onClick={onClose}
+      >
         <CloseIcon />
       </FoxLightboxClose>
 
@@ -292,7 +300,7 @@ function FoxLightbox({
           <FoxLightboxNavBtn
             type="button"
             $side="prev"
-            aria-label="Previous photo"
+            aria-label={t.album.prevPhotoAria}
             onClick={() => move(-1)}
           >
             <ChevronIcon direction="left" />
@@ -312,7 +320,7 @@ function FoxLightbox({
           <FoxLightboxNavBtn
             type="button"
             $side="next"
-            aria-label="Next photo"
+            aria-label={t.album.nextPhotoAria}
             onClick={() => move(1)}
           >
             <ChevronIcon direction="right" />
@@ -321,14 +329,14 @@ function FoxLightbox({
       </FoxLightboxStage>
 
       {photos.length > 1 && (
-        <FoxLightboxStrip data-fox-strip aria-label="All photos">
+        <FoxLightboxStrip data-fox-strip aria-label={t.album.allPhotosAria}>
           {photos.map((photo, index) => (
             <FoxLightboxThumb
               key={photo.id}
               type="button"
               $active={index === activeIndex}
               aria-current={index === activeIndex ? "true" : undefined}
-              aria-label={`Photo ${index + 1}: ${photo.alt}`}
+              aria-label={t.album.thumbAria(index + 1, photo.alt)}
               onClick={() => setActiveIndex(index)}
             >
               <img
@@ -348,11 +356,13 @@ function FoxLightbox({
 }
 
 function Fox() {
+  const { locale, t } = useI18n();
+  const fox = getSiteData(locale).fox;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [loadedIds, setLoadedIds] = useState<Record<string, boolean>>({});
   const columnCount = useColumnCount();
 
-  const photos = FOX_CONTENT.photos;
+  const photos = fox.photos;
 
   const masonryColumns = useMemo(
     () => distributeColumns(photos, columnCount),
@@ -364,12 +374,12 @@ function Fox() {
   }, []);
 
   return (
-    <FoxWrapper data-testid="fox" aria-label={FOX_CONTENT.title}>
+    <FoxWrapper data-testid="fox" aria-label={fox.title}>
       {photos.length > 0 ? (
         <FoxMasonry
           $columns={columnCount}
           data-testid="fox-masonry"
-          aria-label="Fox gallery"
+          aria-label={t.fox.galleryAria}
         >
           {masonryColumns.map((column, colIdx) => (
             <FoxMasonryColumn key={`col-${colIdx}`}>
@@ -412,7 +422,7 @@ function Fox() {
           ))}
         </FoxMasonry>
       ) : (
-        <FoxEmptyGrid aria-label="Fox gallery placeholder frames">
+        <FoxEmptyGrid aria-label={t.fox.placeholderAria}>
           {Array.from({ length: 6 }, (_, i) => (
             <FoxPlaceholderCard key={i}>
               <FoxSilhouette />
@@ -423,6 +433,7 @@ function Fox() {
 
       {activeIndex !== null && photos.length > 0 && (
         <FoxLightbox
+          title={fox.title}
           photos={photos}
           initialIndex={activeIndex}
           onClose={() => setActiveIndex(null)}

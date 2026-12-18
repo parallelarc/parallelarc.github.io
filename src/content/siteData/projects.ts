@@ -61,9 +61,8 @@ export const PROJECTS_CONTENT: ProjectsContent = {
   items: [
     {
       id: 1,
-      title: "Terminal Portfolio",
-      desc: `This project. A minimalist terminal interface pretending to be a portfolio.
-No noise - just commands, output, clickable navigation, and a trace of how I think.`,
+      title: "Foxiv.site",
+      desc: "My open-source personal site, inspired by Claude Code. Built with a GitHub Issues blog, photo albums, and a Steam mosaic to record some of my thoughts.",
       url: "https://github.com/parallelarc/parallelarc.github.io",
     },
     {
@@ -93,7 +92,7 @@ No noise - just commands, output, clickable navigation, and a trace of how I thi
     {
       id: 3,
       title: "Jarvis",
-      desc: "Jarvis is a gesture-based interface for controlling 3D objects on 2D screens. A new interaction for personal AI assistants. No AI involved, for now.",
+      desc: "Jarvis explores new ways to interact with personal AI assistants. No AI involved, for now.",
       url: "https://github.com/parallelarc/Jarvis",
     },
   ],

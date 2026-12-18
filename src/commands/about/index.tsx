@@ -2,18 +2,22 @@ import {
   AboutWrapper,
   HighlightSpan,
 } from "../../components/styles/Commands.styled";
-import { ABOUT_CONTENT } from "../../content/siteData";
+import { getSiteData } from "../../content/siteData";
+import { useLocale } from "../../i18n";
 
 function About({ showGreeting = true }: { showGreeting?: boolean }) {
+  const locale = useLocale();
+  const about = getSiteData(locale).about;
+
   return (
     <AboutWrapper data-testid="about">
       {showGreeting && (
         <p>
-          {ABOUT_CONTENT.introPrefix}{" "}
-          <HighlightSpan>{ABOUT_CONTENT.displayName}</HighlightSpan>.
+          {about.introPrefix} <HighlightSpan>{about.displayName}</HighlightSpan>
+          {about.introSuffix ?? "."}
         </p>
       )}
-      {ABOUT_CONTENT.paragraphs.map(paragraph => (
+      {about.paragraphs.map(paragraph => (
         <p key={paragraph}>{paragraph}</p>
       ))}
     </AboutWrapper>

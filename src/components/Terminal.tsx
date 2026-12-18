@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { LocaleOverrideProvider } from "../i18n";
 import { useTerminalStore } from "../stores/terminalStore";
 import { useGlobalFocus } from "../hooks/useGlobalFocus";
 import CommandHistoryItem from "./CommandHistoryItem";
@@ -21,24 +22,29 @@ function Terminal({
   useGlobalFocus({ containerRef, inputRef });
 
   return (
-    <Wrapper
-      $embedded={embedded}
-      data-testid="terminal-wrapper"
-      ref={containerRef}
-    >
-      {!interactiveMode.active && (
-        <TerminalComposer inputRef={inputRef} touchMode={touchMode} />
-      )}
+    <LocaleOverrideProvider locale="en">
+      <Wrapper
+        $embedded={embedded}
+        data-testid="terminal-wrapper"
+        lang="en"
+        translate="no"
+        className="notranslate"
+        ref={containerRef}
+      >
+        {!interactiveMode.active && (
+          <TerminalComposer inputRef={inputRef} touchMode={touchMode} />
+        )}
 
-      {cmdHistory.map((entry, index) => (
-        <CommandHistoryItem
-          key={entry.id}
-          cmdH={entry.command}
-          index={index}
-          dismissMessage={entry.dismissMessage}
-        />
-      ))}
-    </Wrapper>
+        {cmdHistory.map((entry, index) => (
+          <CommandHistoryItem
+            key={entry.id}
+            cmdH={entry.command}
+            index={index}
+            dismissMessage={entry.dismissMessage}
+          />
+        ))}
+      </Wrapper>
+    </LocaleOverrideProvider>
   );
 }
 

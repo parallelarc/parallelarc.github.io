@@ -1,16 +1,14 @@
 import { commands } from "../commands";
 import type { Command } from "../types/command";
 
-let byNameCache: Map<string, Command> | null = null;
-function getByName(): Map<string, Command> {
-  if (!byNameCache) {
-    byNameCache = new Map(commands.map(command => [command.name, command]));
-  }
-  return byNameCache;
+function findCommand(name: string): Command | undefined {
+  return commands.find(command => command.name === name);
 }
 
 const ALIASES: Record<string, string> = {
   blog: "blogs",
+  projects: "craft",
+  project: "craft",
 };
 
 function editDistance(a: string, b: string): number {
@@ -33,7 +31,7 @@ function editDistance(a: string, b: string): number {
 }
 
 export const commandRegistry = {
-  get: (name: string) => getByName().get(ALIASES[name] ?? name),
+  get: (name: string) => findCommand(ALIASES[name] ?? name),
   getVisible: () => commands.filter(command => !command.hidden),
   resolveInput(rawInput: string) {
     const raw = rawInput.trim();
@@ -41,7 +39,7 @@ export const commandRegistry = {
     const isExplicitCommand = raw.startsWith("/");
     const rawName = (tokens[0] || "").toLowerCase().replace(/^\//, "");
     const commandName = ALIASES[rawName] ?? rawName;
-    const commandExists = getByName().has(commandName);
+    const commandExists = Boolean(findCommand(commandName));
     return {
       raw,
       isExplicitCommand,

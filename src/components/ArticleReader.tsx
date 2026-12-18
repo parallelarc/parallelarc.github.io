@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useI18n } from "../i18n";
 import type { BlogPost } from "../types/github";
 import { fetchBlogContent, formatDate } from "../utils/github";
 import {
@@ -33,6 +34,7 @@ function stripDuplicateLeadingTitle(markdown: string, title: string): string {
 }
 
 function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
+  const { t } = useI18n();
   const [content, setContent] = useState<string | null>(
     post.contentUrl ? null : post.content
   );
@@ -110,13 +112,13 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopyState("copied");
-      setCopyStatus("Link copied");
+      setCopyStatus(t.reader.linkCopiedStatus);
       copyTimerRef.current = window.setTimeout(() => {
         setCopyState("idle");
       }, 2000);
     } catch {
       setCopyState("error");
-      setCopyStatus("Copy the link from your browser’s address bar.");
+      setCopyStatus(t.reader.copyFallbackStatus);
     }
   };
 
@@ -129,15 +131,15 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
             <span data-glyph="back" aria-hidden="true">
               ←
             </span>
-            Back to blog
+            {t.shell.backToBlog}
           </BrowseAction>
           <BrowseAction
             type="button"
             $pill
-            aria-label="Copy link"
+            aria-label={t.reader.copyLink}
             onClick={() => void copyLink()}
           >
-            {copyState === "copied" ? "✓ Copied" : "Copy link"}
+            {copyState === "copied" ? t.reader.copied : t.reader.copyLink}
           </BrowseAction>
         </div>
         <h1>{post.title}</h1>
@@ -145,7 +147,7 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
           <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time> ·{" "}
           {post.labels
             .filter(label => label.toLowerCase() !== "blog")
-            .join(" / ") || "Post"}
+            .join(" / ") || t.reader.fallbackTag}
         </p>
         {copyStatus && (
           <p
@@ -158,7 +160,7 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
       </ReaderHeader>
       {error ? (
         <div>
-          <p role="alert">Unable to load this article. Please try again.</p>
+          <p role="alert">{t.shell.articleLoadError}</p>
           <BrowseAction
             type="button"
             onClick={() =>
@@ -168,11 +170,11 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
               })()
             }
           >
-            [retry]
+            {t.shell.retry}
           </BrowseAction>
         </div>
       ) : renderedBody === null ? (
-        <p role="status">Loading article…</p>
+        <p role="status">{t.shell.loadingArticle}</p>
       ) : (
         <ArticleBody>
           <ReactMarkdown
@@ -217,7 +219,7 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
       )}
       <ReaderFooter>
         <BrowseAction type="button" onClick={onBack}>
-          ← Back to blog
+          ← {t.shell.backToBlog}
         </BrowseAction>
         <BrowseAction
           as="a"
@@ -225,7 +227,7 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          View on GitHub ↗
+          {t.reader.viewOnGitHub}
         </BrowseAction>
       </ReaderFooter>
       {typeof document !== "undefined" &&
@@ -234,11 +236,11 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
             type="button"
             $pill
             $visible={progress > 0.12}
-            aria-label="Back to top"
+            aria-label={t.reader.backToTopAria}
             tabIndex={progress > 0.12 ? 0 : -1}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           >
-            ↑ Top
+            {t.reader.backToTop}
           </BackToTopButton>,
           document.body
         )}

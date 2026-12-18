@@ -15,10 +15,11 @@ import {
 import PhotoViewer from "../../components/PhotoViewer";
 import SteamMosaic from "../../components/SteamMosaic";
 import {
-  CONTACT_CONTENT,
+  getSiteData,
   type ContactKind,
   type ProjectImage,
 } from "../../content/siteData";
+import { useI18n } from "../../i18n";
 
 const IconBubble = styled.span`
   display: inline-flex;
@@ -46,6 +47,8 @@ const CONTACT_ICONS: Record<
 };
 
 function Contact() {
+  const { locale, t } = useI18n();
+  const contact = getSiteData(locale).contact;
   const [album, setAlbum] = useState<{
     title: string;
     photos: ProjectImage[];
@@ -54,12 +57,12 @@ function Contact() {
 
   return (
     <HelpWrapper data-testid="contact">
-      <ProjectsIntro>{CONTACT_CONTENT.intro}</ProjectsIntro>
-      {CONTACT_CONTENT.items.map(({ kind, title, url, desc, gallery }) => {
+      <ProjectsIntro>{contact.intro}</ProjectsIntro>
+      {contact.items.map(({ kind, title, url, desc, gallery }) => {
         const Icon = CONTACT_ICONS[kind];
 
         return (
-          <div key={title}>
+          <div key={kind}>
             <CmdList>
               <IconBubble aria-hidden="true">
                 <Icon />
@@ -87,12 +90,14 @@ function Contact() {
               />
             ) : (
               gallery && (
-                <ContactGallery aria-label={`${title} collection preview`}>
+                <ContactGallery
+                  aria-label={t.contact.collectionPreviewAria(title)}
+                >
                   {gallery.map((image, index) => (
                     <ContactGalleryItem
                       as="button"
                       type="button"
-                      aria-label={`Open ${title} photos`}
+                      aria-label={t.contact.openCollectionAria(title)}
                       key={image.src}
                       onClick={() =>
                         setAlbum({
@@ -112,7 +117,7 @@ function Contact() {
                         decoding="async"
                       />
                       <GalleryCaption aria-hidden="true">
-                        Click to inspect ↗
+                        {t.contact.clickToInspect}
                       </GalleryCaption>
                     </ContactGalleryItem>
                   ))}

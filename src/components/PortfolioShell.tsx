@@ -8,9 +8,9 @@ import {
   useState,
 } from "react";
 import { BLOG_CONFIG } from "../config/blog";
-import { commandRegistry } from "../core/CommandRegistry";
 import { useBlogData } from "../hooks/useBlogData";
 import type { BrowseNavigation } from "../hooks/useBrowseNavigation";
+import { enMessages, useI18n } from "../i18n";
 import { useThemeStore } from "../stores/themeStore";
 import {
   runModeTransition,
@@ -19,7 +19,7 @@ import {
 } from "../utils/modeTransition";
 import { runThemeTransition } from "../utils/themeTransition";
 import BlogList from "./BlogList";
-import Welcome from "../commands/welcome";
+import BrowseHome from "./BrowseHome";
 import About from "../commands/about";
 import Contact from "../commands/contact";
 import Fox from "../commands/fox";
@@ -36,8 +36,11 @@ import {
   BrowseNav,
   BrowseShell,
   BrowseState,
-  HomeActions,
-  MobileHome,
+  CrumbFoxLink,
+  LocaleInk,
+  LocaleSwitch,
+  LocaleSwitchOption,
+  LocaleSwitchThumb,
   MobileNavIndicator,
   NavIndicator,
   PathCrumb,
@@ -48,21 +51,11 @@ import {
 
 const ArticleReader = lazy(() => import("./ArticleReader"));
 type Props = { navigation: BrowseNavigation; compact: boolean };
-const tabs = [
-  { path: "#/", label: "Home", command: "home", section: "home" },
-  { path: "#/blogs", label: "Blog", command: "blog", section: "blogs" },
-  {
-    path: "#/projects",
-    label: "Projects",
-    command: "projects",
-    section: "projects",
-  },
-  { path: "#/about", label: "About", command: "about", section: "about" },
-];
 
 function PortfolioShell({ navigation, compact }: Props) {
   const { route, navigate, follow, backToBlogs, restoreScroll, closeTerminal } =
     navigation;
+  const { locale, switchCount, t, toggleLocale } = useI18n();
   const { posts, loading, error, refresh } = useBlogData(BLOG_CONFIG);
   const theme = useThemeStore(state => state.theme);
   const cycleTheme = useThemeStore(state => state.cycleTheme);
@@ -119,11 +112,31 @@ function PortfolioShell({ navigation, compact }: Props) {
     }
   };
   const post = posts.find(item => item.number === route.article);
-  const terminal =
-    route.section === "terminal" || (!compact && route.implicit === true);
+  const terminal = route.section === "terminal";
   const terminalHref = terminal
     ? window.history.state?.portfolioFrom || "#/"
     : "#/terminal";
+  const tabs = [
+    {
+      path: "#/",
+      label: t.nav.homeAria,
+      text: t.nav.home,
+      section: "home",
+    },
+    {
+      path: "#/blogs",
+      label: t.nav.blogsAria,
+      text: t.nav.blogs,
+      section: "blogs",
+    },
+    {
+      path: "#/craft",
+      label: t.nav.projectsAria,
+      text: t.nav.projects,
+      section: "projects",
+    },
+  ];
+  const headerCopy = terminal ? enMessages.header : t.header;
 
   useLayoutEffect(() => {
     if (route.section !== "blogs" || !loading) restoreScroll();
@@ -137,49 +150,41 @@ function PortfolioShell({ navigation, compact }: Props) {
   }, []);
   useEffect(() => {
     const title =
-      (terminal ? "Terminal" : post?.title) ||
+      (terminal ? enMessages.pages.terminal : post?.title) ||
       {
-        home: "Home",
-        blogs: "Blog",
-        projects: "Projects",
-        about: "About",
-        contact: "Contact",
-        fox: "Fox Gallery",
-        terminal: "Terminal",
-        "not-found": "Page not found",
+        home: t.pages.home,
+        blogs: t.pages.blogs,
+        projects: t.pages.projects,
+        about: t.pages.about,
+        contact: t.pages.contact,
+        fox: t.pages.fox,
+        terminal: enMessages.pages.terminal,
+        "not-found": t.pages.notFound,
       }[route.section];
     document.title = `${title} · Foxiv`;
-  }, [route.section, post?.title, terminal]);
+  }, [route.section, post?.title, terminal, t.pages]);
 
-  const openBrowseSection = (input: string) => {
-    const resolved = commandRegistry.resolveInput(input);
-    if (resolved.args.length > 0) return false;
-    const paths: Record<string, string> = {
-      welcome: "#/",
-      about: "#/about",
-      contact: "#/contact",
-      fox: "#/fox",
-      projects: "#/projects",
-      blogs: "#/blogs",
-    };
-    const path = paths[resolved.commandName];
-    if (!path) return false;
-    navigate(path);
-    return true;
-  };
+  useEffect(() => {
+    document.documentElement.lang = terminal ? "en" : locale;
+  }, [locale, terminal]);
 
   const pathLabel = terminal
     ? "~/terminal"
     : route.section === "home"
     ? "~/foxiv"
-    : `~/${route.section === "blogs" ? "blog" : route.section}${
-        route.article ? `/${route.article}` : ""
-      }`;
+    : `~/${
+        route.section === "blogs"
+          ? "blog"
+          : route.section === "projects"
+          ? "craft"
+          : route.section
+      }${route.article ? `/${route.article}` : ""}`;
 
   const activeTabIndex = tabs.findIndex(
     tab =>
       route.section === tab.section ||
-      (tab.section === "about" && route.section === "contact")
+      (tab.section === "home" &&
+        (route.section === "about" || route.section === "contact"))
   );
   const desktopNavRef = useRef<HTMLElement>(null);
   const [navPill, setNavPill] = useState({ left: 0, width: 0, visible: false });
@@ -208,7 +213,7 @@ function PortfolioShell({ navigation, compact }: Props) {
     updatePill();
     window.addEventListener("resize", updatePill);
     return () => window.removeEventListener("resize", updatePill);
-  }, [activeTabIndex, terminal, compact]);
+  }, [activeTabIndex, terminal, compact, locale]);
 
   const navLinks = tabs.map(tab => (
     <a
@@ -217,13 +222,14 @@ function PortfolioShell({ navigation, compact }: Props) {
       aria-label={tab.label}
       aria-current={
         route.section === tab.section ||
-        (tab.section === "about" && route.section === "contact")
+        (tab.section === "home" &&
+          (route.section === "about" || route.section === "contact"))
           ? "page"
           : undefined
       }
       onClick={event => follow(event, tab.path)}
     >
-      /{tab.command}
+      {tab.text}
     </a>
   ));
 
@@ -233,20 +239,41 @@ function PortfolioShell({ navigation, compact }: Props) {
       $compact={compact}
       data-testid="browse-shell"
     >
-      <BrowseHeader $terminal={terminal} data-vt="site-header">
+      <BrowseHeader
+        $terminal={terminal}
+        data-vt="site-header"
+        lang={terminal ? "en" : undefined}
+        translate={terminal ? "no" : undefined}
+        className={terminal ? "notranslate" : undefined}
+      >
         <div>
           <span>
-            <span data-vt="header-crumb">
-              ❯{" "}
-              <PathCrumb key={pathLabel} $animate={!skipStageAnim}>
-                {pathLabel}
-              </PathCrumb>
-            </span>
+            {!terminal && route.section === "home" ? (
+              <CrumbFoxLink
+                href="#/fox"
+                data-vt="header-crumb"
+                aria-label={t.home.openFoxGalleryAria}
+                title={t.home.foxTriggerTitle}
+                onClick={event => follow(event, "#/fox")}
+              >
+                ❯{" "}
+                <PathCrumb key={pathLabel} $animate={!skipStageAnim}>
+                  {pathLabel}
+                </PathCrumb>
+              </CrumbFoxLink>
+            ) : (
+              <span data-vt="header-crumb">
+                ❯{" "}
+                <PathCrumb key={pathLabel} $animate={!skipStageAnim}>
+                  {pathLabel}
+                </PathCrumb>
+              </span>
+            )}
           </span>
           {!terminal && !compact && (
             <BrowseHeaderNav
               ref={desktopNavRef}
-              aria-label="Main navigation"
+              aria-label={t.nav.ariaLabel}
               data-vt="header-nav"
             >
               <NavIndicator
@@ -268,21 +295,50 @@ function PortfolioShell({ navigation, compact }: Props) {
                 data-vt="header-agents"
                 $muted
               >
-                For agents
+                {enMessages.header.forAgents}
               </BrowseAction>
+            )}
+            {!terminal && (
+              <LocaleSwitch
+                type="button"
+                onClick={toggleLocale}
+                aria-label={t.header.switchLocaleAria}
+                title={t.header.switchLocaleAria}
+                data-vt="locale-toggle"
+                lang="en"
+                translate="no"
+                className="notranslate"
+              >
+                <LocaleSwitchThumb
+                  aria-hidden="true"
+                  $activeRight={locale === "en"}
+                />
+                <LocaleSwitchOption
+                  aria-hidden="true"
+                  $active={locale === "zh-CN"}
+                >
+                  中
+                </LocaleSwitchOption>
+                <LocaleSwitchOption
+                  aria-hidden="true"
+                  $active={locale === "en"}
+                >
+                  EN
+                </LocaleSwitchOption>
+              </LocaleSwitch>
             )}
             <BrowseAction
               type="button"
               onClick={handleToggleTheme}
               aria-label={
                 theme.name === "dark"
-                  ? "Switch to light theme"
-                  : "Switch to dark theme"
+                  ? headerCopy.switchToLight
+                  : headerCopy.switchToDark
               }
               title={
                 theme.name === "dark"
-                  ? "Switch to light theme"
-                  : "Switch to dark theme"
+                  ? headerCopy.switchToLight
+                  : headerCopy.switchToDark
               }
               data-vt="theme-toggle"
               $muted
@@ -340,7 +396,14 @@ function PortfolioShell({ navigation, compact }: Props) {
             <BrowseAction
               as="a"
               href={terminalHref}
-              aria-label={terminal ? "Back to browsing" : "Open terminal"}
+              aria-label={
+                terminal
+                  ? enMessages.header.backToBrowse
+                  : enMessages.header.openTerminal
+              }
+              lang="en"
+              translate="no"
+              className="notranslate"
               data-vt="mode-switch"
               $pill
               $modeSwitch
@@ -373,42 +436,20 @@ function PortfolioShell({ navigation, compact }: Props) {
             key={`${route.section}-${route.article ?? ""}`}
           >
             {route.section === "home" && (
-              <MobileHome>
-                <Welcome onCommand={openBrowseSection} />
-                <HomeActions>
-                  <BrowseAction
-                    as="a"
-                    href="#/blogs"
-                    $pill
-                    onClick={event => follow(event, "#/blogs")}
-                  >
-                    Read the blog
-                    <span data-glyph="forward" aria-hidden="true">
-                      →
-                    </span>
-                  </BrowseAction>
-                  <BrowseAction
-                    as="a"
-                    href="#/fox"
-                    $muted
-                    onClick={event => follow(event, "#/fox")}
-                  >
-                    /fox · secret den
-                    <span data-glyph="forward" aria-hidden="true">
-                      →
-                    </span>
-                  </BrowseAction>
-                </HomeActions>
-              </MobileHome>
+              <BrowseHome posts={posts} follow={follow} />
             )}
             {route.section === "blogs" &&
               (route.article ? (
                 loading && !post ? (
-                  <BrowseState role="status">Loading article…</BrowseState>
+                  <BrowseState role="status">
+                    {t.shell.loadingArticle}
+                  </BrowseState>
                 ) : post ? (
                   <Suspense
                     fallback={
-                      <BrowseState role="status">Opening article…</BrowseState>
+                      <BrowseState role="status">
+                        {t.shell.openingArticle}
+                      </BrowseState>
                     }
                   >
                     <ArticleReader
@@ -423,19 +464,19 @@ function PortfolioShell({ navigation, compact }: Props) {
                   <BrowseState>
                     <p role={error ? "alert" : undefined}>
                       {error
-                        ? "Unable to load this article. Please try again."
-                        : "Article not found."}
+                        ? t.shell.articleLoadError
+                        : t.shell.articleNotFound}
                     </p>
                     {error && (
                       <BrowseAction
                         type="button"
                         onClick={() => void refresh()}
                       >
-                        [retry]
+                        {t.shell.retry}
                       </BrowseAction>
                     )}
                     <BrowseAction type="button" onClick={backToBlogs}>
-                      ← Back to blog
+                      ← {t.shell.backToBlog}
                     </BrowseAction>
                   </BrowseState>
                 )
@@ -443,48 +484,62 @@ function PortfolioShell({ navigation, compact }: Props) {
                 <BlogList follow={follow} />
               ))}
             {route.section === "projects" && (
-              <section aria-label="Projects">
-                <BrowseHeading>
-                  <h1>Projects</h1>
-                </BrowseHeading>
+              <section aria-label={t.pages.projects}>
+                <LocaleInk
+                  key={`projects-h-${locale}`}
+                  $animate={switchCount > 0}
+                >
+                  <BrowseHeading>
+                    <h1>{t.pages.projects}</h1>
+                  </BrowseHeading>
+                </LocaleInk>
                 <Projects />
               </section>
             )}
             {route.section === "about" && (
-              <section aria-label="About">
-                <BrowseHeading>
-                  <h1>About</h1>
-                </BrowseHeading>
+              <section aria-label={t.pages.about}>
+                <LocaleInk key={`about-h-${locale}`} $animate={switchCount > 0}>
+                  <BrowseHeading>
+                    <h1>{t.pages.about}</h1>
+                  </BrowseHeading>
+                </LocaleInk>
                 <About showGreeting={!compact} />
                 <SectionDivider />
                 <Contact />
               </section>
             )}
             {route.section === "contact" && (
-              <section aria-label="Contact">
-                <BrowseHeading>
-                  <h1>Contact</h1>
-                </BrowseHeading>
+              <section aria-label={t.pages.contact}>
+                <LocaleInk
+                  key={`contact-h-${locale}`}
+                  $animate={switchCount > 0}
+                >
+                  <BrowseHeading>
+                    <h1>{t.pages.contact}</h1>
+                  </BrowseHeading>
+                </LocaleInk>
                 <Contact />
               </section>
             )}
             {route.section === "fox" && (
-              <section aria-label="Fox Gallery">
-                <BrowseHeading>
-                  <h1>Fox Gallery</h1>
-                </BrowseHeading>
+              <section aria-label={t.pages.fox}>
+                <LocaleInk key={`fox-h-${locale}`} $animate={switchCount > 0}>
+                  <BrowseHeading>
+                    <h1>{t.pages.fox}</h1>
+                  </BrowseHeading>
+                </LocaleInk>
                 <Fox />
               </section>
             )}
             {route.section === "not-found" && (
               <BrowseState>
-                <p>Page not found.</p>
+                <p>{t.shell.pageNotFound}</p>
                 <BrowseAction
                   as="a"
                   href="#/blogs"
                   onClick={event => follow(event, "#/blogs")}
                 >
-                  Back to blog →
+                  {t.shell.backToBlog} →
                 </BrowseAction>
               </BrowseState>
             )}
@@ -509,7 +564,7 @@ function PortfolioShell({ navigation, compact }: Props) {
         )}
       </BrowseMain>
       {!terminal && compact && (
-        <BrowseNav aria-label="Main navigation" data-vt="mobile-nav">
+        <BrowseNav aria-label={t.nav.ariaLabel} data-vt="mobile-nav">
           <div>
             <MobileNavIndicator
               aria-hidden="true"

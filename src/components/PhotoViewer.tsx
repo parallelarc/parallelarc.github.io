@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ProjectImage } from "../content/siteData";
 import { usePhotoGestures } from "../hooks/usePhotoGestures";
+import { useI18n } from "../i18n";
 import TransitionPhoto, { resolveAsset } from "./TransitionPhoto";
 import {
   PhotoDialog,
@@ -24,6 +25,7 @@ export default function PhotoViewer({
   initialIndex: number;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const selected = photos[activeIndex];
   const isOpen = Boolean(selected);
@@ -104,13 +106,14 @@ export default function PhotoViewer({
       }}
     >
       <PhotoToolbar>
-        <h2 id={titleId}>{title} / photos</h2>
+        <h2 id={titleId}>{t.album.viewerTitle(title)}</h2>
         <AlbumAction
           type="button"
-          aria-label="Close photos"
+          data-close-photos
+          aria-label={t.album.closePhotosAria}
           onClick={() => onClose()}
         >
-          [ Close × ]
+          {t.album.closeButton}
         </AlbumAction>
       </PhotoToolbar>
       <PhotoStage
@@ -170,15 +173,15 @@ export default function PhotoViewer({
           image={selected}
           onRetry={() => {
             dialogRef.current
-              ?.querySelector<HTMLButtonElement>('[aria-label="Close photos"]')
+              ?.querySelector<HTMLButtonElement>("button[data-close-photos]")
               ?.focus({ preventScroll: true });
           }}
         />
       </PhotoStage>
-      <PhotoNavigation aria-label="Photo navigation">
+      <PhotoNavigation aria-label={t.album.navigationAria}>
         <AlbumAction
           type="button"
-          aria-label="Previous photo"
+          aria-label={t.album.prevPhotoAria}
           disabled={photos.length < 2}
           onClick={() => move(-1)}
         >
@@ -189,21 +192,21 @@ export default function PhotoViewer({
         </span>
         <AlbumAction
           type="button"
-          aria-label="Next photo"
+          aria-label={t.album.nextPhotoAria}
           disabled={photos.length < 2}
           onClick={() => move(1)}
         >
           [ → ]
         </AlbumAction>
       </PhotoNavigation>
-      <PhotoThumbnails data-photo-thumbnails aria-label="All photos">
+      <PhotoThumbnails data-photo-thumbnails aria-label={t.album.allPhotosAria}>
         {photos.map((image, index) => (
           <PreviewImage
             key={image.id}
             type="button"
             $cover={false}
             aria-current={index === activeIndex ? "true" : undefined}
-            aria-label={`Photo ${index + 1}: ${image.alt}`}
+            aria-label={t.album.thumbAria(index + 1, image.alt)}
             onClick={() => setActiveIndex(index)}
           >
             <img

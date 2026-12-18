@@ -23,6 +23,10 @@ html[data-mode-switch] [data-vt="header-agents"] {
   view-transition-name: header-agents;
 }
 
+html[data-mode-switch] [data-vt="locale-toggle"] {
+  view-transition-name: locale-toggle;
+}
+
 html[data-mode-switch] [data-vt="theme-toggle"] {
   view-transition-name: theme-toggle;
 }
@@ -142,7 +146,8 @@ html[data-mode-switch]::view-transition-group(header-nav) {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-mode-switch]::view-transition-group(header-agents) {
+html[data-mode-switch]::view-transition-group(header-agents),
+html[data-mode-switch]::view-transition-group(locale-toggle) {
   z-index: 12;
   animation-duration: 0.24s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -185,11 +190,13 @@ html[data-mode-switch]::view-transition-new(header-nav):only-child {
   animation: mode-nav-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
 }
 
-html[data-mode-switch]::view-transition-old(header-agents):only-child {
+html[data-mode-switch]::view-transition-old(header-agents):only-child,
+html[data-mode-switch]::view-transition-old(locale-toggle):only-child {
   animation: mode-fade-out 0.09s ease-out both;
 }
 
-html[data-mode-switch]::view-transition-new(header-agents):only-child {
+html[data-mode-switch]::view-transition-new(header-agents):only-child,
+html[data-mode-switch]::view-transition-new(locale-toggle):only-child {
   animation: mode-fade-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 }
 

@@ -20,7 +20,7 @@ type CommandHistoryItemProps = {
   dismissMessage?: string;
 };
 
-const QUICK_COMMANDS = ["help", "about", "projects", "blogs"];
+const QUICK_COMMANDS = ["help", "about", "craft", "blogs"];
 
 function CommandHistoryItem({
   cmdH,

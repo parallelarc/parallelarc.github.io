@@ -10,9 +10,12 @@ import {
   CommandShortcut,
 } from "../../components/styles/Commands.styled";
 import { WELCOME_CONTENT } from "../../content/siteData";
+import { enMessages } from "../../i18n";
 import { useTerminalStore } from "../../stores/terminalStore";
 
 function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
+  const welcome = WELCOME_CONTENT;
+  const t = enMessages;
   const runCommand = (command: string) => {
     if (onCommand) {
       onCommand(command);
@@ -40,8 +43,8 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
           $variant="desktop"
           data-fox-trigger="desktop"
           onClick={() => runCommand("/fox")}
-          aria-label="Open fox gallery"
-          title="Psst… click for foxes"
+          aria-label={t.home.openFoxGalleryAria}
+          title={t.home.foxTriggerTitle}
         >
           <PreName>
             {String.raw`
@@ -62,8 +65,8 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
             $variant="mobile"
             data-fox-trigger="mobile"
             onClick={() => runCommand("/fox")}
-            aria-label="Open fox gallery"
-            title="Psst… click for foxes"
+            aria-label={t.home.openFoxGalleryAria}
+            title={t.home.foxTriggerTitle}
           >
             <PreNameMobile>
               {String.raw`
@@ -77,36 +80,38 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
           </FoxTrigger>
         </PreWrapper>
         <RainbowText>
-          {WELCOME_CONTENT.headline}
+          {welcome.headline}
           <br />
-          {WELCOME_CONTENT.intro}
+          {welcome.intro}
           <br />
-          {WELCOME_CONTENT.philosophy}
+          {welcome.philosophy}
         </RainbowText>
-        <WelcomeInstructions>
-          {onCommand ? "Tap " : "Type or tap "}
-          <CommandShortcut
-            type="button"
-            onClick={() => runCommand(WELCOME_CONTENT.exploreCommand)}
-          >
-            {WELCOME_CONTENT.exploreCommand}
-          </CommandShortcut>
-          {onCommand ? " to learn more about me." : " to explore."}
-          <br />
-          {onCommand ? "Or browse " : "Try "}
-          {WELCOME_CONTENT.tryCommands.map((command, index) => (
-            <span key={command}>
-              {index > 0 && ", "}
-              <CommandShortcut
-                type="button"
-                onClick={() => runCommand(command)}
-              >
-                {command}
-              </CommandShortcut>
-            </span>
-          ))}
-          .
-        </WelcomeInstructions>
+        {!onCommand && (
+          <WelcomeInstructions>
+            Type or tap{" "}
+            <CommandShortcut
+              type="button"
+              onClick={() => runCommand(welcome.exploreCommand)}
+            >
+              {welcome.exploreCommand}
+            </CommandShortcut>
+            {" to explore."}
+            <br />
+            Try{" "}
+            {welcome.tryCommands.map((command, index) => (
+              <span key={command}>
+                {index > 0 && ", "}
+                <CommandShortcut
+                  type="button"
+                  onClick={() => runCommand(command)}
+                >
+                  {command}
+                </CommandShortcut>
+              </span>
+            ))}
+            .
+          </WelcomeInstructions>
+        )}
       </div>
       <div className="illu-section">
         <FoxTrigger
@@ -114,8 +119,8 @@ function Welcome({ onCommand }: { onCommand?: (command: string) => void }) {
           $variant="illustration"
           data-fox-trigger="illustration"
           onClick={() => runCommand("/fox")}
-          aria-label="Open fox gallery"
-          title="Psst… click for foxes"
+          aria-label={t.home.openFoxGalleryAria}
+          title={t.home.foxTriggerTitle}
         >
           <PreImg>
             {`

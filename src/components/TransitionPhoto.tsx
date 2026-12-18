@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ProjectImage } from "../content/siteData";
+import { useI18n } from "../i18n";
 import {
   PhotoLayers,
   PhotoStatus,
@@ -19,6 +20,7 @@ export default function TransitionPhoto({
   lazy?: boolean;
   onRetry?: () => void;
 }) {
+  const { t } = useI18n();
   const [loaded, setLoaded] = useState<ProjectImage | null>(null);
   const [previous, setPrevious] = useState<ProjectImage | null>(null);
   const [loadState, setLoadState] = useState<{
@@ -64,7 +66,7 @@ export default function TransitionPhoto({
       />
       {status !== "ready" && !lazy && (
         <PhotoStatus role={status === "error" ? "alert" : "status"}>
-          {status === "error" ? "Unable to load this photo." : "Loading photo…"}
+          {status === "error" ? t.album.photoLoadError : t.album.loadingPhoto}
           {status === "error" && (
             <AlbumAction
               type="button"
@@ -73,7 +75,7 @@ export default function TransitionPhoto({
                 setAttempt(value => value + 1);
               }}
             >
-              [ Retry ]
+              {t.album.retryPhoto}
             </AlbumAction>
           )}
         </PhotoStatus>

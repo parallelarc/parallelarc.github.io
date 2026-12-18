@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BLOG_CONFIG } from "../config/blog";
 import { useBlogData } from "../hooks/useBlogData";
 import { POSTS_PER_PAGE } from "../hooks/useGitHubIssues";
+import { useI18n } from "../i18n";
 import { useBlogStore } from "../stores/blogStore";
 import { calculateCategoryStats, formatRelativeTime } from "../utils/github";
 import {
@@ -18,6 +19,7 @@ import {
   CategoryBar,
   CategoryPill,
   ListFooter,
+  LocaleInk,
 } from "./styles/Mobile.styled";
 const LIST_KEY = "foxiv-blog-list-v1";
 function readListState(): { category: string; count: number; query: string } {
@@ -45,6 +47,7 @@ export default function BlogList({
 }: {
   follow: import("../hooks/useBrowseNavigation").BrowseNavigation["follow"];
 }) {
+  const { locale, switchCount, t } = useI18n();
   const { posts, loading, error, refresh } = useBlogData(BLOG_CONFIG);
   const { loadSearch, searchLoading, searchError } = useBlogStore();
   const categoryStats = calculateCategoryStats(posts);
@@ -84,18 +87,20 @@ export default function BlogList({
   }, [list]);
 
   return (
-    <section aria-label="Blog posts" data-testid="browse-blog-list">
-      <BrowseHeading>
-        <h1>Blog</h1>
-        <p>Interview notes, technical writing, and a few thoughts.</p>
-      </BrowseHeading>
+    <section aria-label={t.blog.sectionAria} data-testid="browse-blog-list">
+      <LocaleInk key={`blog-h-${locale}`} $animate={switchCount > 0}>
+        <BrowseHeading>
+          <h1>{t.blog.heading}</h1>
+          <p>{t.blog.subtitle}</p>
+        </BrowseHeading>
+      </LocaleInk>
       <BlogSearchRow>
         <BlogSearchPrompt aria-hidden="true">/</BlogSearchPrompt>
         <BlogSearchInput
           type="search"
           value={list.query}
-          aria-label="Search blog posts"
-          placeholder="Search posts, tags, or topics…"
+          aria-label={t.blog.searchAria}
+          placeholder={t.blog.searchPlaceholder}
           onChange={event =>
             setList(prev => ({
               ...prev,
@@ -107,7 +112,7 @@ export default function BlogList({
         {list.query && (
           <BlogSearchClear
             type="button"
-            aria-label="Clear search"
+            aria-label={t.blog.clearSearchAria}
             onClick={() =>
               setList(prev => ({
                 ...prev,
@@ -120,7 +125,7 @@ export default function BlogList({
           </BlogSearchClear>
         )}
       </BlogSearchRow>
-      <CategoryBar role="group" aria-label="Blog categories">
+      <CategoryBar role="group" aria-label={t.blog.categoriesAria}>
         {categoryStats.map(category => {
           const active = list.category === category.name;
           return (
@@ -138,25 +143,25 @@ export default function BlogList({
                 window.scrollTo(0, 0);
               }}
             >
-              {category.name === "All" ? "All posts" : category.name}
+              {category.name === "All" ? t.blog.allPosts : category.name}
               <span>{category.count}</span>
             </CategoryPill>
           );
         })}
       </CategoryBar>
       {loading && posts.length === 0 ? (
-        <BrowseState role="status">Loading posts…</BrowseState>
+        <BrowseState role="status">{t.blog.loadingPosts}</BrowseState>
       ) : error && posts.length === 0 ? (
         <BrowseState>
-          <p role="alert">Unable to load posts. Please try again.</p>
+          <p role="alert">{t.blog.loadPostsError}</p>
           <BrowseAction type="button" onClick={() => void refresh()}>
-            [retry]
+            {t.shell.retry}
           </BrowseAction>
         </BrowseState>
       ) : (
         <>
           {trimmedQuery && searchLoading && (
-            <BrowseState role="status">Searching full text…</BrowseState>
+            <BrowseState role="status">{t.blog.searchingFullText}</BrowseState>
           )}
           <ArticleList>
             {visible.map(item => {
@@ -175,7 +180,7 @@ export default function BlogList({
                   </h2>
                   <ArticleMeta>
                     <time dateTime={item.createdAt}>
-                      {formatRelativeTime(item.createdAt)}
+                      {formatRelativeTime(item.createdAt, locale)}
                     </time>
                     {tags.map(tag => (
                       <ArticleTag key={tag}>{tag}</ArticleTag>
@@ -197,27 +202,23 @@ export default function BlogList({
                   }))
                 }
               >
-                Load more ↓
+                {t.blog.loadMore}
               </BrowseAction>
             ) : (
               <p>
                 {filtered.length
-                  ? "— You’re all caught up —"
+                  ? t.blog.allCaughtUp
                   : trimmedQuery
-                  ? "No posts match your search."
-                  : "No posts in this category yet."}
+                  ? t.blog.noSearchResults
+                  : t.blog.noCategoryPosts}
               </p>
             )}
             <p role="status">
-              Showing {visible.length} of {filtered.length}
+              {t.blog.showingCount(visible.length, filtered.length)}
             </p>
           </ListFooter>
           {(error || (trimmedQuery && searchError)) && (
-            <p role="alert">
-              {error
-                ? "Unable to refresh posts. Showing previously loaded content."
-                : searchError}
-            </p>
+            <p role="alert">{error ? t.blog.refreshError : searchError}</p>
           )}
         </>
       )}

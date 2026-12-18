@@ -20,8 +20,8 @@ export const commands: Command[] = [
     component: Contact,
   },
   {
-    name: "projects",
-    description: "some work, in no particular order",
+    name: "craft",
+    description: "things I've made, in no particular order",
     acceptsArgs: true,
     component: Projects,
   },

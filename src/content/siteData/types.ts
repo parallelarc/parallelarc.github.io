@@ -1,6 +1,7 @@
 export interface AboutContent {
   displayName: string;
   introPrefix: string;
+  introSuffix?: string;
   paragraphs: string[];
 }
 

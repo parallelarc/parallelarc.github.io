@@ -15,6 +15,10 @@ describe("browse navigation", () => {
       article: 12,
       path: "#/blogs/12",
     });
+    expect(parseBrowseRoute("#/craft/")).toEqual({
+      section: "projects",
+      path: "#/craft",
+    });
     expect(parseBrowseRoute("#/projects/")).toEqual({
       section: "projects",
       path: "#/projects",
@@ -24,7 +28,7 @@ describe("browse navigation", () => {
     expect(parseBrowseRoute("#/").implicit).toBeUndefined();
   });
 
-  it("distinguishes the desktop default from an explicitly chosen browse home", () => {
+  it("distinguishes an implicit empty-hash entry from an explicit browse home route", () => {
     window.history.replaceState(null, "", window.location.pathname);
     const { result } = renderHook(() => useBrowseNavigation());
     expect(result.current.route.implicit).toBe(true);

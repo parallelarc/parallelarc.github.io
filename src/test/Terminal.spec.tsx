@@ -113,12 +113,16 @@ describe("Terminal integration", () => {
     }
   });
 
-  it.each(["about", "contact", "projects"])(
+  it.each([
+    ["about", "about"],
+    ["contact", "contact"],
+    ["craft", "projects"],
+  ])(
     "renders /%s through the registered command and clears the prompt",
-    async command => {
+    async (command, testId) => {
       const { user, input } = await setup();
       await user.type(input, `/${command}{Enter}`);
-      expect(await screen.findByTestId(command)).toBeInTheDocument();
+      expect(await screen.findByTestId(testId)).toBeInTheDocument();
       expect(input.value).toBe("");
       expect(screen.getByTestId("welcome")).toBeInTheDocument();
       expect(window.location.hash).toBe("#/terminal");
@@ -206,9 +210,9 @@ describe("Terminal integration", () => {
 
   it("completes a slash command with Tab before rendering it on Enter", async () => {
     const { user, input } = await setup();
-    await user.type(input, "/pr");
+    await user.type(input, "/cr");
     await user.tab();
-    expect(input.value).toBe("/projects ");
+    expect(input.value).toBe("/craft ");
     expect(screen.queryByTestId("projects")).not.toBeInTheDocument();
     await user.keyboard("{Enter}");
     expect(await screen.findByTestId("projects")).toBeInTheDocument();
