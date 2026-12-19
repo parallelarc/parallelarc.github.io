@@ -6,6 +6,7 @@ import {
   type MouseEvent,
 } from "react";
 import { flushSync } from "react-dom";
+import { pagePaths } from "../utils/pagePaths";
 
 export type BrowseSection =
   | "home"
@@ -25,9 +26,11 @@ export type BrowseRoute = {
 };
 const SCROLL_KEY = "foxiv-browse-scroll-v1";
 
-export function parseBrowseRoute(hash: string): BrowseRoute {
-  if (!hash) return { section: "home", path: "#/", implicit: true };
-  const path = hash || "#/";
+// The hash key stays stable across old bookmarks, new paths and saved scroll positions.
+export function parseBrowseRoute(input: string): BrowseRoute {
+  if (!input || input === "/")
+    return { section: "home", path: "#/", implicit: true };
+  const path = input.startsWith("/") ? `#${input}` : input;
   if (path === "#/" || path === "#") return { section: "home", path: "#/" };
   const article = /^#\/blogs\/([1-9]\d*)\/?$/.exec(path);
   if (article && Number.isSafeInteger(Number(article[1])))
@@ -66,11 +69,14 @@ function readScrollPositions(): Record<string, number> {
   }
 }
 
-/** Hash URLs work on GitHub Pages without server-side route rewrites. */
+function readRoute() {
+  const { hash, pathname } = window.location;
+  if (hash.startsWith("#/")) return parseBrowseRoute(hash);
+  return parseBrowseRoute(pathname.replace(/\/index\.html$/, "/"));
+}
+
 export function useBrowseNavigation() {
-  const [route, setRoute] = useState(() =>
-    parseBrowseRoute(window.location.hash)
-  );
+  const [route, setRoute] = useState(readRoute);
   const current = useRef(route);
   const positions = useRef(readScrollPositions());
 
@@ -87,7 +93,7 @@ export function useBrowseNavigation() {
     const previous = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
     const sync = () => {
-      const next = parseBrowseRoute(window.location.hash);
+      const next = readRoute();
       if (
         next.path === current.current.path &&
         next.implicit === current.current.implicit
@@ -128,7 +134,7 @@ export function useBrowseNavigation() {
       window.history[replace ? "replaceState" : "pushState"](
         state,
         "",
-        next.path
+        path.startsWith("#") ? `/${path}` : path
       );
       current.current = next;
       setRoute(next);
@@ -155,7 +161,11 @@ export function useBrowseNavigation() {
   const backToBlogs = useCallback(() => {
     if (window.history.state?.portfolioFrom === "#/blogs")
       window.history.back();
-    else navigate("#/blogs", true);
+    else
+      navigate(
+        window.location.hash.startsWith("#/") ? "#/blogs" : pagePaths.blogs,
+        true
+      );
   }, [navigate]);
 
   const restoreScroll = useCallback(() => {

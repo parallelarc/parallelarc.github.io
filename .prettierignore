@@ -4,6 +4,11 @@
 # Except this folder
 !/src
 !/.github
+!/vite.config.ts
+!/scripts
+/scripts/*
+!/scripts/*.ts
+!/scripts/*.tsx
 !tsconfig.json
 !tsconfig.node.json
 !package.json

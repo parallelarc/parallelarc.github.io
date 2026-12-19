@@ -5,7 +5,7 @@ import { parseBrowseRoute, useBrowseNavigation } from "./useBrowseNavigation";
 describe("browse navigation", () => {
   beforeEach(() => {
     sessionStorage.clear();
-    window.history.replaceState(null, "", "#/");
+    window.history.replaceState(null, "", "/#/");
     window.scrollTo = vi.fn();
   });
 
@@ -44,6 +44,27 @@ describe("browse navigation", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(result.current.route.implicit).toBe(true);
+  });
+
+  it.each([
+    ["/blogs/", "#/blogs"],
+    ["/blogs/12/", "#/blogs/12"],
+    ["/craft/", "#/craft"],
+    ["/uses/", "#/uses"],
+  ])("shares the saved position key between %s and %s", (path, hash) => {
+    expect(parseBrowseRoute(path)).toEqual(parseBrowseRoute(hash));
+  });
+
+  it("keeps document fragments in the reader and returns a direct visit to the public list", () => {
+    window.history.replaceState(null, "", "/blogs/12/?from=feed#note");
+    const { result } = renderHook(() => useBrowseNavigation());
+    expect(result.current.route.article).toBe(12);
+    act(() => result.current.backToBlogs());
+    expect(window.location.pathname).toBe("/blogs/");
+    expect(window.location.hash).toBe("");
+    act(() => result.current.navigate("#/terminal"));
+    expect(window.location.pathname).toBe("/");
+    expect(window.location.hash).toBe("#/terminal");
   });
 
   it("returns a directly opened terminal to browse home", () => {

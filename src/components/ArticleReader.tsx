@@ -7,8 +7,9 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { articleLanguage, stripDuplicateLeadingTitle } from "../utils/article";
+import { articlePath } from "../utils/pagePaths";
+import ArticleMarkdown from "./ArticleMarkdown";
 import { useI18n } from "../i18n";
 import type { BlogPost } from "../types/github";
 import { blogTags, fetchBlogContent, formatDate } from "../utils/github";
@@ -28,18 +29,6 @@ type Props = {
   onReady: () => void;
   onRefresh?: () => Promise<void>;
 };
-
-function normalizeHeading(text: string): string {
-  return text.trim().replace(/\s+/g, " ").toLowerCase();
-}
-
-function stripDuplicateLeadingTitle(markdown: string, title: string): string {
-  const match = markdown.match(/^\uFEFF?\s*#\s+([^\n]+)(?:\r?\n|$)/);
-  if (!match) return markdown;
-  const heading = match[1].replace(/\s+#+\s*$/, "");
-  if (normalizeHeading(heading) !== normalizeHeading(title)) return markdown;
-  return markdown.slice(match[0].length).replace(/^\s+/, "");
-}
 
 function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
   const { t } = useI18n();
@@ -109,17 +98,16 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
     [content, post.title]
   );
 
-  const articleLang = useMemo(() => {
-    const sample = `${post.title} ${(renderedBody ?? "").slice(0, 200)}`;
-    return /[\u4e00-\u9fff]/.test(sample) ? "zh-CN" : "en";
-  }, [post.title, renderedBody]);
+  const articleLang = articleLanguage(post.title, renderedBody ?? "");
 
   const copyLink = async () => {
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
     }
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(
+        new URL(articlePath(post.number), window.location.origin).href
+      );
       setCopyState("copied");
       setCopyStatus(t.reader.linkCopiedStatus);
       copyTimerRef.current = window.setTimeout(() => {
@@ -191,44 +179,7 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
         <p role="status">{t.shell.loadingArticle}</p>
       ) : (
         <ArticleBody>
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              a: ({ href, children, id, title }) => (
-                <a
-                  id={id}
-                  title={title}
-                  href={href}
-                  target={href?.startsWith("#") ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                  onClick={event => {
-                    if (href?.startsWith("#")) {
-                      event.preventDefault();
-                      const id = href.slice(1);
-                      document
-                        .getElementById(id)
-                        ?.scrollIntoView({ block: "start" });
-                    }
-                  }}
-                >
-                  {children}
-                </a>
-              ),
-              img: ({ src, alt, title, width, height }) => (
-                <img
-                  src={src}
-                  alt={alt}
-                  title={title}
-                  width={width}
-                  height={height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ),
-            }}
-          >
-            {renderedBody}
-          </ReactMarkdown>
+          <ArticleMarkdown>{renderedBody}</ArticleMarkdown>
         </ArticleBody>
       )}
       <ReaderFooter>

@@ -24,14 +24,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("copies the current shareable hash URL only on an explicit request", async () => {
+it("copies the canonical article URL from a legacy link only on an explicit request", async () => {
   const user = userEvent.setup();
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   window.history.replaceState(null, "", "#/blogs/12");
   render(<ArticleReader post={post} onBack={vi.fn()} onReady={vi.fn()} />);
   expect(write).not.toHaveBeenCalled();
   await user.click(screen.getByRole("button", { name: "Copy link" }));
-  expect(write).toHaveBeenCalledWith(window.location.href);
+  expect(write).toHaveBeenCalledWith(`${window.location.origin}/blogs/12/`);
   expect(screen.getByRole("status")).toHaveTextContent("Link copied");
   expect(window.location.hash).toBe("#/blogs/12");
 });

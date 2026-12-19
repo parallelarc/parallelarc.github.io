@@ -18,7 +18,7 @@ src/
 ├── i18n/            # Browse-mode EN/ZH dictionaries and Terminal English override context
 ├── stores/          # Terminal, blog, theme, and locale state
 └── utils/           # GitHub/blog fetchers, Steam cascade layout & storage helpers
-scripts/             # Build-time static generators (blog + RSS, Steam library)
+scripts/             # Static pages, blog snapshots, feeds, and Steam library
 ```
 
 ## Entry points
@@ -36,8 +36,8 @@ scripts/             # Build-time static generators (blog + RSS, Steam library)
 | Uses page and terminal command            | `src/components/UsesGallery.tsx`, `src/commands/uses/index.tsx`                                        |
 | Locale store and EN/ZH dictionaries       | `src/stores/localeStore.ts`, `src/i18n/`                                                               |
 | Theme & mode View Transitions             | `src/utils/themeTransition.ts`, `src/utils/modeTransition.ts`                                          |
-| Hash URLs and page scroll restoration     | `src/hooks/useBrowseNavigation.ts`                                                                     |
-| Blog article rendering                    | `src/components/ArticleReader.tsx`                                                                     |
+| Page URLs and scroll restoration          | `src/hooks/useBrowseNavigation.ts`                                                                     |
+| Blog article rendering                    | `src/components/ArticleReader.tsx`, `src/components/ArticleMarkdown.tsx`                               |
 | Interactive Steam game wall               | `src/components/SteamMosaic.tsx`, `src/utils/steamMosaicLayout.ts`                                     |
 | Masonry fox photo gallery                 | `src/commands/fox/index.tsx`                                                                           |
 | Terminal output/history                   | `src/components/Terminal.tsx`, `src/components/CommandHistoryItem.tsx`, `src/components/Output.tsx`    |
@@ -63,12 +63,13 @@ while images and the Steam wall stay in place. The terminal uses
 `<LocaleOverrideProvider locale="en">` and `lang="en" translate="no"` for its
 interface. Both modes display article titles and bodies as published.
 
-`useBrowseNavigation` owns hash parsing, browser history, and page scroll
-positions. Hash routes work on static hosting without server rewrites.
-The four tabs (`/home /blog /craft /uses` in English and
-`首页 / 博客 / 造物 / 器用` in Chinese) link to `#/`, `#/blogs`, `#/craft`, and
-`#/uses`. The compatibility deep links `#/projects`, `#/about`, and `#/contact`
-remain supported.
+`useBrowseNavigation` handles public paths, legacy hash links, browser history,
+and scroll positions. The four tabs open `/`, `/blogs/`, `/craft/`, and `/uses/`.
+The article reader opens `/blogs/<number>/`. Old `#/` links for these views,
+`#/projects`, `#/about`, and `#/contact` remain valid. Each view uses the same
+scroll key for its original bookmark and public path. Ordinary fragments on
+an article, such as footnotes, keep the reader open.
+
 `BlogList` saves the selected category, search query, and loaded count in
 session storage. `BlogSearch` restores a saved query without taking focus.
 `useBrowseNavigation` stores scroll positions separately. `ArticleReader`
@@ -156,7 +157,26 @@ and RSS categories keep their source spelling.
 
 Both data paths paginate open Issues and exclude pull requests. After an Issue
 is closed or loses its `blog` label, the next successful build removes it
-from the published index. Generated artifacts stay out of Git.
+from the published index, static pages, and site map. Generated artifacts stay
+out of Git.
+
+### Public pages
+
+`scripts/publicPages.ts` uses the same blog snapshot as the reader and feed.
+It adds a page for each public path from `src/utils/pagePaths.ts` to the build
+before the service worker is generated. `scripts/StaticPage.tsx` renders
+semantic HTML into the app root, including ordinary navigation links and every
+post on the blog list. Each article uses the same `ArticleMarkdown` component
+as the interactive reader. The app takes over on startup. Visitors without
+scripts keep the readable page.
+
+`PageMetadata` supplies the canonical URL, social previews and structured
+data in both the initial response and subsequent browser navigation.
+Each article links to a verbatim Markdown file. The generator appends these
+pairs to the maintained `public/llms.txt` introduction and lists the canonical
+HTML pages in `sitemap.xml`. The generated `robots.txt` advertises that site map.
+RSS links open the public paths and each entry keeps its previous identifier
+so subscribers can recognize existing posts.
 
 ### Steam and public resources
 
@@ -170,11 +190,10 @@ layout computed by `src/utils/steamMosaicLayout.ts` and falls back cleanly to
 
 The **For agents** links in the browse footer and desktop terminal header
 open the [GitHub reading guide](READING_GUIDE.md).
-`public/llms.txt` points directly to GitHub content and the guide. `index.html`
-advertises it with `rel="describedby"` and includes a no-JavaScript guide link.
-Issues remain the original articles. **Copy link** shares the reader's hash
-URL. Only root navigation can fall back to the PWA app shell. Text resources
-and unknown real paths reach the host.
+The page head links to `/llms.txt` with `rel="describedby"`.
+**Copy link** shares the canonical article path even from an old bookmark.
+Only root navigation can fall back to the cached app shell. The host serves
+article pages, discovery files, and genuine 404 responses for missing paths.
 
 `ArticleReader` preserves the original text and formatting. Keep links, images,
 tables, and code usable on small screens. Keep raw HTML execution disabled.

@@ -13,6 +13,7 @@ import {
 import { useTerminalStore } from "../../stores/terminalStore";
 import { BLOG_CONFIG } from "../../config/blog";
 import BlogLabel from "../../components/BlogLabel";
+import { articlePath } from "../../utils/pagePaths";
 import {
   BlogContainer,
   EmptyState,
@@ -124,7 +125,7 @@ function Blog() {
     (index: number) => {
       const post = currentPosts[index];
       if (post) {
-        const readerUrl = `${window.location.pathname}${window.location.search}#/blogs/${post.number}`;
+        const readerUrl = articlePath(post.number);
         window.open(readerUrl, "_blank", "noopener,noreferrer");
       }
     },
@@ -285,7 +286,7 @@ function Blog() {
                 return (
                   <TuiUnifiedItem
                     key={post.id}
-                    href={`#/blogs/${post.number}`}
+                    href={articlePath(post.number)}
                     target="_blank"
                     rel="noopener noreferrer"
                     $focused={isFocused}

@@ -164,7 +164,7 @@ test("builds a valid RSS 2.0 feed with escaped XML and CDATA content", () => {
   );
   assert.match(
     rss,
-    /<link>https:\/\/parallelarc\.github\.io\/#\/blogs\/16<\/link>/
+    /<link>https:\/\/parallelarc\.github\.io\/blogs\/16\/<\/link>/
   );
   assert.match(
     rss,

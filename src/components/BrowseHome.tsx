@@ -12,6 +12,7 @@ import { useI18n } from "../i18n";
 import type { Locale } from "../stores/localeStore";
 import type { BlogPost } from "../types/github";
 import { formatDate } from "../utils/github";
+import { articlePath, pagePaths } from "../utils/pagePaths";
 import PhotoViewer from "./PhotoViewer";
 import SteamMosaic from "./SteamMosaic";
 import { LocaleInk } from "./styles/Mobile.styled";
@@ -435,8 +436,8 @@ function BrowseHome({
               </SectionEyebrow>
               <SectionRule aria-hidden="true" />
               <SectionMoreLink
-                href="#/blogs"
-                onClick={event => follow(event, "#/blogs")}
+                href={pagePaths.blogs}
+                onClick={event => follow(event, pagePaths.blogs)}
               >
                 {t.home.allPostsLink}
               </SectionMoreLink>
@@ -446,8 +447,8 @@ function BrowseHome({
             {recentPosts.map(post => (
               <RecentPostLink
                 key={post.id}
-                href={`#/blogs/${post.number}`}
-                onClick={event => follow(event, `#/blogs/${post.number}`)}
+                href={articlePath(post.number)}
+                onClick={event => follow(event, articlePath(post.number))}
               >
                 <RecentTitleGroup>
                   <span className="recent-arrow" aria-hidden="true">

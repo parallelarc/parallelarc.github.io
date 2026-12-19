@@ -11,6 +11,7 @@ import {
   filterBlogPosts,
   formatRelativeTime,
 } from "../utils/github";
+import { articlePath } from "../utils/pagePaths";
 import BlogLabel from "./BlogLabel";
 import BlogSearch from "./BlogSearch";
 import {
@@ -153,8 +154,8 @@ export default function BlogList({
               return (
                 <a
                   key={item.id}
-                  href={`#/blogs/${item.number}`}
-                  onClick={event => follow(event, `#/blogs/${item.number}`)}
+                  href={articlePath(item.number)}
+                  onClick={event => follow(event, articlePath(item.number))}
                 >
                   <h2>
                     <span aria-hidden="true">›</span>

@@ -1,20 +1,24 @@
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 /// <reference types="vite/client" />
 
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { publicPages } from "./scripts/publicPages";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  // The app uses hash URLs; unknown real paths should return 404.
+  // Public pages are real files. Never rewrite missing paths to the home page.
   appType: "mpa",
   plugins: [
     react(),
+    publicPages(),
     VitePWA({
       registerType: "autoUpdate",
       manifest: false,
       workbox: {
+        // Keep article HTML, Markdown and discovery files on the network.
+        globPatterns: ["**/*.{js,css}", "index.html"],
         runtimeCaching: [
           {
             urlPattern: ({ sameOrigin, url, request }) =>
@@ -66,7 +70,7 @@ export default defineConfig({
     }),
   ],
   test: {
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    include: ["src/**/*.{test,spec}.{ts,tsx}", "scripts/*.spec.ts"],
     globals: true,
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",

@@ -24,7 +24,7 @@ describe("PortfolioShell browse default & locale isolation", () => {
     useLocaleStore.setState({ locale: "en" });
     useTerminalStore.setState(useTerminalStore.getInitialState(), true);
     useBlogStore.setState(useBlogStore.getInitialState(), true);
-    window.history.replaceState(null, "", window.location.pathname);
+    window.history.replaceState(null, "", "/");
     window.scrollTo = vi.fn();
     Element.prototype.scrollIntoView = vi.fn();
     vi.spyOn(github, "fetchBlogPosts").mockResolvedValue([]);
@@ -124,6 +124,32 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(screen.getByRole("heading", { name: "器用" })).toBeInTheDocument();
     expect(screen.getByText(/君子役物，不役于物。/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Mac mini" })).toBeInTheDocument();
+  });
+
+  it("updates the initial canonical link and metadata on in-app navigation", async () => {
+    const user = userEvent.setup();
+    const original = document.createElement("link");
+    original.rel = "canonical";
+    original.href = "https://example.com/";
+    original.dataset.initialHead = "";
+    document.head.append(original);
+    render(<TestShell />);
+    await user.click(screen.getByRole("link", { name: "Craft" }));
+    expect(window.location.pathname).toBe("/craft/");
+    expect(
+      document.head.querySelectorAll('link[rel="canonical"]')
+    ).toHaveLength(1);
+    expect(
+      document.head.querySelector('link[rel="canonical"]')
+    ).toHaveAttribute("href", "https://example.com/craft/");
+    await user.click(screen.getByRole("link", { name: "Uses" }));
+    expect(
+      document.head.querySelector('meta[property="og:url"]')
+    ).toHaveAttribute("content", "https://example.com/uses/");
+    expect(
+      document.head.querySelectorAll('script[type="application/ld+json"]')
+    ).toHaveLength(1);
+    expect(document.head.querySelector("[data-initial-head]")).toBeNull();
   });
 
   it("keeps Craft links and album previews stable when changing language", async () => {

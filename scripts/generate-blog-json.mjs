@@ -142,7 +142,9 @@ export function buildRssFeed(
 
   const items = posts
     .map(post => {
-      const postUrl = `${normalizedSiteUrl}/#/blogs/${post.number}`;
+      const postUrl = `${normalizedSiteUrl}/blogs/${post.number}/`;
+      // Keep existing subscriber identities across the URL migration.
+      const guid = `${normalizedSiteUrl}/#/blogs/${post.number}`;
       const pubTimestamp = Date.parse(post.createdAt || "");
       const pubDateLine = Number.isNaN(pubTimestamp)
         ? ""
@@ -163,7 +165,7 @@ export function buildRssFeed(
         "    <item>",
         `      <title>${escapeXml(post.title)}</title>`,
         `      <link>${escapeXml(postUrl)}</link>`,
-        `      <guid isPermaLink="true">${escapeXml(postUrl)}</guid>${pubDateLine}${categories}`,
+        `      <guid isPermaLink="true">${escapeXml(guid)}</guid>${pubDateLine}${categories}`,
         `      <description>${escapeXml(excerpt)}</description>`,
         `      <content:encoded><![CDATA[${escapeCdata(body)}]]></content:encoded>`,
         "    </item>",

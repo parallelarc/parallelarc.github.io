@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { BLOG_CONFIG } from "../config/blog";
 import { getSiteData } from "../content/siteData";
 import { useBlogData } from "../hooks/useBlogData";
@@ -18,7 +19,9 @@ import {
   supportsModeViewTransition,
   waitForHistoryCommit,
 } from "../utils/modeTransition";
+import { pagePaths } from "../utils/pagePaths";
 import { runThemeTransition } from "../utils/themeTransition";
+import PageMetadata from "./PageMetadata";
 import BlogList from "./BlogList";
 import BrowseHome from "./BrowseHome";
 import UsesGallery from "./UsesGallery";
@@ -115,31 +118,46 @@ function PortfolioShell({ navigation, compact }: Props) {
     }
   };
   const post = posts.find(item => item.number === route.article);
+  const [origin] = useState(
+    () =>
+      new URL(
+        document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+          ?.href ?? window.location.href
+      ).origin
+  );
+  const waitingForPost = route.article !== undefined && !post && loading;
+  useLayoutEffect(() => {
+    if (!waitingForPost) {
+      document.head
+        .querySelectorAll("[data-initial-head]")
+        .forEach(tag => tag.remove());
+    }
+  }, [waitingForPost]);
   const terminal = route.section === "terminal";
   const terminalHref = terminal
     ? window.history.state?.portfolioFrom || "#/"
     : "#/terminal";
   const tabs = [
     {
-      path: "#/",
+      path: pagePaths.home,
       label: t.nav.homeAria,
       text: t.nav.home,
       section: "home",
     },
     {
-      path: "#/blogs",
+      path: pagePaths.blogs,
       label: t.nav.blogsAria,
       text: t.nav.blogs,
       section: "blogs",
     },
     {
-      path: "#/craft",
+      path: pagePaths.projects,
       label: t.nav.projectsAria,
       text: t.nav.projects,
       section: "projects",
     },
     {
-      path: "#/uses",
+      path: pagePaths.uses,
       label: t.nav.usesAria,
       text: t.nav.uses,
       section: "uses",
@@ -250,6 +268,21 @@ function PortfolioShell({ navigation, compact }: Props) {
       $tabCount={tabs.length}
       data-testid="browse-shell"
     >
+      {!waitingForPost &&
+        createPortal(
+          <PageMetadata
+            origin={origin}
+            section={
+              route.section === "blogs" ||
+              route.section === "projects" ||
+              route.section === "uses"
+                ? route.section
+                : "home"
+            }
+            post={post}
+          />,
+          document.head
+        )}
       <BrowseHeader
         $terminal={terminal}
         data-vt="site-header"
@@ -406,7 +439,7 @@ function PortfolioShell({ navigation, compact }: Props) {
             </BrowseAction>
             <BrowseAction
               as="a"
-              href={terminalHref}
+              href={`/${terminalHref}`}
               aria-label={
                 terminal
                   ? enMessages.header.backToBrowse
@@ -561,8 +594,8 @@ function PortfolioShell({ navigation, compact }: Props) {
                 <p>{t.shell.pageNotFound}</p>
                 <BrowseAction
                   as="a"
-                  href="#/blogs"
-                  onClick={event => follow(event, "#/blogs")}
+                  href={pagePaths.blogs}
+                  onClick={event => follow(event, pagePaths.blogs)}
                 >
                   {t.shell.backToBlog} →
                 </BrowseAction>

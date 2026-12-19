@@ -2,6 +2,13 @@
 
 > Foxiv’s personal site brings together essays, interview notes, projects, and favorite tools and games. Browse in English or Simplified Chinese, or explore the site in the English terminal. Articles keep their original language.
 
+## Pages
+
+- [Home](https://parallelarc.github.io/) introduces Foxiv and links to recent writing.
+- [Blog](https://parallelarc.github.io/blogs/) lists all published articles. Cite the permanent article URL and title. Markdown links provide the original body.
+- [Craft](https://parallelarc.github.io/craft/) lists projects and albums.
+- [Uses](https://parallelarc.github.io/uses/) groups everyday tools, software, board games, and figures.
+
 ## Reading
 
 - [Reading guide](https://github.com/parallelarc/parallelarc.github.io/blob/main/docs/READING_GUIDE.md) covers sources, topic labels, and attribution.

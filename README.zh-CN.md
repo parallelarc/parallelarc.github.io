@@ -4,7 +4,7 @@
 
 这里收着我写过的文章、做过的项目，还有常用的工具和喜欢的游戏。
 
-[首页](https://parallelarc.github.io/) · [博客](https://parallelarc.github.io/#/blogs) · [造物](https://parallelarc.github.io/#/craft) · [器用](https://parallelarc.github.io/#/uses) · [终端](https://parallelarc.github.io/#/terminal) · [订阅](https://parallelarc.github.io/rss.xml) · [English](README.md)
+[首页](https://parallelarc.github.io/) · [博客](https://parallelarc.github.io/blogs/) · [造物](https://parallelarc.github.io/craft/) · [器用](https://parallelarc.github.io/uses/) · [终端](https://parallelarc.github.io/#/terminal) · [订阅](https://parallelarc.github.io/rss.xml) · [English](README.md)
 
 [![Foxiv 首页，展示个人简介、最近写作与游戏墙](docs/assets/browse-home-desktop.jpg)](https://parallelarc.github.io/)
 
@@ -14,12 +14,12 @@
 
 电脑和手机默认进入浏览模式。点击顶栏的 `中 | EN` 可以切换简体中文和英文。网站会记住你的选择，文章保留原文。
 
-| 页面                                          | 内容                                                                                                                                                  |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [首页](https://parallelarc.github.io/)        | 个人简介、联系方式、最新的三篇文章和最近玩的游戏。                                                                                                    |
-| [博客](https://parallelarc.github.io/#/blogs) | 访谈笔记，以及关于 AI、软件和电力市场的文章。可以按标签筛选，也可以点击「搜索」或按 `/` 查找标题、标签和正文。                                        |
-| [造物](https://parallelarc.github.io/#/craft) | [Review Bot](https://github.com/parallelarc/review-bot)、Foxiv.site、Jarvis 和 [Vbot](https://www.vbot.cn/Detail)。点开 Vbot 的照片可以浏览完整相册。 |
-| [器用](https://parallelarc.github.io/#/uses)  | 一份纯文字清单，分为硬件、EDC（随身物品）、外设、软件、桌游和老婆。点击名称可打开对应产品页。                                                         |
+| 页面                                         | 内容                                                                                                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [首页](https://parallelarc.github.io/)       | 个人简介、联系方式、最新的三篇文章和最近玩的游戏。                                                                                                    |
+| [博客](https://parallelarc.github.io/blogs/) | 访谈笔记，以及关于 AI、软件和电力市场的文章。可以按标签筛选，也可以点击「搜索」或按 `/` 查找标题、标签和正文。                                        |
+| [造物](https://parallelarc.github.io/craft/) | [Review Bot](https://github.com/parallelarc/review-bot)、Foxiv.site、Jarvis 和 [Vbot](https://www.vbot.cn/Detail)。点开 Vbot 的照片可以浏览完整相册。 |
+| [器用](https://parallelarc.github.io/uses/)  | 一份纯文字清单，分为硬件、EDC（随身物品）、外设、软件、桌游和老婆。点击名称可打开对应产品页。                                                         |
 
 在博客里，把鼠标移到 **PI** 上、用键盘聚焦或在手机上点选这个分类，就能看到全称 **Physical Intelligence**。缩写和全称都能搜到相关文章。阅读时点击「复制链接」就能分享文章。返回列表后，可以从刚才的位置接着看。
 

@@ -260,7 +260,7 @@ describe("Terminal integration", () => {
     const blog = await screen.findByRole("region", { name: "Blog" });
     expect(
       await within(blog).findByRole("link", { name: /Podcast notes/ })
-    ).toHaveAttribute("href", "#/blogs/1");
+    ).toHaveAttribute("href", "/blogs/1/");
     expect(
       within(blog).getByRole("link", { name: /Podcast notes/ })
     ).toHaveAttribute("target", "_blank");

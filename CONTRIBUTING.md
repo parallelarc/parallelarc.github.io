@@ -70,9 +70,9 @@ a generated `public/blog/index.json`. For API mode, leave
    maps each page to the files it reads.
 2. Set the development repository in [blog.ts](src/config/blog.ts). The
    [publishing workflow](.github/workflows/deploy.yml) reads articles from
-   the repository running it. Set `SITE_URL` in the blog generation step
-   so feed links point to your domain.
-3. Update links in the [page metadata](index.html), [reading guide](docs/READING_GUIDE.md),
+   the repository running it. Set `SITE_URL` to your origin for both
+   blog generation and the site build to keep canonical and feed links aligned.
+3. Update links in the [page metadata](src/components/PageMetadata.tsx), [reading guide](docs/READING_GUIDE.md),
    [site index](public/llms.txt), and [site shell](src/components/PortfolioShell.tsx).
    The current asset paths assume the site is served from the domain root.
 4. Select GitHub Actions as the Pages source. To display your own Steam
@@ -106,13 +106,13 @@ content only when the task calls for it.
 Write project descriptions in terms of what visitors can read, see, or do.
 Keep implementation names and setup requirements in maintenance instructions.
 
-| Area               | Where to edit                                                                                                                                                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Craft and `/craft` | Keep project IDs stable in [projects.ts](src/content/siteData/projects.ts). Array order determines display numbers. Add the Chinese description under the same ID in [zh.ts](src/content/siteData/zh.ts).                                        |
-| Uses and `/uses`   | Add each item to a category in [uses.ts](src/content/siteData/uses.ts) with a product URL. Set `fullName` for a short display name with a longer accessible label. Localize by ID in `zh.ts`.                                                    |
-| Blog and `/blogs`  | Edit open GitHub Issues labeled `blog`. Use `Physical Intelligence` for the topic displayed as `PI`. Existing `pi` labels still work. Preserve the original article language.                                                                    |
-| Site descriptions  | Keep the GitHub About text and both READMEs aligned. Check [page and social metadata](index.html), the [web manifest](public/site.webmanifest), and the [RSS channel description](scripts/generate-blog-json.mjs) when the site's focus changes. |
-| Steam              | Maintain extra games and personal ratings in [extraGames.json](src/content/siteData/extraGames.json).                                                                                                                                            |
+| Area               | Where to edit                                                                                                                                                                                                                                                         |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Craft and `/craft` | Keep project IDs stable in [projects.ts](src/content/siteData/projects.ts). Array order determines display numbers. Add the Chinese description under the same ID in [zh.ts](src/content/siteData/zh.ts).                                                             |
+| Uses and `/uses`   | Add each item to a category in [uses.ts](src/content/siteData/uses.ts) with a product URL. Set `fullName` for a short display name with a longer accessible label. Localize by ID in `zh.ts`.                                                                         |
+| Blog and `/blogs`  | Edit open GitHub Issues labeled `blog`. Use `Physical Intelligence` for the topic displayed as `PI`. Existing `pi` labels still work. Preserve the original article language.                                                                                         |
+| Site descriptions  | Keep the GitHub About text and both READMEs aligned. Check [page and social metadata](src/components/PageMetadata.tsx), the [web manifest](public/site.webmanifest), and the [RSS channel description](scripts/generate-blog-json.mjs) when the site's focus changes. |
+| Steam              | Maintain extra games and personal ratings in [extraGames.json](src/content/siteData/extraGames.json).                                                                                                                                                                 |
 
 Generated files in `public/blog/`, `public/rss.xml`, and `public/steam/` are
 ignored by Git. Update the source records and regenerate them as needed.
@@ -130,8 +130,7 @@ npm run blog:generate
 ```
 
 The Pages workflow passes the current repository as `BLOG_GITHUB_REPO`
-and sets `BLOG_GITHUB_LABEL=blog`. For a fork, pass `SITE_URL` to the
-generator to change the default RSS origin of `https://parallelarc.github.io`.
+and sets `BLOG_GITHUB_LABEL=blog`. The default origin is `https://parallelarc.github.io`.
 The `VITE_GITHUB_*` variables configure the browser's API mode separately.
 
 The Steam library generator (`npm run steam:generate`) reads `STEAM_API_KEY`
@@ -147,10 +146,15 @@ metadata alone. Body and search filenames include content hashes for cache
 refresh. Run `npm run blog:generate` to refresh the index, bodies, search
 data, and RSS feed locally. Each deployment generates them once before building.
 
-`public/llms.txt` is a short, maintained link list pointing to GitHub content and
-[the reading guide](docs/READING_GUIDE.md). The **For agents** links in the
-browse footer and desktop terminal header and the no-JavaScript fallback also
-point to that guide. Update these links together if the repository or guide moves.
+The static build requires the blog snapshot. Both development and production
+use that snapshot to generate readable pages, Markdown files, and a site map.
+In API development mode, the interactive reader can also open newer posts.
+Regenerate the snapshot to include those posts in static output.
+
+Keep the introductory links in `public/llms.txt` and
+[the reading guide](docs/READING_GUIDE.md) current. The build appends article
+links to the generated copy. The **For agents** links in the browse footer,
+desktop terminal, and static pages also point to the reading guide.
 
 ## Verification
 
@@ -224,6 +228,12 @@ wrappers. Check `npm ls @testing-library/dom` when updating test dependencies.
 
 ### Browser review
 
+With scripts disabled, open `/`, `/blogs/`, `/craft/`, `/uses/`, and an article
+from the list. Check the matching Markdown, canonical link, `/llms.txt`,
+`/robots.txt`, and `/sitemap.xml`. Confirm a missing file returns 404.
+Re-enable scripts and check that a legacy article bookmark and its canonical
+path open the same reader and restore the list on return.
+
 Review at a compact width such as 390px and a desktop width such as 1440px;
 include 320px when changing navigation or input layout. For mobile keyboard or
 IME changes, also use an actual device/input method where available and state
@@ -248,13 +258,14 @@ the scope of any simulated checks.
 
 Checked on 2026-12-19. Recheck before treating these results as current status.
 
-- The full `npm run test:once` run passes: 15 files, 124 tests. Suites cover
+- The full `npm run test:once` run passes: 16 files, 134 tests. Suites cover
   browse default/locale switching/terminal isolation, locale detection and
   persistence, Craft and Uses links across languages and modes, terminal commands,
   unknown input, usage, clearing history, completion, draft restoration,
   touch commands, blog search, label aliases, filtering, retry and exit,
   album previews and gestures, Fox gallery, Steam mosaic layout/modals, article
-  reader, hash navigation, and theme/mode View Transitions.
+  reader, public paths and hash links, generated pages, site discovery,
+  and theme/mode View Transitions.
 - `npm run test:content` passes: 12 tests covering blog/RSS snapshot pagination
   and Steam library snapshot generation with mocked HTTP responses.
 - `npm run lint` and `npm run format:check` pass with no errors or warnings.
