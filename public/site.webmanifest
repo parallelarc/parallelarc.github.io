@@ -1,7 +1,7 @@
 {
-  "name": "Foxiv — Personal Site & Terminal",
+  "name": "Foxiv — Writing, Projects & Uses",
   "short_name": "Foxiv",
-  "description": "Foxiv's bilingual editorial personal site and geek terminal — writing on AI, power quant, systems, projects, and games.",
+  "description": "Read Foxiv's notes on AI and electricity markets, browse projects and everyday tools, or try the terminal. The site supports English and Simplified Chinese.",
   "start_url": "/",
   "icons": [
     {

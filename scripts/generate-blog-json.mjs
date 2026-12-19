@@ -110,7 +110,7 @@ const DEFAULT_SITE_URL = (
 ).replace(/\/+$/, "");
 const DEFAULT_FEED_TITLE = "Foxiv's Blog";
 const DEFAULT_FEED_DESCRIPTION =
-  "Foxiv's terminal-style portfolio for robotics, algorithms, and AI explorations.";
+  "Interview notes and articles by Foxiv on AI, software, and electricity markets.";
 
 function escapeXml(value) {
   return String(value ?? "")

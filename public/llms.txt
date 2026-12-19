@@ -1,10 +1,18 @@
-# Foxiv
+# Foxiv.site
 
-> Foxiv's bilingual personal website, blog, and interactive terminal by parallelarc. Read original content on GitHub.
+> Foxiv’s personal site includes a GitHub Issues blog, projects, and a Uses list. The browse interface supports English and Simplified Chinese. The optional terminal uses English. Articles keep their original language.
 
 ## Reading
 
-- [Reading guide](https://github.com/parallelarc/parallelarc.github.io/blob/main/docs/READING_GUIDE.md): Where to find content and how to attribute it.
-- [Blog articles](https://github.com/parallelarc/parallelarc.github.io/issues?q=is%3Aissue%20is%3Aopen%20label%3Ablog): Published articles are open Issues with the blog label.
-- [Website repository](https://github.com/parallelarc/parallelarc.github.io): Site documentation and source. The bilingual biography, projects, and Uses list live in src/content/siteData/.
-- [GitHub profile](https://github.com/parallelarc): Public projects and profile.
+- [Reading guide](https://github.com/parallelarc/parallelarc.github.io/blob/main/docs/READING_GUIDE.md) covers sources, topic labels, and attribution.
+- [Blog articles](https://github.com/parallelarc/parallelarc.github.io/issues?q=is%3Aissue%20is%3Aopen%20label%3Ablog) are open Issues labeled blog. PI stands for Physical Intelligence.
+- [RSS feed](https://parallelarc.github.io/rss.xml) links to the reader on Foxiv.site.
+- [Website repository](https://github.com/parallelarc/parallelarc.github.io) contains the documentation and source.
+- [GitHub profile](https://github.com/parallelarc) lists public projects.
+
+## Site content
+
+- [Biography](https://github.com/parallelarc/parallelarc.github.io/blob/main/src/content/siteData/about.ts)
+- [Craft projects and albums](https://github.com/parallelarc/parallelarc.github.io/blob/main/src/content/siteData/projects.ts)
+- [Uses categories and product links](https://github.com/parallelarc/parallelarc.github.io/blob/main/src/content/siteData/uses.ts)
+- [Chinese names and descriptions](https://github.com/parallelarc/parallelarc.github.io/blob/main/src/content/siteData/zh.ts)

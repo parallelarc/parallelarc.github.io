@@ -70,7 +70,7 @@ export const PROJECTS_CONTENT: ProjectsContent = {
     {
       id: 1,
       title: "Foxiv.site",
-      desc: "My open-source personal site, inspired by Claude Code. Built with a GitHub Issues blog, photo albums, and a Steam mosaic to record some of my thoughts.",
+      desc: "My open-source site for writing, projects, and the tools I use. You can browse in English or Chinese, or explore the site from a terminal inspired by Claude Code.",
       url: "https://github.com/parallelarc/parallelarc.github.io",
     },
     {

@@ -1,7 +1,8 @@
 # Architecture and ownership
 
-The website uses React and native browser behavior for both browsing and terminal
-interaction.
+Foxiv.site is a React and TypeScript site with two interfaces. Visitors start
+in the bilingual browser view and can switch to an English terminal. Both
+interfaces read the same site data and GitHub Issues.
 
 ## Repository map
 
@@ -22,26 +23,29 @@ scripts/             # Build-time static generators (blog + RSS, Steam library)
 
 ## Entry points
 
-| Responsibility                            | Implementation                                                                                      |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Startup and command definitions           | `src/main.tsx`, `src/commands/index.ts`                                                             |
-| Theme and global styles                   | `src/App.tsx`, `src/hooks/useTheme.ts`, `src/components/styles/themes.ts`                           |
-| Screen-size detection and route owner     | `src/components/Portfolio.tsx`                                                                      |
-| Shared browse/terminal shell              | `src/components/PortfolioShell.tsx`                                                                 |
-| Browse editorial homepage                 | `src/components/BrowseHome.tsx`                                                                     |
-| Uses page and terminal command            | `src/components/UsesGallery.tsx`, `src/commands/uses/index.tsx`                                     |
-| Locale store and EN/ZH dictionaries       | `src/stores/localeStore.ts`, `src/i18n/`                                                            |
-| Theme & mode View Transitions             | `src/utils/themeTransition.ts`, `src/utils/modeTransition.ts`                                       |
-| Hash URLs and page scroll restoration     | `src/hooks/useBrowseNavigation.ts`                                                                  |
-| Blog article rendering                    | `src/components/ArticleReader.tsx`                                                                  |
-| Interactive Steam game wall               | `src/components/SteamMosaic.tsx`, `src/utils/steamMosaicLayout.ts`                                  |
-| Masonry fox photo gallery                 | `src/commands/fox/index.tsx`                                                                        |
-| Terminal output/history                   | `src/components/Terminal.tsx`, `src/components/CommandHistoryItem.tsx`, `src/components/Output.tsx` |
-| Prompt and command menu                   | `src/components/TerminalComposer.tsx`                                                               |
-| Caret measurement, selection, composition | `src/hooks/useBlockCaret.ts`                                                                        |
-| Input shortcuts and command submission    | `src/hooks/useKeyboardShortcuts.ts`, `src/hooks/useCommandSubmission.ts`                            |
-| Command state                             | `src/stores/terminalStore.ts`                                                                       |
-| Visual styling                            | `src/components/styles/`                                                                            |
+| Responsibility                            | Implementation                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Startup and command definitions           | `src/main.tsx`, `src/commands/index.ts`                                                                |
+| Theme and global styles                   | `src/App.tsx`, `src/hooks/useTheme.ts`, `src/components/styles/themes.ts`                              |
+| Screen-size detection and route owner     | `src/components/Portfolio.tsx`                                                                         |
+| Shared browse/terminal shell              | `src/components/PortfolioShell.tsx`                                                                    |
+| Home                                      | `src/components/BrowseHome.tsx`                                                                        |
+| Blog list, search, and label hints        | `src/components/BlogList.tsx`, `src/components/BlogSearch.tsx`, `src/components/BlogLabel.tsx`         |
+| Blog filtering and terminal panel         | `src/utils/github.ts`, `src/hooks/useGitHubIssues.ts`, `src/commands/blog/index.tsx`                   |
+| Craft page and terminal command           | `src/commands/projects/index.tsx`, `src/components/ProjectAlbum.tsx`, `src/components/PhotoViewer.tsx` |
+| Uses page and terminal command            | `src/components/UsesGallery.tsx`, `src/commands/uses/index.tsx`                                        |
+| Locale store and EN/ZH dictionaries       | `src/stores/localeStore.ts`, `src/i18n/`                                                               |
+| Theme & mode View Transitions             | `src/utils/themeTransition.ts`, `src/utils/modeTransition.ts`                                          |
+| Hash URLs and page scroll restoration     | `src/hooks/useBrowseNavigation.ts`                                                                     |
+| Blog article rendering                    | `src/components/ArticleReader.tsx`                                                                     |
+| Interactive Steam game wall               | `src/components/SteamMosaic.tsx`, `src/utils/steamMosaicLayout.ts`                                     |
+| Masonry fox photo gallery                 | `src/commands/fox/index.tsx`                                                                           |
+| Terminal output/history                   | `src/components/Terminal.tsx`, `src/components/CommandHistoryItem.tsx`, `src/components/Output.tsx`    |
+| Prompt and command menu                   | `src/components/TerminalComposer.tsx`                                                                  |
+| Caret measurement, selection, composition | `src/hooks/useBlockCaret.ts`                                                                           |
+| Input shortcuts and command submission    | `src/hooks/useKeyboardShortcuts.ts`, `src/hooks/useCommandSubmission.ts`                               |
+| Command state                             | `src/stores/terminalStore.ts`                                                                          |
+| Visual styling                            | `src/components/styles/`                                                                               |
 
 ## Modes and navigation
 
@@ -54,21 +58,21 @@ An explicit route survives viewport changes.
 Browse mode supports English / Simplified Chinese switching via
 `src/stores/localeStore.ts` (auto-detected from browser language on first visit
 and persisted in `localStorage`), `src/i18n/`, and `src/content/siteData/zh.ts`.
-The browse header renders a spring-animated `中 | EN` segmented switch
-(`LocaleSwitch`), while translated text blocks use `LocaleInk` mask reveals so
-images and the Steam wall stay steady. `<Terminal />` is wrapped in
-`<LocaleOverrideProvider locale="en">` (with `lang="en" translate="no"`) so
-shared content components always stay pure English inside terminal mode.
+The header renders `LocaleSwitch` as `中 | EN`. `LocaleInk` animates text changes
+while images and the Steam wall stay in place. The terminal uses
+`<LocaleOverrideProvider locale="en">` and `lang="en" translate="no"` for its
+interface. Both modes display article titles and bodies as published.
 
 `useBrowseNavigation` owns hash parsing, browser history, and page scroll
 positions. Hash routes work on static hosting without server rewrites.
-The four tabs (`Home / Blog / Craft / Uses` in English and
+The four tabs (`/home /blog /craft /uses` in English and
 `首页 / 博客 / 造物 / 器用` in Chinese) link to `#/`, `#/blogs`, `#/craft`, and
 `#/uses`. The compatibility deep links `#/projects`, `#/about`, and `#/contact`
 remain supported.
-`BlogList` owns the browse list's category and loaded count; those and
-page scroll positions are saved in session storage. `ArticleReader` restores
-scroll after its lazy-loaded content mounts.
+`BlogList` saves the selected category, search query, and loaded count in
+session storage. `BlogSearch` restores a saved query without taking focus.
+`useBrowseNavigation` stores scroll positions separately. `ArticleReader`
+requests scroll restoration after the article body mounts.
 
 Terminal commands are resolved and executed through the command registry and
 terminal store. They do not call browse navigation. Only explicit mode controls
@@ -77,21 +81,24 @@ heading, bio, `FIND ME ON` links, latest 3 blog posts, and full-width
 `SteamMosaic`), and clicking the top-left `❯ ~/foxiv` crumb opens the hidden
 `#/fox` gallery. Terminal mode renders `Welcome` (with ASCII art, fox
 illustration above 1200px, and clickable command shortcuts) plus `/about`,
-`/craft` (with `/projects` aliased), `/uses`, `/blogs`, `/contact`, `/fox`,
+`/craft` (also `/project` and `/projects`), `/uses`, `/blogs` (also `/blog`), `/contact`, `/fox`,
 `/help`, and `/clear`.
 
 Browse mode renders bottom navigation on compact screens and pill navigation in
 the header on desktop, with no prompt. Terminal mode renders a prompt without
-browse navigation. `/blogs` opens an interactive panel inside the terminal; its
-escape/back control returns to the prompt, not to browse mode.
+browse navigation. `/blogs` opens an interactive panel. Selecting a post
+opens the on-site reader in a new tab. Escape returns to the prompt.
 
 ## Content and blog data
 
-Personal content has one source: `src/content/siteData/` (English modules plus
-`zh.ts` for Chinese browse mode). `BrowseHome`, `About`, `Projects`, `Contact`,
-`Fox`, and `Welcome` consume `getSiteData(locale)` so both browse and terminal
-interfaces stay aligned without duplicating content. Exact publication dates
-stay in concise English monospace format (`Nov 20, 2026`) in both locales.
+Personal content lives in `src/content/siteData/`. `getSiteData(locale)` selects
+English modules or their Chinese counterparts in `zh.ts`. The terminal welcome
+screen reads `WELCOME_CONTENT` directly. Exact publication dates use the same
+English format (`Nov 20, 2026`) in both locales.
+
+`Projects` reads the ordered items in `projects.ts`. The Craft page shows a
+numbered list with link destinations and a photo strip for Vbot. The terminal
+uses the same URLs and descriptions with a cover and thumbnail layout.
 
 `UsesGallery` and the terminal's `/uses` command share the categories and
 product URLs in `src/content/siteData/uses.ts`. The Chinese browse view
@@ -99,20 +106,24 @@ maps category and item IDs to translated names in `zh.ts`. When a
 product has a `fullName`, the list shows its short name and keeps the full
 name in the link tooltip, accessible label, and terminal output.
 
-`ProjectAlbum` owns the four-photo preview. `PhotoViewer` is the shared modal
-used by project albums and contact galleries, with `TransitionPhoto` handling
-load-aware crossfades.
-`previewImageIds` in site data selects the lead photo and thumbnails; remaining
-images come from the existing album groups. Fixed proportions reserve space before
-images load. The viewer uses a native modal `dialog` for focus containment and
-Escape, and restores the opener and scroll lock on close or unmount. Navigation
-and swipe state stay inside the album rather than changing the page or mode.
+`ProjectAlbum` previews up to four photos. `previewImageIds` sets the initial
+order. Remaining images come from the album groups, and `thumbPosition` adjusts
+the crop in previews and thumbnails. Fixed proportions reserve space while
+images load.
+
+Project albums and contact galleries share `PhotoViewer`. Its native modal
+`dialog` keeps focus inside the viewer and supports Escape. Closing or
+unmounting the viewer restores focus and the previous scroll settings.
+Browsing photos leaves the current page and mode intact.
 `usePhotoGestures` handles horizontal trackpad and mouse drag navigation on the
 preview cover and viewer, while leaving vertical scrolling and pinch zoom alone.
-Photos crossfade after the incoming image loads. The viewer keeps a blurred,
-translucent backdrop; reduced-motion preferences disable the fade.
+`TransitionPhoto` crossfades photos once the next image loads. The viewer keeps
+a blurred, translucent backdrop. Reduced-motion preferences disable the fade.
 
-Blog configuration is shared in `src/config/blog.ts`:
+### Blog publishing and search
+
+The browser reads `src/config/blog.ts`. The static generator reads its own
+build-time environment variables, described in the [contributing guide](../CONTRIBUTING.md#regenerating-blog-and-steam-snapshots).
 
 ```mermaid
 flowchart TD
@@ -124,22 +135,30 @@ flowchart TD
   Issues -->|API mode| Fetch[src/utils/github.ts]
   Snapshot -->|Static mode| Fetch
   Bodies -->|Open article| Browse
-  Search -->|First search query| Terminal
+  Search -->|First search query in either mode| Store
   Fetch --> Store[Shared blog store]
   Store --> Browse[Browse list and reader]
   Store --> Terminal[Terminal list]
 ```
 
-`VITE_BLOG_DATA_SOURCE=static` selects generated assets under `public/blog/`.
-The index contains metadata and content URLs; article bodies load on demand.
-Full-text search loads its own data on the first query, and `public/rss.xml`
-publishes an RSS 2.0 feed. These files are generated during deployment and
-excluded from Git. Issue events dispatch deployment without committing
-generated content. Otherwise the browser reads the API. CI explicitly selects
-static mode. The generator requires a build-time token and paginates all open
-issues with the configured blog label. The browser API mode also paginates.
-Closing an issue or removing its label withdraws it on the next successful
-content deployment.
+Local development reads the public Issues API by default. The Pages workflow
+sets `VITE_BLOG_DATA_SOURCE=static` and generates `public/blog/` and
+`public/rss.xml` before building. The index contains metadata and content
+URLs. The reader fetches individual bodies on demand. The first text query
+loads a separate search index through `blogStore`, shared by both interfaces.
+Selecting a category uses the labels already in the index.
+
+`blogLabelName`, `blogTags`, and `filterBlogPosts` in `src/utils/github.ts`
+handle both the original `pi` label and `Physical Intelligence`. They count a
+post once per category and match the standalone acronym in full-text queries.
+`BlogLabel` shows the abbreviation and exposes the full name. GitHub labels
+and RSS categories keep their source spelling.
+
+Both data paths paginate open Issues and exclude pull requests. After an Issue
+is closed or loses its `blog` label, the next successful build removes it
+from the published index. Generated artifacts stay out of Git.
+
+### Steam and public resources
 
 The Steam game wall follows a similar build-time snapshot pattern:
 `scripts/generate-steam-json.mjs` queries the Steam Web API, merges curated
@@ -149,12 +168,13 @@ writes `public/steam/games.json` (excluded from Git and refreshed weekly by
 layout computed by `src/utils/steamMosaicLayout.ts` and falls back cleanly to
 `public/profile-media/steam_mosaic.webp` when no generated snapshot is available.
 
-The header's For agents link opens [the GitHub reading guide](READING_GUIDE.md).
+The **For agents** links in the browse footer and desktop terminal header
+open the [GitHub reading guide](READING_GUIDE.md).
 `public/llms.txt` points directly to GitHub content and the guide. `index.html`
 advertises it with `rel="describedby"` and includes a no-JavaScript guide link.
-There is no additional content generator: Issues remain the original articles,
-and Copy link shares the existing hash URL. Only root navigation can fall back
-to the PWA app shell; text resources and unknown real paths reach the host.
+Issues remain the original articles. **Copy link** shares the reader's hash
+URL. Only root navigation can fall back to the PWA app shell. Text resources
+and unknown real paths reach the host.
 
 `ArticleReader` uses react-markdown and remark-gfm. Preserve authored content and
 keep links, images, tables, and code usable on small screens. Do not introduce

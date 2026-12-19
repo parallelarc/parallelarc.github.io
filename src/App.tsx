@@ -25,7 +25,7 @@ function App() {
 
   return (
     <>
-      <h1 className="sr-only">Foxiv — Personal Site &amp; Terminal</h1>
+      <h1 className="sr-only">Foxiv — Writing, Projects &amp; Uses</h1>
       {themeLoaded && (
         <ThemeProvider theme={theme}>
           <GlobalStyle />

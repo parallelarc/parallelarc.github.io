@@ -57,7 +57,10 @@ VITE_BLOG_DATA_SOURCE=static npm run build
 npm run preview
 ```
 
-Restart Vite after changing environment configuration.
+Restart Vite after changing environment configuration. The values in
+[`.env.local.example`](.env.local.example) select static mode, which requires
+a generated `public/blog/index.json`. For API mode, leave
+`VITE_BLOG_DATA_SOURCE` unset or set it to `api`.
 
 ## Configuration and content
 
@@ -80,19 +83,19 @@ without a browser token; keep GitHub credentials in build-time secrets only.
 
 ### Editing content
 
-- Personal introduction, projects, Uses, contact, and welcome data:
-  `src/content/siteData/`. Change this data only when the task calls for content
-  edits. Browse and terminal interfaces both consume it.
-- For `#/uses` and the `/uses` command, add items and product-specific URLs to
-  `src/content/siteData/uses.ts`. Keep the same IDs in `zh.ts` when localizing
-  names. Both modes share the links.
-- Articles: GitHub Issues with the `blog` label. Preserve titles and bodies in
-  their authored language.
-- Generated assets: `public/blog/index.json` lists metadata, content-addressed
-  `posts/*.json` files hold individual bodies, `search-*.json` supports full-text
-  search, `public/rss.xml` provides an RSS 2.0 feed, and `public/steam/games.json`
-  backs the interactive Steam mosaic. These files are ignored by Git. Edit the
-  original Issues or `src/content/siteData/extraGames.json`.
+Both interfaces read [site data](src/content/siteData/). Change personal
+content only when the task calls for it.
+
+| Area               | Where to edit                                                                                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Craft and `/craft` | Keep project IDs stable in [projects.ts](src/content/siteData/projects.ts). Array order determines display numbers. Add the Chinese description under the same ID in [zh.ts](src/content/siteData/zh.ts).                                        |
+| Uses and `/uses`   | Add each item to a category in [uses.ts](src/content/siteData/uses.ts) with a product URL. Set `fullName` for a short display name with a longer accessible label. Localize by ID in `zh.ts`.                                                    |
+| Blog and `/blogs`  | Edit open GitHub Issues labeled `blog`. Use `Physical Intelligence` for the topic displayed as `PI`. Existing `pi` labels still work. Preserve the original article language.                                                                    |
+| Site descriptions  | Keep the GitHub About text and both READMEs aligned. Check [page and social metadata](index.html), the [web manifest](public/site.webmanifest), and the [RSS channel description](scripts/generate-blog-json.mjs) when the site's focus changes. |
+| Steam              | Maintain extra games and personal ratings in [extraGames.json](src/content/siteData/extraGames.json).                                                                                                                                            |
+
+Generated files in `public/blog/`, `public/rss.xml`, and `public/steam/` are
+ignored by Git. Update the source records and regenerate them as needed.
 
 ### Regenerating blog and Steam snapshots
 
@@ -106,22 +109,28 @@ BLOG_GITHUB_LABEL=blog \
 npm run blog:generate
 ```
 
+The Pages workflow passes the current repository as `BLOG_GITHUB_REPO`
+and sets `BLOG_GITHUB_LABEL=blog`. For a fork, pass `SITE_URL` to the
+generator to change the default RSS origin of `https://parallelarc.github.io`.
+The `VITE_GITHUB_*` variables configure the browser's API mode separately.
+
 The Steam library generator (`npm run steam:generate`) reads `STEAM_API_KEY`
 plus optional `STEAM_ID` / `STEAM_VANITY_URL` and merges overrides from
 `src/content/siteData/extraGames.json` into `public/steam/games.json`. When
 `STEAM_API_KEY` is unset, it exits cleanly and the UI falls back to the static
 mosaic image.
 
-`npm run build` compiles the frontend using the existing snapshot.
-The reader fetches one body when opened; the terminal loads search data on its
-first query. Body and search filenames include content hashes for cache refresh.
-Run `npm run blog:generate` explicitly to refresh content. Each deployment
-workflow generates once before building.
+`VITE_BLOG_DATA_SOURCE=static npm run build` uses the existing snapshot.
+The reader fetches one body when opened. The first text query in either the
+blog or the terminal loads a shared search index. Category filters work with
+metadata alone. Body and search filenames include content hashes for cache
+refresh. Run `npm run blog:generate` to refresh the index, bodies, search
+data, and RSS feed locally. Each deployment generates them once before building.
 
 `public/llms.txt` is a short, maintained link list pointing to GitHub content and
-[the reading guide](docs/READING_GUIDE.md). The header's For agents link and the
-no-JavaScript fallback also point to that guide. Update these links together if
-the repository or guide moves. No additional article representations are generated.
+[the reading guide](docs/READING_GUIDE.md). The **For agents** links in the
+browse footer and desktop terminal header and the no-JavaScript fallback also
+point to that guide. Update these links together if the repository or guide moves.
 
 ## Verification
 
@@ -169,6 +178,8 @@ Current regression suites:
 npx vitest run \
   src/test/Terminal.spec.tsx \
   src/components/PortfolioShell.spec.tsx \
+  src/components/BlogList.spec.tsx \
+  src/components/ArticleReader.spec.tsx \
   src/stores/localeStore.spec.ts \
   src/hooks/useBrowseNavigation.spec.ts \
   src/components/TerminalComposer.spec.tsx \
@@ -205,7 +216,8 @@ the scope of any simulated checks.
 | Localization    | Browse auto-detects EN/ZH on first visit, persists via `中 \| EN` toggle, reveals text cleanly without flickering images; terminal stays strictly English   |
 | Mobile controls | Browse has four bottom tabs (`首页/博客/造物/器用` or `/home /blog /craft /uses`). Only the terminal shows a prompt and hides the tabs.                     |
 | Uses            | Check `~/uses` at 320px, compare product links across languages and `/uses`, then return from the terminal to `#/uses`.                                     |
-| Blog            | Category, full-text search, load more, onsite reading, direct article link, refresh, back/forward, and return-to-list position work                         |
+| Blog            | Open search with the button or `/`. Check the PI hint, both label spellings, full-text search, load more, and Escape.                                       |
+| Reader          | Check direct article links, refresh, Copy link, and back/forward. Returning restores the query, category, loaded count, and scroll position.                |
 | Editing         | Selection, paste, multiline input, history recall followed by editing, completion, and IME confirmation work                                                |
 | Caret           | Blinks with the covered character reversed; immediately visible after typing/moving; no extra bar during the off phase; hidden during selection/composition |
 | Layout          | No horizontal page overflow, clipped controls, hidden focus, or unusable touch targets; Steam wall aligns cleanly to full browse width                      |
@@ -219,9 +231,8 @@ Checked on 2026-12-19. Recheck before treating these results as current status.
 - The full `npm run test:once` run passes: 15 files, 124 tests. Suites cover
   browse default/locale switching/terminal isolation, locale detection and
   persistence, Craft and Uses links across languages and modes, terminal commands,
-  unknown input, usage, clearing history,
-  completion, draft restoration, touch commands, blog search, label aliases,
-  filtering, retry and exit,
+  unknown input, usage, clearing history, completion, draft restoration,
+  touch commands, blog search, label aliases, filtering, retry and exit,
   album previews and gestures, Fox gallery, Steam mosaic layout/modals, article
   reader, hash navigation, and theme/mode View Transitions.
 - `npm run test:content` passes: 12 tests covering blog/RSS snapshot pagination
@@ -241,7 +252,7 @@ Checked on 2026-12-19. Recheck before treating these results as current status.
 | `.github/workflows/update-steam.yml` | Weekly schedule / manual dispatch; request a deployment that regenerates Steam library data          |
 
 Blog updates dispatch the deployment workflow. The deploy job checks out the
-latest source, regenerates the index, article bodies, and search data, and
+latest source, regenerates the index, article bodies, search data, and RSS feed, and
 publishes them as build artifacts. A failed generation or dispatch fails the run.
 
 The Pages deployment step makes at most three attempts, waiting 10 seconds and
@@ -250,9 +261,9 @@ and artifact upload run once. This allows a temporarily empty artifact lookup to
 recover without uploading duplicate artifacts. A third failed deployment fails
 the workflow; a successful attempt supplies the environment's site URL.
 
-The GitHub Pages workflow builds and deploys the static site. Run tests and lint
-locally before delivery. Frontend settings use repository Variables with safe
-`VITE_*` values. GitHub build credentials come from the workflow token.
+The Pages workflow sets `VITE_BLOG_DATA_SOURCE` and `VITE_BLOG_STATIC_URL`
+in its build step. It supplies the GitHub workflow token to the blog generator
+and reads Steam credentials from repository secrets.
 
 When a commit/push is requested, review the staged diff and include only the
 task's files. After pushing, verify the remote commit. To report a successful

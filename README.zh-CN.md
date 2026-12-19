@@ -2,59 +2,69 @@
 
 # Foxiv.site
 
-**双模个人站点引擎 —— 默认中英双语杂志风浏览主页，右上角一键切换 Claude Code 风格纯英文极客终端，基于 React、TypeScript 与 GitHub Issues 构建。**
+我的个人网站，收录平时写的文章、做过的项目和常用的工具。
 
-[![在线演示](https://img.shields.io/badge/Live-parallelarc.github.io-05CE91?style=flat-square)](https://parallelarc.github.io)
+[![访问网站](https://img.shields.io/badge/Live-parallelarc.github.io-05CE91?style=flat-square)](https://parallelarc.github.io/)
 [![部署状态](https://github.com/parallelarc/parallelarc.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/parallelarc/parallelarc.github.io/actions/workflows/deploy.yml)
-[![技术栈](https://img.shields.io/badge/Stack-React%2018%20·%20TypeScript%20·%20Vite%20·%20Zustand-1D2A35?style=flat-square)](#工程亮点)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![技术栈](https://img.shields.io/badge/Stack-React%2018%20·%20TypeScript%20·%20Vite%20·%20Zustand-1D2A35?style=flat-square)](#实现方式)
+[![MIT 许可](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-[在线演示](https://parallelarc.github.io) · [English](README.md) · [架构说明](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [Agent 阅读指南](docs/READING_GUIDE.md)
+[首页](https://parallelarc.github.io/) · [博客](https://parallelarc.github.io/#/blogs) · [造物](https://parallelarc.github.io/#/craft) · [器用](https://parallelarc.github.io/#/uses) · [终端](https://parallelarc.github.io/#/terminal) · [RSS](https://parallelarc.github.io/rss.xml) · [English](README.md)
 
-<br />
-
-![暗色主题下的浏览首页，展示彩色流动 Foxiv 主标题、个人简介、Find me on、最近写作与满宽 Steam 游戏墙](docs/assets/browse-home-desktop.jpg)
+[![Foxiv 首页，展示个人简介、最近写作与 Steam 游戏墙](docs/assets/browse-home-desktop.jpg)](https://parallelarc.github.io/)
 
 </div>
 
----
+## 逛逛网站
 
-## 界面预览
+电脑和手机默认进入浏览模式。点击顶栏的 `中 | EN` 可以切换简体中文和英文。网站会记住你的选择，文章保留原文。
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/assets/browse-blogs-light.jpg" alt="亮色主题下的浏览模式博客列表，展示中英滑动切换开关、全文搜索与分类标签筛选" />
-      <br />
-      <sub><b>浏览模式（亮色主题）</b> —— 顶栏 <code>中 | EN</code> 滑动开关、全文搜索与一键分类筛选</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/assets/terminal-desktop.png" alt="暗色主题下的纯英文极客终端模式，展示 ASCII 狐狸欢迎画与 Claude 风格方块反色光标输入框" />
-      <br />
-      <sub><b>纯英文极客终端模式</b> —— Claude Code 风格交互终端、闪烁反色方块光标与斜杠命令</sub>
-    </td>
-  </tr>
-</table>
+| 页面                                          | 内容                                                                                                                                                  |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [首页](https://parallelarc.github.io/)        | 个人简介、联系方式、最近写的三篇文章，以及最近在 Steam 上玩的游戏。                                                                                   |
+| [博客](https://parallelarc.github.io/#/blogs) | 访谈笔记，以及关于 AI、软件和电力市场的文章。可以按标签筛选，也可以点击「搜索」或按 `/` 查找标题、标签和正文。                                        |
+| [造物](https://parallelarc.github.io/#/craft) | [Review Bot](https://github.com/parallelarc/review-bot)、Foxiv.site、Jarvis 和 [Vbot](https://www.vbot.cn/Detail)。点开 Vbot 的照片可以浏览完整相册。 |
+| [器用](https://parallelarc.github.io/#/uses)  | 一份纯文字清单，分为硬件、EDC（随身物品）、外设、软件、桌游和老婆。点击名称可打开对应产品页。                                                         |
 
----
+在博客里，把鼠标移到 **PI** 上、用键盘聚焦或在手机上点选这个分类，就能看到全称 **Physical Intelligence**。缩写和全称都能搜到相关文章。阅读时点击「复制链接」可分享 `#/blogs/<issue-number>` 格式的文章地址。返回列表后，筛选条件、已加载的文章和阅读位置都会保留。
 
-## 工程亮点
+## 终端
 
-本仓库驱动 [parallelarc.github.io](https://parallelarc.github.io)，在架构上严格分离了**个人内容层**（`src/content/siteData/`）与**可复用交互引擎**——既可以直接 Fork 改成你的个人站点，也欢迎针对通用引擎能力提 PR：
+点击 [`>_ terminal`](https://parallelarc.github.io/#/terminal) 可以进入受 Claude Code 启发的英文终端。试试用 `/blogs tag:pi` 按标签筛选，或用 `/blogs 电力` 搜索文章。选中文章后，阅读页会在新标签页打开。
 
-- **浏览与终端模式** —— 桌面和移动端默认打开浏览首页（`#/`）。四个导航项为 `首页 / 博客 / 造物 / 器用`（英文 `Home / Blog / Craft / Uses`）。首页展示彩色流动的 `Foxiv` 标题、个人简介、`FIND ME ON`、最近写作与满宽 Steam 游戏墙。「器用」按类别列出物品和软件，点击名称可查看产品详情。点击 `>_ terminal` 或访问 `#/terminal` 可进入纯英文终端，执行命令时会留在终端内。
-- **Browse 模式中英双语切换与终端隔离** —— 首次访问自动识别浏览器语言，手动切换持久化到 `localStorage`；顶栏内置弹簧滑块式 `中 | EN` 双态胶囊，配合仅作用于变动文字的柔光墨水显影（`LocaleInk`），图片与 Steam 游戏墙零闪烁。`<Terminal />` 通过 `<LocaleOverrideProvider locale="en">` 严格锁定纯英文极客风。
-- **原生 `<textarea>` + 方块反色光标终端** —— 完整保留浏览器原生文本选区、多行编辑（`Shift+Enter`）、历史命令回溯、模糊建议与中文 IME 输入法组合态，同时实现闪烁反色方块光标（`src/hooks/useBlockCaret.ts`）。
-- **零后端静态博客 + RSS 2.0** —— 以带 `blog` 标签的开放 GitHub Issues 为文章源，构建期拆分生成目录索引、内容哈希单篇正文（`posts/<n>-<hash>.json`）、按需加载的全文搜索数据（`search-<hash>.json`）以及 `/rss.xml`；本地开发自动回退到公开 GitHub API，零配置即可运行。
-- **交互式媒体、Steam 游戏墙与隐藏狐狸画廊** —— 加权级联排布的 Steam 游戏马赛克墙（`SteamMosaic`），由 GitHub Actions 每周自动刷新（未配置 `STEAM_API_KEY` 时平滑降级为静态图）；另含四图预览项目相册与隐藏 `/fox` 瀑布流画廊（浏览首页点击左上角 `❯ ~/foxiv` 或终端执行 `/fox` 进入），支持触控板横滑、鼠标拖拽、手势切图与原生 `<dialog>` 焦点锁。
-- **明暗双主题 + 细腻过渡动效 + PWA** —— 自动跟随系统配色并持久化，具备按钮中心圆形扩散主题切换、Browse ↔ Terminal 空间共享元素过渡、`prefers-reduced-motion` 适配，以及排除 `/llms.txt` 与 `/rss.xml` 的 PWA 离线缓存。
-- **AI Agent 原生友好** —— 内置 `/llms.txt`、`rel="describedby"`、无 JS 降级链接与[阅读指南](docs/READING_GUIDE.md)，引导 Agent 直接读取 GitHub 原始 Issues 与站内双语资料。
+<details>
+<summary>查看终端预览和命令</summary>
 
----
+![英文终端中的 ASCII 狐狸、快捷命令和方块光标](docs/assets/terminal-desktop.png)
 
-## 30 秒本地启动
+| 命令       | 用途                           |
+| ---------- | ------------------------------ |
+| `/welcome` | 显示欢迎页和可点击的快捷命令   |
+| `/about`   | 查看个人简介                   |
+| `/blogs`   | 用键盘或触屏浏览文章           |
+| `/craft`   | 查看项目和 Vbot 相册           |
+| `/uses`    | 查看物品和软件的完整名称与链接 |
+| `/contact` | 查看联系方式和 Steam 游戏墙    |
+| `/fox`     | 打开狐狸画廊                   |
+| `/help`    | 列出可用命令                   |
+| `/clear`   | 清空终端历史                   |
 
-需要 **Node.js 20.19+**（20.x 分支）与 `npm`。**无需配置任何密钥**即可跑起前端调试（默认自动读取公开 GitHub Issues）：
+命令开头的斜杠可以省略。`/blog` 是 `/blogs` 的别名，`/project` 和 `/projects` 都指向 `/craft`。输入 `/` 打开命令菜单，在空输入框按 `?` 查看快捷键。`Enter` 执行命令，`Shift+Enter` 换行，`Esc` 退出博客面板。
+
+</details>
+
+在浏览模式下，点击首页左上角的 `❯ ~/foxiv` 也能找到[狐狸画廊](https://parallelarc.github.io/#/fox)。旧链接 `#/projects`、`#/about` 和 `#/contact` 仍然可用。
+
+## 实现方式
+
+- 浏览页和终端共用[站点数据](src/content/siteData/)，包括项目链接、相册选图和器用分类。中文名称和说明集中在 [zh.ts](src/content/siteData/zh.ts)。
+- 我在 [GitHub Issues](https://github.com/parallelarc/parallelarc.github.io/issues?q=is%3Aissue%20is%3Aopen%20label%3Ablog) 上写文章。构建时，网站从带有 `blog` 标签的开放 Issue 生成文章目录、单篇正文、两种模式共用的全文搜索数据和 [RSS 订阅源](https://parallelarc.github.io/rss.xml)。打开文章时才加载对应正文。
+- 网站使用 React、TypeScript、Vite 和 Zustand，通过 Hash 路由支持在 GitHub Pages 上直接打开各个页面。网站会记住主题偏好，遵循系统的「减少动态效果」设置，并缓存页面框架和部分媒体资源。
+- 推送到 `main` 会触发 [Pages 部署](.github/workflows/deploy.yml)。[Issue 变更](.github/workflows/update-blog.yml)和[每周更新 Steam 游戏库](.github/workflows/update-steam.yml)也会触发构建。没有 Steam 数据时，游戏墙显示静态图片。
+
+## 本地运行
+
+使用 Node.js 20.x（至少 20.19）和 npm。开发服务器默认直接读取公开的 GitHub Issues，调试界面无需配置令牌。
 
 ```bash
 git clone https://github.com/parallelarc/parallelarc.github.io.git
@@ -64,113 +74,30 @@ npm run dev
 ```
 
 <details>
-<summary><b>可选：在本地生成静态博客快照与 Steam 数据</b></summary>
+<summary>预览 GitHub Pages 使用的静态构建</summary>
 
-如需复现 GitHub Pages 线上静态构建流程：
+先在终端环境中设置 `GITHUB_TOKEN` 或 `BLOG_GITHUB_TOKEN`，再生成博客数据。Steam 数据可选，未设置 `STEAM_API_KEY` 时自动跳过。
 
 ```bash
-# 1. 生成 public/blog/ 与 public/rss.xml（需设置 GITHUB_TOKEN 或 BLOG_GITHUB_TOKEN）
 npm run blog:generate
-
-# 2. （可选）生成 public/steam/games.json（需设置 STEAM_API_KEY；未设置时自动跳过）
 npm run steam:generate
-
-# 3. 以静态模式构建并预览
 VITE_BLOG_DATA_SOURCE=static npm run build
 npm run preview
 ```
 
-`public/blog/`、`public/rss.xml`、`public/steam/` 均由 Git 忽略。完整环境变量与测试脚本见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+Git 会忽略生成的 `public/blog/`、`public/rss.xml` 和 `public/steam/`。详细配置见[本地预览指南](CONTRIBUTING.md#setup-and-local-preview)。
 
 </details>
 
----
+## 定制自己的站点
 
-## 3 步 Fork 成你的个人网站
+1. 替换[个人内容](src/content/siteData/)、[界面文案](src/i18n/)和[图片](public/profile-media/)。
+2. 在 [blog.ts](src/config/blog.ts) 设置本地开发读取的仓库。[Pages 工作流](.github/workflows/deploy.yml)默认从运行工作流的仓库读取文章。在生成博客的步骤中设置 `SITE_URL`，让 RSS 链接指向自己的域名。
+3. 更新[网页元数据](index.html)、[阅读指南](docs/READING_GUIDE.md)、[站点索引](public/llms.txt)和[页面框架](src/components/PortfolioShell.tsx)中的站点与仓库链接。当前资源路径按域名根目录部署。
+4. 在 Pages 设置中将发布来源选为 GitHub Actions。如果要同步自己的 Steam 游戏库，请在工作流中修改 `STEAM_VANITY_URL`，在仓库 Secrets 中添加 `STEAM_API_KEY`，也可以指定 `STEAM_ID`。
 
-内容与引擎已解耦，Fork 后按以下 3 步即可部署成你自己的站点：
+## 参与贡献
 
-1. **替换个人内容**：修改 `src/content/siteData/`（`welcome.ts`、`about.ts`、`projects.ts`、`uses.ts`、`contact.ts`、`fox.ts`、`zh.ts`、`extraGames.json`），按需调整 `src/i18n/`（`en.ts`、`zh.ts`）中的界面词条，并替换 `public/profile-media/` 下的图片。
-2. **指向你的博客仓库**：更新 `src/config/blog.ts`（或通过 `VITE_GITHUB_OWNER` / `VITE_GITHUB_BLOG_REPO` / `VITE_GITHUB_BLOG_LABEL` 指定）。
-3. **开启 GitHub Pages**（Source 选择 GitHub Actions）并推送 `main`。如需开启 Steam 游戏墙周更，在仓库 Secrets 中配置 `STEAM_API_KEY` 与 `STEAM_ID` 即可。
+欢迎反馈问题，或提交改进界面、无障碍体验、内容脚本、测试和文档的 PR。反馈问题时请勿添加 `blog` 标签，以免网站把 Issue 当作文章发布。
 
----
-
-## 终端命令与 Hash 路由
-
-没有 Hash 时，桌面端与移动端均默认进入浏览模式（`#/`）；显式链接在窗口尺寸变化时会保留当前模式：
-
-<table>
-  <tr>
-    <td valign="top" width="50%">
-
-### 终端命令（纯英文）
-
-| 命令       | 用途                       |
-| ---------- | -------------------------- |
-| `/welcome` | 欢迎横幅与可点击快捷命令   |
-| `/about`   | 个人简介与经历             |
-| `/craft`   | 造物列表与交互式项目相册   |
-| `/uses`    | 装备、软件、桌游与老婆     |
-| `/blogs`   | 终端内键盘可操作的博客面板 |
-| `/contact` | 联系方式与 Steam 游戏墙    |
-| `/fox`     | 瀑布流狐狸图片画廊         |
-| `/help`    | 列出全部可用命令           |
-| `/clear`   | 清空终端历史               |
-
-<sub>命令可省略 <code>/</code>（<code>blog</code> 别名 <code>blogs</code>，<code>projects</code> 别名 <code>craft</code>）。输入 <code>/</code> 打开命令菜单，空输入框按 <code>?</code> 查看快捷键，<code>Enter</code> 执行，<code>Shift+Enter</code> 换行。</sub>
-
-</td>
-    <td valign="top" width="50%">
-
-### 浏览路由与订阅端点（中 / EN）
-
-| 路径                     | 页面                                      |
-| ------------------------ | ----------------------------------------- |
-| `#/`                     | 浏览首页（简介、社交、最近写作与游戏墙）  |
-| `#/blogs`                | 博客列表、全文搜索与分类筛选              |
-| `#/blogs/<issue-number>` | 站内 Markdown 文章阅读器                  |
-| `#/craft`                | 造物列表与交互式相册（兼容 `#/projects`） |
-| `#/uses`                 | 器用清单（含产品详情链接）                |
-| `#/about`                | 兼容深链：个人介绍与联系                  |
-| `#/contact`              | 兼容深链：联系方式与游戏墙                |
-| `#/fox`                  | 隐藏狐狸画廊（首页点左上角 `❯ ~/foxiv`）  |
-| `#/terminal`             | 任意屏幕尺寸下的纯英文极客终端            |
-| `/rss.xml`               | RSS 2.0 博客订阅源                        |
-| `/llms.txt`              | 面向 Agent 的站点索引                     |
-
-</td>
-  </tr>
-</table>
-
----
-
-## 参与贡献与 PR 方向
-
-非常欢迎针对通用引擎、交互体验、构建脚本与文档提交 PR、Bug 反馈或功能建议！
-
-### 特别欢迎的贡献方向
-
-- **终端体验与命令**：新增有趣的交互式命令、补全与模糊匹配优化、快捷键增强，或中文 IME / 移动端软键盘边界修复。
-- **视觉打磨与无障碍**：对比度与焦点环细节、触控热区优化、`prefers-reduced-motion` 适配或克制的微交互打磨。
-- **媒体组件与数据流水线**：改进 `SteamMosaic` 布局与弹窗、`PhotoViewer` 触控板/手势体验、RSS 与全文检索生成脚本。
-- **测试与文档**：为路由恢复、中英终端隔离、方块光标测量或内容生成脚本补充回归测试。
-
-### 协作约定
-
-- **关于 GitHub Issues**：本仓库使用带 `blog` 标签的 Issues 发布博客文章。反馈 Bug 或提功能建议时，**照常新建 Issue 即可，请勿添加 `blog` 标签**。
-- **改动边界**：引擎代码、组件、Hooks、脚本、测试与文档均可自由贡献；除非任务需要，请保持 `src/content/siteData/` 中的个人简介与作品文案不变。
-- **提交前自检**：遵循 [Conventional Commits](CONTRIBUTING.md#commit-messages)，并在提交 PR 前通过 `npm run test:once`、`npm run test:content`、`npm run lint` 与 `npm run format:check`。
-
----
-
-## 文档导航
-
-| 文档                                           | 说明                                             |
-| ---------------------------------------------- | ------------------------------------------------ |
-| [CONTRIBUTING.md](CONTRIBUTING.md)             | 首个 PR 指引、环境配置、测试验证、界面审查与部署 |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)   | 目录速查、状态归属、数据流水线与扩展方式         |
-| [AGENTS.md](AGENTS.md)                         | 工程原则、产品契约与 Agent 协作规范              |
-| [docs/READING_GUIDE.md](docs/READING_GUIDE.md) | 供 AI Agent 阅读公开内容与引用文章的指南         |
-
-推送 `main` 会自动触发 [GitHub Pages 部署](.github/workflows/deploy.yml)；博客 Issue 变更通过 [`update-blog.yml`](.github/workflows/update-blog.yml) 自动触发重建，Steam 游戏墙通过 [`update-steam.yml`](.github/workflows/update-steam.yml) 每周自动刷新。
+[贡献指南](CONTRIBUTING.md)介绍了检查流程和[提交规范](CONTRIBUTING.md#commit-messages)，[架构说明](docs/ARCHITECTURE.md)介绍了各模块的职责。[AGENTS.md](AGENTS.md) 记录仓库协作约定。[阅读指南](docs/READING_GUIDE.md)和 [llms.txt](https://parallelarc.github.io/llms.txt) 提供文章与站点内容的原始出处。
