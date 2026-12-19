@@ -126,15 +126,21 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(screen.getByRole("link", { name: "Mac mini" })).toBeInTheDocument();
   });
 
-  it("keeps Uses product links intact when switching languages", async () => {
+  it("keeps Uses categories and product links aligned across languages", async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, "", "#/uses");
     render(<TestShell compact />);
 
     const uses = within(screen.getByTestId("uses"));
-    expect(uses.getAllByRole("heading").map(h => h.textContent)).toEqual([
-      "Everyday",
-      "Pastimes",
+    expect(
+      uses.getAllByRole("heading", { level: 2 }).map(h => h.textContent)
+    ).toEqual([
+      "Hardware",
+      "EDC",
+      "Peripherals",
+      "Software",
+      "Board Games",
+      "Waifus",
     ]);
     const links = uses
       .getAllByRole("link")
@@ -148,28 +154,62 @@ describe("PortfolioShell browse default & locale isolation", () => {
       "href",
       "https://www.apple.com/iphone-duo/"
     );
+    expect(uses.getByRole("link", { name: "LiberNovo Omni" })).toBeVisible();
+    expect(uses.getByRole("link", { name: "sspai" })).toHaveAttribute(
+      "href",
+      "https://sspai.com/page/client"
+    );
+    expect(
+      uses.getByRole("link", { name: "Arkham Horror: The Card Game" })
+    ).toHaveTextContent(/^Arkham Horror$/);
     await user.click(screen.getByRole("button", { name: "Switch to Chinese" }));
-    const daily = within(uses.getByRole("region", { name: "日用" }));
-    const hobbies = within(uses.getByRole("region", { name: "闲趣" }));
-    expect(daily.getByRole("link", { name: "nwm ONE" })).toHaveAttribute(
+    expect(uses.getAllByRole("heading").map(h => h.textContent)).toEqual([
+      "硬件",
+      "EDC",
+      "外设",
+      "软件",
+      "桌游",
+      "老婆",
+    ]);
+    const hardware = within(uses.getByRole("list", { name: "硬件" }));
+    const edc = within(uses.getByRole("list", { name: "EDC" }));
+    const peripherals = within(uses.getByRole("list", { name: "外设" }));
+    const software = within(uses.getByRole("list", { name: "软件" }));
+    const games = within(uses.getByRole("list", { name: "桌游" }));
+    const figures = within(uses.getByRole("list", { name: "老婆" }));
+    expect(hardware.getByRole("link", { name: "RTX 5090" })).toBeVisible();
+    expect(hardware.getByRole("link", { name: "影翎 A1" })).toBeVisible();
+    const watch = edc.getByRole("link", { name: "Apple Watch Series 12" });
+    expect(watch).toHaveTextContent(/^Apple Watch$/);
+    expect(watch).toHaveAttribute("title", "Apple Watch Series 12");
+    expect(watch).toHaveAttribute(
+      "href",
+      "https://www.apple.com/apple-watch-series-12/"
+    );
+    expect(edc.getByRole("link", { name: "理想 Livis" })).toBeVisible();
+    expect(peripherals.getByRole("link", { name: "nwm ONE" })).toHaveAttribute(
       "href",
       "https://nwm.natec.cn/products/one"
     );
-    expect(daily.getByRole("link", { name: "HHKB HYBRID" })).toHaveAttribute(
-      "href",
-      "https://happyhackingkb.com/jp/products/hybrid/"
-    );
+    expect(peripherals.getByRole("link", { name: "清闲 Omni" })).toBeVisible();
     expect(
-      hobbies.getByRole("link", { name: "诡镇奇谈：卡牌版" })
-    ).toHaveAttribute(
+      peripherals.getByRole("link", { name: "HHKB HYBRID" })
+    ).toHaveAttribute("href", "https://happyhackingkb.com/jp/products/hybrid/");
+    expect(software.getAllByRole("link").map(link => link.textContent)).toEqual(
+      ["Claude Code", "Codex", "OrbStack", "Folo", "少数派"]
+    );
+    const arkham = games.getByRole("link", { name: "诡镇奇谈：卡牌版" });
+    expect(arkham).toHaveTextContent(/^诡镇奇谈$/);
+    expect(arkham).toHaveAttribute("title", "诡镇奇谈：卡牌版");
+    expect(arkham).toHaveAttribute(
       "href",
       "https://www.fantasyflightgames.com/product/arkham-horror-the-card-game/"
     );
-    expect(hobbies.getByRole("link", { name: "蕾米莉亚" })).toHaveAttribute(
+    expect(figures.getByRole("link", { name: "蕾米莉亚" })).toHaveAttribute(
       "href",
       "https://alter-web.jp/products/543/"
     );
-    expect(hobbies.getByRole("link", { name: "芙兰朵露" })).toHaveAttribute(
+    expect(figures.getByRole("link", { name: "芙兰朵露" })).toHaveAttribute(
       "href",
       "https://alter-web.jp/products/516/"
     );
@@ -195,9 +235,13 @@ describe("PortfolioShell browse default & locale isolation", () => {
     const urls = browse
       .getAllByRole("link")
       .map(link => link.getAttribute("href"));
-    const miku = browse.getByRole("link", {
-      name: /初音未来 Land of the Eternal/,
-    });
+    const figures = within(browse.getByRole("list", { name: "老婆" }));
+    const miku = figures.getByRole("link", { name: /初音未来「永恒之地」/ });
+    expect(miku).toHaveTextContent(/^初音未来「永恒之地」$/);
+    expect(miku).toHaveAttribute(
+      "title",
+      expect.stringContaining("Land of the Eternal")
+    );
     expect(miku).toHaveAttribute(
       "href",
       expect.stringContaining("goodsmile.com/en/product/9369/")
@@ -210,14 +254,27 @@ describe("PortfolioShell browse default & locale isolation", () => {
     );
     const help = within(await screen.findByTestId("help"));
     expect(
-      help.getByText(/everyday gear, board games, and figures/)
+      help.getByText(/gear, software, board games, and waifus/)
     ).toBeVisible();
     await user.click(help.getByRole("button", { name: "/uses" }));
     const output = within(await screen.findByTestId("uses"));
     expect(window.location.hash).toBe("#/terminal");
-    expect(output.getByText("Everyday")).toBeVisible();
-    expect(output.getByText("Pastimes")).toBeVisible();
-    expect(output.getByRole("link", { name: /Hatsune Miku/ })).toBeVisible();
+    expect(
+      output.getAllByRole("heading", { level: 2 }).map(h => h.textContent)
+    ).toEqual([
+      "Hardware",
+      "EDC",
+      "Peripherals",
+      "Software",
+      "Board Games",
+      "Waifus",
+    ]);
+    expect(
+      output.getByRole("link", { name: "Apple Watch Series 12" })
+    ).toBeVisible();
+    expect(
+      output.getByRole("link", { name: "Hatsune Miku: Land of the Eternal" })
+    ).toBeVisible();
     expect(
       output.getAllByRole("link").map(link => link.getAttribute("href"))
     ).toEqual(urls);

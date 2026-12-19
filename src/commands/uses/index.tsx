@@ -8,6 +8,11 @@ import {
 import { getSiteData } from "../../content/siteData";
 import { useLocale } from "../../i18n";
 
+const CategoryTitle = styled(CmdList)`
+  color: ${({ theme }) => theme.colors?.primary};
+  font-weight: 700;
+`;
+
 const ProductLink = styled(CmdLink)`
   white-space: normal;
   overflow-wrap: anywhere;
@@ -20,12 +25,10 @@ function Uses() {
   return (
     <HelpWrapper data-testid="uses">
       <ProjectsIntro>{uses.intro}</ProjectsIntro>
-      {uses.groups.map(group => (
-        <div key={group.id}>
-          <CmdList>
-            <strong>{group.title}</strong>
-          </CmdList>
-          {group.items.map(item => (
+      {uses.categories.map(category => (
+        <div key={category.id}>
+          <CategoryTitle as="h2">{category.title}</CategoryTitle>
+          {category.items.map(item => (
             <CmdList key={item.id}>
               {"  · "}
               <ProductLink
@@ -33,7 +36,7 @@ function Uses() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {item.name}
+                {item.fullName ?? item.name}
               </ProductLink>
               {item.meta ? ` — ${item.meta}` : ""}
             </CmdList>

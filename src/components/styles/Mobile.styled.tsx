@@ -11,6 +11,8 @@ const SANS_FONT =
   '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif';
 const SERIF_FONT =
   'Georgia, "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif';
+export const LIST_TITLE_FONT =
+  '"Iowan Old Style", "Palatino Linotype", Palatino, Baskerville, "Times New Roman", "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif';
 const MONO_FONT =
   '"IBM Plex Mono", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", monospace';
 

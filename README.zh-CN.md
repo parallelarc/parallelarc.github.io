@@ -42,7 +42,7 @@
 
 本仓库驱动 [parallelarc.github.io](https://parallelarc.github.io)，在架构上严格分离了**个人内容层**（`src/content/siteData/`）与**可复用交互引擎**——既可以直接 Fork 改成你的个人站点，也欢迎针对通用引擎能力提 PR：
 
-- **浏览与终端模式** —— 桌面和移动端默认打开浏览首页（`#/`）。四个导航项为 `首页 / 博客 / 造物 / 器用`（英文 `Home / Blog / Craft / Uses`）。首页展示彩色流动的 `Foxiv` 标题、个人简介、`FIND ME ON`、最近写作与满宽 Steam 游戏墙。「器用」按「日用」和「闲趣」列出物品，点击名称可查看产品详情。点击 `>_ terminal` 或访问 `#/terminal` 可进入纯英文终端，执行命令时会留在终端内。
+- **浏览与终端模式** —— 桌面和移动端默认打开浏览首页（`#/`）。四个导航项为 `首页 / 博客 / 造物 / 器用`（英文 `Home / Blog / Craft / Uses`）。首页展示彩色流动的 `Foxiv` 标题、个人简介、`FIND ME ON`、最近写作与满宽 Steam 游戏墙。「器用」按类别列出物品和软件，点击名称可查看产品详情。点击 `>_ terminal` 或访问 `#/terminal` 可进入纯英文终端，执行命令时会留在终端内。
 - **Browse 模式中英双语切换与终端隔离** —— 首次访问自动识别浏览器语言，手动切换持久化到 `localStorage`；顶栏内置弹簧滑块式 `中 | EN` 双态胶囊，配合仅作用于变动文字的柔光墨水显影（`LocaleInk`），图片与 Steam 游戏墙零闪烁。`<Terminal />` 通过 `<LocaleOverrideProvider locale="en">` 严格锁定纯英文极客风。
 - **原生 `<textarea>` + 方块反色光标终端** —— 完整保留浏览器原生文本选区、多行编辑（`Shift+Enter`）、历史命令回溯、模糊建议与中文 IME 输入法组合态，同时实现闪烁反色方块光标（`src/hooks/useBlockCaret.ts`）。
 - **零后端静态博客 + RSS 2.0** —— 以带 `blog` 标签的开放 GitHub Issues 为文章源，构建期拆分生成目录索引、内容哈希单篇正文（`posts/<n>-<hash>.json`）、按需加载的全文搜索数据（`search-<hash>.json`）以及 `/rss.xml`；本地开发自动回退到公开 GitHub API，零配置即可运行。
@@ -111,7 +111,7 @@ npm run preview
 | `/welcome` | 欢迎横幅与可点击快捷命令   |
 | `/about`   | 个人简介与经历             |
 | `/craft`   | 造物列表与交互式项目相册   |
-| `/uses`    | 日用装备、桌游与手办       |
+| `/uses`    | 装备、软件、桌游与老婆     |
 | `/blogs`   | 终端内键盘可操作的博客面板 |
 | `/contact` | 联系方式与 Steam 游戏墙    |
 | `/fox`     | 瀑布流狐狸图片画廊         |
@@ -131,7 +131,7 @@ npm run preview
 | `#/blogs`                | 博客列表、全文搜索与分类筛选              |
 | `#/blogs/<issue-number>` | 站内 Markdown 文章阅读器                  |
 | `#/craft`                | 造物列表与交互式相册（兼容 `#/projects`） |
-| `#/uses`                 | 器用清单（日用与闲趣，含产品详情链接）    |
+| `#/uses`                 | 器用清单（含产品详情链接）                |
 | `#/about`                | 兼容深链：个人介绍与联系                  |
 | `#/contact`              | 兼容深链：联系方式与游戏墙                |
 | `#/fox`                  | 隐藏狐狸画廊（首页点左上角 `❯ ~/foxiv`）  |

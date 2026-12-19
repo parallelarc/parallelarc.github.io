@@ -93,10 +93,11 @@ Personal content has one source: `src/content/siteData/` (English modules plus
 interfaces stay aligned without duplicating content. Exact publication dates
 stay in concise English monospace format (`Nov 20, 2026`) in both locales.
 
-`UsesGallery` and the terminal's `/uses` command read the same groups and
-product URLs from `src/content/siteData/uses.ts`. The Chinese browse view
-maps group and item IDs to translated names in `zh.ts`. The optional
-`startsRow` flag starts a fresh line in browse mode without adding a group.
+`UsesGallery` and the terminal's `/uses` command share the categories and
+product URLs in `src/content/siteData/uses.ts`. The Chinese browse view
+maps category and item IDs to translated names in `zh.ts`. When a
+product has a `fullName`, the list shows its short name and keeps the full
+name in the link tooltip, accessible label, and terminal output.
 
 `ProjectAlbum` owns the four-photo preview. `PhotoViewer` is the shared modal
 used by project albums and contact galleries, with `TransitionPhoto` handling

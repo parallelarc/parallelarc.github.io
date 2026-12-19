@@ -9,6 +9,7 @@ import type {
   FoxContent,
   ProjectsContent,
   UsesContent,
+  UsesItem,
   WelcomeContent,
 } from "./types";
 import { WELCOME_CONTENT } from "./welcome";
@@ -134,29 +135,42 @@ export const FOX_CONTENT_ZH: FoxContent = {
   })),
 };
 
-const USES_GROUP_TITLE_ZH: Record<string, string> = {
-  everyday: "日用",
-  pastimes: "闲趣",
+const USES_CATEGORY_TITLE_ZH: Record<string, string> = {
+  hardware: "硬件",
+  peripherals: "外设",
+  software: "软件",
+  "board-games": "桌游",
+  figures: "老婆",
 };
 
-const USES_ITEM_NAME_ZH: Record<string, string> = {
-  libernovo: "清闲 OC1",
-  "arkham-horror": "诡镇奇谈：卡牌版",
-  oathsworn: "守誓者",
-  arydia: "阿瑞迪亚",
-  remilia: "蕾米莉亚",
-  flandre: "芙兰朵露",
-  "miku-land-of-the-eternal": "初音未来 Land of the Eternal",
+const USES_ITEM_NAMES_ZH: Record<
+  string,
+  Pick<UsesItem, "name" | "fullName">
+> = {
+  libernovo: { name: "清闲 Omni" },
+  "xiaomi-15": { name: "小米 15" },
+  "antigravity-a1": { name: "影翎 A1" },
+  "li-auto-livis": { name: "理想 Livis" },
+  sspai: { name: "少数派" },
+  "arkham-horror": { name: "诡镇奇谈", fullName: "诡镇奇谈：卡牌版" },
+  oathsworn: { name: "守誓者" },
+  arydia: { name: "阿瑞迪亚" },
+  remilia: { name: "蕾米莉亚" },
+  flandre: { name: "芙兰朵露" },
+  "miku-land-of-the-eternal": {
+    name: "初音未来「永恒之地」",
+    fullName: "初音未来「永恒之地」（Land of the Eternal）",
+  },
 };
 
 export const USES_CONTENT_ZH: UsesContent = {
   intro: "君子役物，不役于物。",
-  groups: USES_CONTENT.groups.map(group => ({
-    ...group,
-    title: USES_GROUP_TITLE_ZH[group.id] ?? group.title,
-    items: group.items.map(item => ({
+  categories: USES_CONTENT.categories.map(category => ({
+    ...category,
+    title: USES_CATEGORY_TITLE_ZH[category.id] ?? category.title,
+    items: category.items.map(item => ({
       ...item,
-      name: USES_ITEM_NAME_ZH[item.id] ?? item.name,
+      ...USES_ITEM_NAMES_ZH[item.id],
     })),
   })),
 };

@@ -42,7 +42,7 @@
 
 This repository powers [parallelarc.github.io](https://parallelarc.github.io), built with a strict separation between **personal content** (`src/content/siteData/`) and a **reusable interactive engine** you can fork or contribute to:
 
-- **Browsing and terminal mode** — Desktop and mobile open in browse mode (`#/`). The four tabs are `Home / Blog / Craft / Uses` (`首页 / 博客 / 造物 / 器用`). The homepage combines a flowing-gradient `Foxiv` heading, bio, `FIND ME ON`, recent writing, and a full-width Steam game wall. Uses links to individual products under Everyday and Pastimes. Click `>_ terminal` or visit `#/terminal` to enter the English terminal. Running commands keeps you in the terminal.
+- **Browsing and terminal mode** — Desktop and mobile open in browse mode (`#/`). The four tabs are `Home / Blog / Craft / Uses` (`首页 / 博客 / 造物 / 器用`). The homepage combines a flowing-gradient `Foxiv` heading, bio, `FIND ME ON`, recent writing, and a full-width Steam game wall. Uses groups product links by category. Click `>_ terminal` or visit `#/terminal` to enter the English terminal. Running commands keeps you in the terminal.
 - **Browse EN / ZH Switching with Terminal Isolation** — Auto-detects browser language on first visit, persists choices in `localStorage`, and switches smoothly via a spring-animated `中 | EN` header capsule with text-only ink-reveal transitions (`LocaleInk`) so images and the Steam wall never flicker. `<Terminal />` stays strictly English via `<LocaleOverrideProvider locale="en">`.
 - **Native `<textarea>` + Block-Caret Terminal** — Keeps real browser selection, multiline input (`Shift+Enter`), command history recall, fuzzy suggestions, and full CJK/IME composition while rendering a blinking color-reversing block cursor (`src/hooks/useBlockCaret.ts`).
 - **Zero-CMS Static Blog + RSS 2.0** — Open GitHub Issues labeled `blog` compile at build time into a metadata index, content-hashed article bodies (`posts/<n>-<hash>.json`), on-demand full-text search data (`search-<hash>.json`), and `/rss.xml` — with live GitHub API fallback for zero-config local development.
@@ -111,7 +111,7 @@ Without a hash, all screen sizes open in browse mode (`#/`). Explicit URLs prese
 | `/welcome` | Welcome banner and clickable commands       |
 | `/about`   | Bio and background                          |
 | `/craft`   | Craft (`造物`) with interactive photo album |
-| `/uses`    | Everyday gear, board games, and figures     |
+| `/uses`    | Gear, software, board games, and waifus     |
 | `/blogs`   | Keyboard-driven terminal blog panel         |
 | `/contact` | Contact links and Steam game mosaic         |
 | `/fox`     | Masonry fox photo gallery                   |

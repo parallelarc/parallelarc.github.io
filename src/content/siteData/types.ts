@@ -77,12 +77,12 @@ export interface FoxContent {
 export interface UsesItem {
   id: string;
   name: string;
+  fullName?: string;
   url: string;
   meta?: string;
-  startsRow?: boolean;
 }
 
-export interface UsesGroup {
+export interface UsesCategory {
   id: string;
   title: string;
   items: UsesItem[];
@@ -90,5 +90,5 @@ export interface UsesGroup {
 
 export interface UsesContent {
   intro: string;
-  groups: UsesGroup[];
+  categories: UsesCategory[];
 }

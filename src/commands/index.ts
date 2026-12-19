@@ -28,7 +28,7 @@ export const commands: Command[] = [
   },
   {
     name: "uses",
-    description: "everyday gear, board games, and figures",
+    description: "gear, software, board games, and waifus",
     component: Uses,
   },
   {
