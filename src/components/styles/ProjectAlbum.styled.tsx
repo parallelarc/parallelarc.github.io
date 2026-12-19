@@ -24,7 +24,10 @@ export const AlbumPreview = styled.div<{ $thumbnails: number }>`
   }
 `;
 
-export const PreviewImage = styled.button<{ $cover: boolean }>`
+export const PreviewImage = styled.button<{
+  $cover: boolean;
+  $position?: string;
+}>`
   position: relative;
   display: block;
   min-width: 0;
@@ -50,6 +53,7 @@ export const PreviewImage = styled.button<{ $cover: boolean }>`
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: ${({ $position }) => $position ?? "center"};
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -122,6 +126,55 @@ export const AlbumAction = styled(TerminalAction)`
   color: ${({ theme }) => theme.colors?.primary};
 `;
 
+export const AlbumStrip = styled(Album)`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  margin-left: var(--index-width);
+  width: auto;
+  max-width: none;
+
+  > ${AlbumPreview} {
+    grid-template-columns: none;
+    grid-template-rows: auto;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  > ${AlbumPreview} > ${PreviewImage} {
+    grid-area: auto;
+    aspect-ratio: 3 / 2;
+    width: 100%;
+    border-radius: 6px;
+  }
+
+  > ${AlbumAction} {
+    justify-self: end;
+    font-size: 13px;
+    padding-inline: 0;
+    border: none;
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    > ${AlbumPreview} {
+      gap: 6px;
+    }
+    > ${AlbumPreview} > ${PreviewImage} {
+      aspect-ratio: 4 / 3;
+    }
+  }
+`;
+
 export const PhotoDialog = styled.dialog`
   box-sizing: border-box;
   position: fixed;
@@ -137,7 +190,10 @@ export const PhotoDialog = styled.dialog`
     max(12px, env(safe-area-inset-left, 0px));
   border: 0;
   color: ${({ theme }) => theme.colors?.text[100]};
-  background: rgba(14, 21, 28, 0.35);
+  background: ${({ theme }) =>
+    theme.name === "light"
+      ? `color-mix(in srgb, ${theme.colors?.body} 90%, transparent)`
+      : "rgba(14, 21, 28, 0.35)"};
   font: inherit;
   overflow: hidden;
 
@@ -250,8 +306,12 @@ export const PhotoStatus = styled.div`
   justify-content: center;
   flex-direction: column;
   gap: 8px;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(12, 17, 23, 0.76);
   color: #fff;
+
+  ${AlbumAction} {
+    color: inherit;
+  }
 `;
 
 export const PhotoNavigation = styled.div`

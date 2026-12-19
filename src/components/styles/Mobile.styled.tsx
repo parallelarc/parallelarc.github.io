@@ -5,6 +5,8 @@ import {
   ProjectDesc,
   ProjectLayout,
   ProjectsIntro,
+  ProjectTitle,
+  TextPanel,
 } from "./Commands.styled";
 
 const SANS_FONT =
@@ -391,33 +393,80 @@ export const BrowseMain = styled.main<{ $terminal: boolean }>`
     }
 
     ${ProjectLayout} {
-      padding: 20px;
-      border-radius: 12px;
-      border: 1px solid color-mix(in srgb, ${theme.colors?.text[100]} 10%, transparent);
-      background: color-mix(in srgb, ${theme.colors?.text[100]} 3%, transparent);
-      transition: border-color 0.28s ease, background-color 0.28s ease,
-        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      --index-width: clamp(32px, 5vw, 44px);
+      margin: 0;
+      padding: 16px 0 22px;
+      gap: 16px;
     }
 
     ${ProjectLayout}:first-child {
-      margin-top: 0;
+      padding-top: 0;
     }
 
-    ${ProjectLayout}:hover {
-      border-color: color-mix(in srgb, ${theme.colors?.primary} 34%, transparent);
-      background: color-mix(in srgb, ${theme.colors?.text[100]} 4.5%, transparent);
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.42);
+    ${ProjectLayout} + ${ProjectLayout} {
+      border-top: 1px solid color-mix(in srgb, ${theme.colors?.text[100]} 11%, transparent);
+    }
+
+    ${TextPanel} {
+      gap: 3px;
+    }
+
+    ${ProjectTitle} {
+      margin: 0;
     }
 
     ${ProjectDesc} {
+      margin-left: var(--index-width);
       font-size: 15px;
-      line-height: 1.7;
+      line-height: 1.8;
       max-width: none;
-      text-align: left;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
     }
   `}
+`;
+
+export const CraftLink = styled.a`
+  display: grid;
+  grid-template-columns: var(--index-width) minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font: 400 clamp(22px, 3.2vw, 25px) / 1.25 ${LIST_TITLE_FONT};
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  span,
+  small {
+    font: 500 12px/1.5 ${MONO_FONT};
+    letter-spacing: 0;
+  }
+  span {
+    color: ${({ theme }) => theme.colors?.primary};
+  }
+  small {
+    padding-left: 10px;
+    color: ${({ theme }) => theme.colors?.text[200]};
+    white-space: nowrap;
+  }
+  &:hover,
+  &:focus-visible,
+  &:hover small,
+  &:focus-visible small {
+    color: ${({ theme }) => theme.colors?.primary};
+  }
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &,
+    small {
+      transition: color 0.18s ease;
+    }
+  }
 `;
 
 export const BrowseAction = styled.button<{

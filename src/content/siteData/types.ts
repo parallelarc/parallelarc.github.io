@@ -17,6 +17,7 @@ export interface ProjectImage {
   id: string;
   src: string;
   thumbSrc?: string;
+  thumbPosition?: string;
   alt: string;
 }
 

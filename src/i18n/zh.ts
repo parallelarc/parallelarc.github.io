@@ -84,11 +84,14 @@ export const zhMessages: Messages = {
     backToTopAria: "回到顶部",
     backToTop: "↑ 顶部",
   },
+  projects: {
+    website: "官网",
+  },
   album: {
     photosAria: title => `${title} 相册`,
     openPhotoAria: (current, total, alt) =>
       `打开第 ${current} / ${total} 张照片：${alt}`,
-    viewAll: count => `[ 查看全部 ${count} 张照片 → ]`,
+    viewAll: count => `查看全部 ${count} 张照片 →`,
     viewerTitle: title => `${title} / 相册`,
     closePhotosAria: "关闭相册",
     closeButton: "[ 关闭 × ]",

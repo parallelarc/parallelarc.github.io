@@ -205,6 +205,7 @@ export default function PhotoViewer({
             key={image.id}
             type="button"
             $cover={false}
+            $position={image.thumbPosition}
             aria-current={index === activeIndex ? "true" : undefined}
             aria-label={t.album.thumbAria(index + 1, image.alt)}
             onClick={() => setActiveIndex(index)}

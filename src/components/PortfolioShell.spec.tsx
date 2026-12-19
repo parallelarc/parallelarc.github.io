@@ -126,6 +126,62 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(screen.getByRole("link", { name: "Mac mini" })).toBeInTheDocument();
   });
 
+  it("keeps Craft links and album previews stable when changing language", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "#/craft");
+    render(<TestShell />);
+
+    const projects = within(screen.getByTestId("projects"));
+    const review = projects.getByRole("link", { name: "Review Bot" });
+    expect(review).toHaveAttribute(
+      "href",
+      "https://github.com/parallelarc/review-bot"
+    );
+    expect(review).toHaveAttribute("rel", "noopener noreferrer");
+    expect(projects.getByText(/A self-hosted bot/)).toBeVisible();
+    const vbot = projects.getByRole("link", { name: "Vbot" });
+    expect(vbot).toHaveAttribute("href", "https://www.vbot.cn/Detail");
+    expect(vbot).toHaveTextContent("Website ↗");
+    const projectUrls = () =>
+      projects.getAllByRole("link").map(link => link.getAttribute("href"));
+    const links = projectUrls();
+    const preview = projects.getAllByRole("img");
+    expect(preview).toHaveLength(4);
+
+    await user.click(screen.getByRole("button", { name: "Switch to Chinese" }));
+    expect(projects.getByText(/Codex 代码审查机器人/)).toBeVisible();
+    expect(projects.getByRole("link", { name: "Vbot" })).toHaveTextContent(
+      "官网 ↗"
+    );
+    expect(projectUrls()).toEqual(links);
+    const album = within(projects.getByRole("region", { name: "Vbot 相册" }));
+    expect(album.getAllByRole("img")[0]).toBe(preview[0]);
+    expect(
+      album.getByRole("button", { name: /查看全部 9 张照片/ })
+    ).toBeVisible();
+  });
+
+  it("keeps the same project destinations in the English terminal", async () => {
+    const user = userEvent.setup();
+    useLocaleStore.getState().setLocale("zh-CN");
+    window.history.replaceState(null, "", "#/projects");
+    render(<TestShell compact />);
+    const urls = within(screen.getByTestId("projects"))
+      .getAllByRole("link")
+      .map(link => link.getAttribute("href"));
+    await user.click(screen.getByRole("link", { name: "Open terminal" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Command" }),
+      "/craft{Enter}"
+    );
+    const output = within(await screen.findByTestId("projects"));
+    expect(
+      output.getAllByRole("link").map(link => link.getAttribute("href"))
+    ).toEqual(urls);
+    expect(output.getByText(/A self-hosted bot/)).toBeVisible();
+    expect(window.location.hash).toBe("#/terminal");
+  });
+
   it("keeps Uses categories and product links aligned across languages", async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, "", "#/uses");

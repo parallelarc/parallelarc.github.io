@@ -78,6 +78,9 @@ export interface Messages {
     backToTopAria: string;
     backToTop: string;
   };
+  projects: {
+    website: string;
+  };
   album: {
     photosAria: (title: string) => string;
     openPhotoAria: (current: number, total: number, alt: string) => string;
@@ -199,12 +202,14 @@ export const enMessages: Messages = {
     backToTopAria: "Back to top",
     backToTop: "↑ Top",
   },
+  projects: {
+    website: "Website",
+  },
   album: {
     photosAria: title => `${title} photos`,
     openPhotoAria: (current, total, alt) =>
       `Open photo ${current} of ${total}: ${alt}`,
-    viewAll: count =>
-      `[ View all ${count} ${count === 1 ? "photo" : "photos"} → ]`,
+    viewAll: count => `View all ${count} ${count === 1 ? "photo" : "photos"} →`,
     viewerTitle: title => `${title} / photos`,
     closePhotosAria: "Close photos",
     closeButton: "[ Close × ]",

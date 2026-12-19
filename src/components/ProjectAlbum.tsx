@@ -8,6 +8,7 @@ import {
   Album,
   AlbumAction,
   AlbumPreview,
+  AlbumStrip,
   MorePhotos,
   PhotoCount,
   PreviewImage,
@@ -16,9 +17,10 @@ type Props = {
   title: string;
   images: ProjectImage[];
   previewImageIds?: string[];
+  strip?: boolean;
 };
 
-function ProjectAlbum({ title, images, previewImageIds = [] }: Props) {
+function ProjectAlbum({ title, images, previewImageIds = [], strip }: Props) {
   const { t } = useI18n();
   const preferred = previewImageIds
     .map(id => images.find(image => image.id === id))
@@ -38,15 +40,18 @@ function ProjectAlbum({ title, images, previewImageIds = [] }: Props) {
     setPreviewIndex(index => (index + step + photos.length) % photos.length);
   }, photos.length > 1);
   if (photos.length === 0) return null;
+  const Container = strip ? AlbumStrip : Album;
+  const viewAll = t.album.viewAll(photos.length);
 
   return (
-    <Album aria-label={t.album.photosAria(title)}>
+    <Container aria-label={t.album.photosAria(title)}>
       <AlbumPreview $thumbnails={preview.length - 1}>
         {preview.map((image, index) => (
           <PreviewImage
             key={index}
             type="button"
             $cover={index === 0}
+            $position={image.thumbPosition}
             aria-label={t.album.openPhotoAria(
               ((previewIndex + index) % photos.length) + 1,
               photos.length,
@@ -61,12 +66,12 @@ function ProjectAlbum({ title, images, previewImageIds = [] }: Props) {
               image={{ ...image, src: image.thumbSrc ?? image.src }}
               lazy
             />
-            {index === 0 && (
+            {!strip && index === 0 && (
               <PhotoCount aria-hidden="true">
                 {previewIndex + 1} / {photos.length}
               </PhotoCount>
             )}
-            {index === preview.length - 1 && remaining > 0 && (
+            {!strip && index === preview.length - 1 && remaining > 0 && (
               <MorePhotos aria-hidden="true">+{remaining}</MorePhotos>
             )}
           </PreviewImage>
@@ -78,7 +83,7 @@ function ProjectAlbum({ title, images, previewImageIds = [] }: Props) {
           setActiveIndex(previewIndex);
         }}
       >
-        {t.album.viewAll(photos.length)}
+        {strip ? viewAll : `[ ${viewAll} ]`}
       </AlbumAction>
 
       {activeIndex !== null && (
@@ -89,7 +94,7 @@ function ProjectAlbum({ title, images, previewImageIds = [] }: Props) {
           onClose={() => setActiveIndex(null)}
         />
       )}
-    </Album>
+    </Container>
   );
 }
 

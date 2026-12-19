@@ -49,16 +49,24 @@ export const PROJECTS_CONTENT: ProjectsContent = {
       id: "staff",
       src: "/profile-media/project_vbot/staff.webp",
       thumbSrc: "/profile-media/project_vbot/thumbs/staff.webp",
+      thumbPosition: "50% 12%",
       alt: "A dog beside a badge marked Staff",
     },
     {
       id: "avatar",
       src: "/profile-media/project_vbot/avatar.webp",
       thumbSrc: "/profile-media/project_vbot/thumbs/avatar.webp",
+      thumbPosition: "50% 10%",
       alt: "Vbot beside two people in the snow, with a screen showing the same scene below",
     },
   ],
   items: [
+    {
+      id: 4,
+      title: "Review Bot",
+      desc: "A self-hosted bot that uses Codex to review GitHub pull requests and GitLab merge requests. With each push, it checks whether earlier issues have been fixed.",
+      url: "https://github.com/parallelarc/review-bot",
+    },
     {
       id: 1,
       title: "Foxiv.site",
@@ -66,10 +74,16 @@ export const PROJECTS_CONTENT: ProjectsContent = {
       url: "https://github.com/parallelarc/parallelarc.github.io",
     },
     {
+      id: 3,
+      title: "Jarvis",
+      desc: "Jarvis explores new ways to interact with personal AI assistants. No AI involved, for now.",
+      url: "https://github.com/parallelarc/Jarvis",
+    },
+    {
       id: 2,
       title: "Vbot",
       desc: "Vbot is a robot pet designed for family and outdoor life. During Beijing's first snow in 2025, it walked through Purple Jade Villas, meeting friends along the way.",
-      url: "https://space.bilibili.com/3546948055337693",
+      url: "https://www.vbot.cn/Detail",
       previewImageIds: ["husky", "labrador", "deer", "avatar"],
       albumGroups: [
         {
@@ -88,12 +102,6 @@ export const PROJECTS_CONTENT: ProjectsContent = {
           imageIds: ["dessert", "deer", "husky"],
         },
       ],
-    },
-    {
-      id: 3,
-      title: "Jarvis",
-      desc: "Jarvis explores new ways to interact with personal AI assistants. No AI involved, for now.",
-      url: "https://github.com/parallelarc/Jarvis",
     },
   ],
 };

@@ -505,7 +505,7 @@ function PortfolioShell({ navigation, compact }: Props) {
                     <p>{siteData.projects.intro}</p>
                   </BrowseHeading>
                 </LocaleInk>
-                <Projects showIntro={false} />
+                <Projects browse />
               </section>
             )}
             {route.section === "uses" && (
