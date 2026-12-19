@@ -55,10 +55,10 @@ const PROJECT_GROUP_TITLE_ZH: Record<string, string> = {
 };
 
 const PROJECT_DESC_ZH: Record<number, string> = {
-  1: "你正在逛的这个网站。这里收着我写过的文章、做过的项目，还有喜欢的键盘和桌游。",
+  1: "我的开源个人网站，启发自 Claude Code。内置 GitHub Issues 博客、相册与 Steam 游戏墙，记录了一些思考。",
   2: "Vbot 是面向家庭与户外生活的机器宠物。2025 年的北京初雪，它在紫玉山庄遇见了许多朋友。",
   3: "Jarvis 旨在为个人 AI 助手探索新的交互形态。眼下，还没用到 AI。",
-  4: "它会审查每一次代码改动，也会回头看看上次指出的问题有没有解决。",
+  4: "自托管的 Codex 代码审查机器人，支持 GitHub 和 GitLab。每次有新提交，它都会检查上次指出的问题是否已修复。",
 };
 
 export const PROJECTS_CONTENT_ZH: ProjectsContent = {
