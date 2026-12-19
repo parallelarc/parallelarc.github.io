@@ -1,6 +1,6 @@
 # Foxiv.site
 
-> Foxiv’s personal site includes a GitHub Issues blog, projects, and a Uses list. The browse interface supports English and Simplified Chinese. The optional terminal uses English. Articles keep their original language.
+> Foxiv’s personal site brings together essays, interview notes, projects, and favorite tools and games. Browse in English or Simplified Chinese, or explore the site in the English terminal. Articles keep their original language.
 
 ## Reading
 

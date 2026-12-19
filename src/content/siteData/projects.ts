@@ -64,13 +64,13 @@ export const PROJECTS_CONTENT: ProjectsContent = {
     {
       id: 4,
       title: "Review Bot",
-      desc: "A self-hosted bot that uses Codex to review GitHub pull requests and GitLab merge requests. With each push, it checks whether earlier issues have been fixed.",
+      desc: "It reviews each code change and checks whether the issues it flagged last time have been fixed.",
       url: "https://github.com/parallelarc/review-bot",
     },
     {
       id: 1,
       title: "Foxiv.site",
-      desc: "My open-source site for writing, projects, and the tools I use. You can browse in English or Chinese, or explore the site from a terminal inspired by Claude Code.",
+      desc: "The site you’re visiting. Here I share what I write, what I make, and a few favorite things, from keyboards to board games.",
       url: "https://github.com/parallelarc/parallelarc.github.io",
     },
     {

@@ -1,8 +1,8 @@
 # Architecture and ownership
 
-Foxiv.site is a React and TypeScript site with two interfaces. Visitors start
-in the bilingual browser view and can switch to an English terminal. Both
-interfaces read the same site data and GitHub Issues.
+Foxiv.site has two interfaces. Visitors start in the bilingual browser view
+and can switch to an English terminal. Both share the same articles, projects,
+albums, and Uses list.
 
 ## Repository map
 
@@ -10,13 +10,13 @@ interfaces read the same site data and GitHub Issues.
 src/
 ├── commands/        # Terminal command definitions & views (/about, /blogs, /fox, ...)
 ├── components/      # Shell, terminal composer, article reader, albums, Steam mosaic
-│   └── styles/      # styled-components primitives and dark/light theme tokens
+│   └── styles/      # Shared styles and dark/light theme tokens
 ├── config/          # Shared blog and terminal configuration
 ├── content/siteData/# Single source of truth for authored bio, projects, Uses, contact & media (EN + ZH)
 ├── core/            # CommandRegistry (lookup, aliases, fuzzy suggestions)
 ├── hooks/           # Hash navigation, block caret, keyboard shortcuts & photo gestures
 ├── i18n/            # Browse-mode EN/ZH dictionaries and Terminal English override context
-├── stores/          # Zustand stores (terminal, blog, theme, locale)
+├── stores/          # Terminal, blog, theme, and locale state
 └── utils/           # GitHub/blog fetchers, Steam cascade layout & storage helpers
 scripts/             # Build-time static generators (blog + RSS, Steam library)
 ```
@@ -176,9 +176,8 @@ Issues remain the original articles. **Copy link** shares the reader's hash
 URL. Only root navigation can fall back to the PWA app shell. Text resources
 and unknown real paths reach the host.
 
-`ArticleReader` uses react-markdown and remark-gfm. Preserve authored content and
-keep links, images, tables, and code usable on small screens. Do not introduce
-raw HTML execution merely to support an article's formatting.
+`ArticleReader` preserves the original text and formatting. Keep links, images,
+tables, and code usable on small screens. Keep raw HTML execution disabled.
 
 ## Extending behavior
 

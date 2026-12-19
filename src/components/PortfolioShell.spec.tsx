@@ -138,7 +138,7 @@ describe("PortfolioShell browse default & locale isolation", () => {
       "https://github.com/parallelarc/review-bot"
     );
     expect(review).toHaveAttribute("rel", "noopener noreferrer");
-    expect(projects.getByText(/A self-hosted bot/)).toBeVisible();
+    expect(projects.getByText(/reviews each code change/)).toBeVisible();
     const vbot = projects.getByRole("link", { name: "Vbot" });
     expect(vbot).toHaveAttribute("href", "https://www.vbot.cn/Detail");
     expect(vbot).toHaveTextContent("Website ↗");
@@ -149,7 +149,7 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(preview).toHaveLength(4);
 
     await user.click(screen.getByRole("button", { name: "Switch to Chinese" }));
-    expect(projects.getByText(/Codex 代码审查机器人/)).toBeVisible();
+    expect(projects.getByText(/审查每一次代码改动/)).toBeVisible();
     expect(projects.getByRole("link", { name: "Vbot" })).toHaveTextContent(
       "官网 ↗"
     );
@@ -178,7 +178,7 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(
       output.getAllByRole("link").map(link => link.getAttribute("href"))
     ).toEqual(urls);
-    expect(output.getByText(/A self-hosted bot/)).toBeVisible();
+    expect(output.getByText(/reviews each code change/)).toBeVisible();
     expect(window.location.hash).toBe("#/terminal");
   });
 

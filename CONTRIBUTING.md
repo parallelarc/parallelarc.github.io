@@ -25,13 +25,14 @@ content scripts, tests, and documentation are welcome.
 
 ## Setup and local preview
 
-Use Node.js 20.x (at least 20.19, as required by Vite) and npm. The workflows
-select the 20.x line.
+Use Node.js 20.x (at least 20.19) and npm. The workflows select the 20.x line.
 
-For everyday UI and engine work, **no tokens are required** — dev mode reads
-public GitHub Issues directly:
+The development server reads public articles directly. You can preview
+the interface without a token.
 
 ```bash
+git clone https://github.com/parallelarc/parallelarc.github.io.git
+cd parallelarc.github.io
 npm ci
 npm run dev
 ```
@@ -57,18 +58,34 @@ VITE_BLOG_DATA_SOURCE=static npm run build
 npm run preview
 ```
 
-Restart Vite after changing environment configuration. The values in
+Restart the development server after changing environment settings. The values in
 [`.env.local.example`](.env.local.example) select static mode, which requires
 a generated `public/blog/index.json`. For API mode, leave
 `VITE_BLOG_DATA_SOURCE` unset or set it to `api`.
+
+## Customize a fork
+
+1. Replace the [personal content](src/content/siteData/), [interface text](src/i18n/),
+   and [images](public/profile-media/). The [content guide](#editing-content)
+   maps each page to the files it reads.
+2. Set the development repository in [blog.ts](src/config/blog.ts). The
+   [publishing workflow](.github/workflows/deploy.yml) reads articles from
+   the repository running it. Set `SITE_URL` in the blog generation step
+   so feed links point to your domain.
+3. Update links in the [page metadata](index.html), [reading guide](docs/READING_GUIDE.md),
+   [site index](public/llms.txt), and [site shell](src/components/PortfolioShell.tsx).
+   The current asset paths assume the site is served from the domain root.
+4. Select GitHub Actions as the Pages source. To display your own Steam
+   library, set `STEAM_VANITY_URL` in the workflow and add `STEAM_API_KEY`
+   and optionally `STEAM_ID` as repository secrets.
 
 ## Configuration and content
 
 ### Frontend configuration
 
-Vite reads local frontend settings from ignored `.env.local` or the shell. All
-client-exposed values must be safe to publish. Vite exposes `VITE_*` settings to the browser; this prefix is not a safe
-place for a credential. Supply GitHub credentials only to the build process.
+The frontend reads local settings from the ignored `.env.local` file or the
+shell. Every `VITE_*` setting is visible in the browser. Supply credentials
+only to the build process.
 
 | Variable                 | Meaning / current default                                             |
 | ------------------------ | --------------------------------------------------------------------- |
@@ -85,6 +102,9 @@ without a browser token; keep GitHub credentials in build-time secrets only.
 
 Both interfaces read [site data](src/content/siteData/). Change personal
 content only when the task calls for it.
+
+Write project descriptions in terms of what visitors can read, see, or do.
+Keep implementation names and setup requirements in maintenance instructions.
 
 | Area               | Where to edit                                                                                                                                                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
