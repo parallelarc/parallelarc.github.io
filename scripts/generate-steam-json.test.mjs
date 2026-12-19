@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -15,6 +15,7 @@ import {
   resolveSteamId,
   writeSteamArtifacts,
 } from "./generate-steam-json.mjs";
+import { sanitizeSteamFile } from "./public-steam.mjs";
 
 test("parseAppIdList handles defaults, empty strings, and comma lists", () => {
   assert.deepEqual(parseAppIdList(undefined), [431960, 1281930]);
@@ -161,29 +162,120 @@ test("buildSteamSnapshot boosts recency, merges family-shared & manual extras, a
           },
         ],
       ]),
-      profileUrl: "https://steamcommunity.com/id/parallelarc",
       minMinutes: 120,
       maxGames: 10,
       generatedAt,
     }
   );
 
-  const monomoonIdx = snapshot.games.findIndex(g => g.appId === 3285880);
-  const spireIdx = snapshot.games.findIndex(g => g.appId === 646570);
+  const monomoonIdx = snapshot.games.findIndex(g => g.name === "MONOMOON");
+  const spireIdx = snapshot.games.findIndex(g => g.name === "Slay the Spire");
   assert.ok(monomoonIdx >= 0 && spireIdx >= 0 && monomoonIdx < spireIdx);
 
-  const sharedRecent = snapshot.games.find(g => g.appId === 1799840);
-  assert.equal(sharedRecent?.source, "steam-family");
+  assert.equal(snapshot.generatedAt, "2026-12-13");
+  assert.equal(snapshot.games.length, 5);
+  assert.ok(snapshot.games.some(g => g.name === "Queen's Domain"));
+  assert.ok(!snapshot.games.some(g => g.name === "Hollow Knight"));
+  for (const game of snapshot.games) {
+    assert.deepEqual(
+      Object.keys(game).filter(
+        key =>
+          ![
+            "name",
+            "platform",
+            "imageUrl",
+            "storeUrl",
+            "percentPositive",
+            "reviewCount",
+            "personalRating",
+          ].includes(key)
+      ),
+      []
+    );
+  }
 
-  const celeste = snapshot.games.find(g => g.appId === 504230);
+  const celeste = snapshot.games.find(g => g.name === "Celeste");
   assert.equal(celeste?.name, "Celeste");
   assert.equal(celeste?.personalRating, 9.5);
   assert.equal(celeste?.reviewCount, 100000);
   assert.equal(celeste?.percentPositive, 97);
 
-  const zelda = snapshot.games.find(g => g.id === "manual:zelda-totk");
+  const zelda = snapshot.games.find(g => g.platform === "Nintendo Switch");
   assert.equal(zelda?.platform, "Nintendo Switch");
   assert.equal(zelda?.personalRating, 10);
+});
+
+test("selects games using private inputs, then preserves the wall's order for ties", () => {
+  const snapshot = buildSteamSnapshot(
+    [
+      { appid: 3, name: "Third", playtime_forever: 300 },
+      { appid: 2, name: "Second", playtime_forever: 600 },
+      { appid: 1, name: "First", playtime_forever: 400 },
+    ],
+    { maxGames: 2 }
+  );
+  assert.deepEqual(
+    snapshot.games.map(game => game.name),
+    ["First", "Second"]
+  );
+});
+
+test("only visible fields survive publication or a legacy file migration", async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "steam-private-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "steam/games.json");
+  const visible = {
+    name: "Example",
+    platform: "Steam",
+    imageUrl: "/steam/covers/example.webp",
+    storeUrl: "https://store.steampowered.com/app/42/",
+    percentPositive: 0,
+    reviewCount: 123,
+    personalRating: 9,
+  };
+  const legacy = {
+    generatedAt: "2026-12-13T23:59:00.000Z",
+    totalHours: 40,
+    totalGames: 100,
+    profileUrl: "https://example.test/player",
+    games: [
+      {
+        ...visible,
+        id: "steam:42",
+        appId: 42,
+        source: "steam-family",
+        weight: 3,
+        playtimeMinutes: 2400,
+        playtimeHours: 40,
+        playtime2WeeksMinutes: 90,
+        lastPlayedAt: "2026-12-12",
+        achievements: { unlocked: 5, total: 5 },
+        internalNotes: "private",
+      },
+      {
+        name: "Other",
+        imageUrl: "/other.webp",
+        reviewCount: 0,
+        achievements: { unlocked: 2, total: 5 },
+        weight: 1,
+      },
+    ],
+  };
+  const expected = {
+    generatedAt: "2026-12-13",
+    games: [
+      { ...visible, isPerfect: true },
+      { name: "Other", imageUrl: "/other.webp" },
+    ],
+  };
+  await sanitizeSteamFile(dir);
+  await mkdir(path.dirname(file));
+  await writeFile(file, JSON.stringify(legacy));
+  await sanitizeSteamFile(dir);
+  await sanitizeSteamFile(dir);
+  assert.deepEqual(JSON.parse(await readFile(file, "utf8")), expected);
+  await writeSteamArtifacts(legacy, dir);
+  assert.deepEqual(JSON.parse(await readFile(file, "utf8")), expected);
 });
 
 test("resolveSteamId skips network call for 17-digit SteamID64 and resolves vanity URLs", async () => {
@@ -308,9 +400,11 @@ test("fetchSteamSnapshot fetches owned, recent, and store reviews/assets, then w
     assert.equal(written.games.length, 2);
     assert.equal(written.games[0].reviewCount, 68000);
     assert.equal(written.games[0].percentPositive, 95);
-    assert.deepEqual(written.games[0].achievements, { unlocked: 2, total: 2 });
-    assert.equal(written.games[1].source, "steam-family");
-    assert.deepEqual(written.games[1].achievements, { unlocked: 1, total: 2 });
+    assert.deepEqual(Object.keys(written).sort(), ["games", "generatedAt"]);
+    assert.deepEqual(written, snapshot);
+    assert.equal(written.games[0].isPerfect, true);
+    assert.equal(written.games[1].isPerfect, undefined);
+    assert.equal(written.games[1].name, "ELDEN RING");
     assert.equal(
       written.games[0].imageUrl,
       "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/881100/abc123/header.jpg?t=1700000000"
@@ -329,8 +423,8 @@ test("writes content-hashed WebP covers and skips local images", async t => {
     .png()
     .toBuffer();
   const games = [
-    { id: "steam:42", imageUrl: "https://example.test/header.png" },
-    { id: "manual:local", imageUrl: "/profile-media/steam_mosaic.webp" },
+    { name: "Remote", imageUrl: "https://example.test/header.png" },
+    { name: "Local", imageUrl: "/profile-media/steam_mosaic.webp" },
   ];
   const calls = [];
   await writeSteamArtifacts({ games }, dir, {
@@ -347,10 +441,10 @@ test("writes content-hashed WebP covers and skips local images", async t => {
   );
   assert.deepEqual(written.games[1], games[1]);
   const url = written.games[0].imageUrl;
-  assert.match(url, /^\/steam\/covers\/steam-42-[a-f0-9]{8}\.webp$/);
+  assert.match(url, /^\/steam\/covers\/[a-f0-9]{16}\.webp$/);
   const webp = await readFile(path.join(dir, url));
-  const hash = createHash("sha256").update(webp).digest("hex").slice(0, 8);
-  assert.equal(url, `/steam/covers/steam-42-${hash}.webp`);
+  const hash = createHash("sha256").update(webp).digest("hex").slice(0, 16);
+  assert.equal(url, `/steam/covers/${hash}.webp`);
   const { format, width, height } = await sharp(webp).metadata();
   assert.deepEqual([format, width, height], ["webp", 32, 16]);
 });
@@ -359,7 +453,7 @@ test("keeps remote URLs on HTTP, decode, and network failures", async t => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "steam-fallback-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const games = ["http", "broken", "offline"].map(id => ({
-    id,
+    name: id,
     imageUrl: `http://example.test/${id}`,
   }));
   const calls = [];

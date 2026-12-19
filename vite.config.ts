@@ -49,7 +49,7 @@ export default defineConfig({
               sameOrigin && url.pathname === "/steam/games.json",
             handler: "StaleWhileRevalidate",
             options: {
-              cacheName: "steam-data",
+              cacheName: "steam-gallery-v2",
               expiration: { maxAgeSeconds: 7 * 24 * 60 * 60, maxEntries: 4 },
               cacheableResponse: { statuses: [0, 200] },
             },

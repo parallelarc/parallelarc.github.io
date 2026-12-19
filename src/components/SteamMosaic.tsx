@@ -19,8 +19,6 @@ import {
   STEAM_HEADER_HEIGHT,
   STEAM_HEADER_WIDTH,
   DEFAULT_VISIBLE_ROWS,
-  getGameKey,
-  sortGamesByWeight,
   type SteamGame,
   type SteamSnapshot,
 } from "../utils/steamMosaicLayout";
@@ -54,7 +52,8 @@ import {
   SteamWallFrame,
 } from "./styles/SteamMosaic.styled";
 
-const STEAM_DATA_URL = "/steam/games.json";
+// Bypass older service workers' cached snapshots during the format change.
+const STEAM_DATA_URL = "/steam/games.json?v=2";
 let cachedSnapshot: SteamSnapshot | null | undefined;
 let inflightRequest: Promise<SteamSnapshot | null> | null = null;
 
@@ -96,15 +95,6 @@ function formatUpdatedDate(iso: string): string {
   });
 }
 
-function getAchievementStats(game: SteamGame) {
-  const ach = game.achievements;
-  if (!ach || ach.total <= 0) return null;
-  const unlocked = Math.min(Math.max(0, ach.unlocked), ach.total);
-  const percent = Math.round((unlocked / ach.total) * 100);
-  const isPerfect = unlocked === ach.total;
-  return { unlocked, total: ach.total, percent, isPerfect };
-}
-
 const OPEN_DURATION_MS = 320;
 const CLOSE_DURATION_MS = 210;
 const OPEN_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -140,13 +130,13 @@ function computeFlipTransform(
 
 function GameDetailModal({
   game,
-  gameKey,
+  gameIndex,
   getTileRect,
   onClose,
 }: {
   game: SteamGame;
-  gameKey: string;
-  getTileRect: (key: string) => DOMRect | null;
+  gameIndex: number;
+  getTileRect: (index: number) => DOMRect | null;
   onClose: () => void;
 }) {
   const { t } = useI18n();
@@ -179,7 +169,7 @@ function GameDetailModal({
       return;
     }
 
-    const targetRect = getTileRect(gameKey);
+    const targetRect = getTileRect(gameIndex);
     const targetTransform = computeFlipTransform(targetRect, dialogRect);
 
     setPhase("closing");
@@ -190,7 +180,7 @@ function GameDetailModal({
     closeTimerRef.current = window.setTimeout(() => {
       onClose();
     }, CLOSE_DURATION_MS);
-  }, [gameKey, getTileRect, onClose]);
+  }, [gameIndex, getTileRect, onClose]);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -205,7 +195,7 @@ function GameDetailModal({
     let raf2 = 0;
 
     if (shouldAnimate) {
-      const originRect = getTileRect(gameKey);
+      const originRect = getTileRect(gameIndex);
       dialog.style.transition = "none";
       dialog.style.transform = computeFlipTransform(originRect, dialogRect);
       dialog.style.opacity = "0.2";
@@ -236,10 +226,9 @@ function GameDetailModal({
       document.body.style.overflow = previousOverflow;
       openerRef.current?.focus({ preventScroll: true });
     };
-  }, [gameKey, getTileRect]);
+  }, [gameIndex, getTileRect]);
 
   const platformLabel = game.platform || "Steam";
-  const achievementStats = getAchievementStats(game);
 
   return createPortal(
     <GameDetailDialog
@@ -266,7 +255,7 @@ function GameDetailModal({
             height={STEAM_HEADER_HEIGHT}
             decoding="async"
           />
-          {achievementStats?.isPerfect && (
+          {game.isPerfect && (
             <PerfectHeroBadge
               aria-hidden="true"
               data-testid="detail-perfect-badge"
@@ -305,7 +294,7 @@ function GameDetailModal({
                 {t.steam.personalRating(game.personalRating)}
               </GameDetailTag>
             )}
-            {achievementStats?.isPerfect && (
+            {game.isPerfect && (
               <PerfectDetailTag>
                 <FaTrophy aria-hidden="true" />
                 {t.steam.perfectGame}
@@ -344,14 +333,14 @@ export default function SteamMosaic({
   const [snapshot, setSnapshot] = useState<SteamSnapshot | null | undefined>(
     cachedSnapshot
   );
-  const [openGameKey, setOpenGameKey] = useState<string | null>(null);
+  const [openGameIndex, setOpenGameIndex] = useState<number | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [compactWall, setCompactWall] = useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function"
       ? window.matchMedia("(max-width: 479px)").matches
       : false
   );
-  const tileRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const tileRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
 
   useEffect(() => {
     if (
@@ -367,8 +356,8 @@ export default function SteamMosaic({
     return () => media.removeEventListener("change", update);
   }, []);
 
-  const getTileRect = useCallback((key: string): DOMRect | null => {
-    const el = tileRefs.current.get(key);
+  const getTileRect = useCallback((index: number): DOMRect | null => {
+    const el = tileRefs.current.get(index);
     if (!el) return null;
     const rect = el.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 ? rect : null;
@@ -384,24 +373,12 @@ export default function SteamMosaic({
     };
   }, []);
 
-  const orderedGames = useMemo(
-    () => sortGamesByWeight(snapshot?.games ?? []),
-    [snapshot]
-  );
-  const allRows = useMemo(
-    () =>
-      compactWall
-        ? buildCompactMosaicRows(orderedGames)
-        : buildCascadingRows(orderedGames),
-    [orderedGames, compactWall]
-  );
-  const openGame = useMemo(
-    () =>
-      openGameKey
-        ? orderedGames.find(item => getGameKey(item) === openGameKey) ?? null
-        : null,
-    [openGameKey, orderedGames]
-  );
+  const allRows = useMemo(() => {
+    const games = snapshot?.games ?? [];
+    return compactWall
+      ? buildCompactMosaicRows(games)
+      : buildCascadingRows(games);
+  }, [snapshot, compactWall]);
 
   const defaultVisibleRows = compactWall
     ? COMPACT_DEFAULT_VISIBLE_ROWS
@@ -463,7 +440,7 @@ export default function SteamMosaic({
     (sum, row) => sum + row.items.length,
     0
   );
-  const hiddenCount = orderedGames.length - visibleCount;
+  const hiddenCount = snapshot.games.length - visibleCount;
   const updatedLabel = formatUpdatedDate(snapshot.generatedAt);
 
   return (
@@ -471,24 +448,23 @@ export default function SteamMosaic({
       <SteamWallFrame role="group" aria-label={t.steam.galleryAria}>
         {visibleRows.map(row => (
           <SteamCascadeRow key={row.rowIndex} $columns={row.items.length}>
-            {row.items.map(({ key, game }) => {
-              const ach = getAchievementStats(game);
+            {row.items.map(({ index, game }) => {
               return (
                 <SteamTileButton
-                  key={key}
+                  key={index}
                   ref={node => {
                     if (node) {
-                      tileRefs.current.set(key, node);
+                      tileRefs.current.set(index, node);
                     } else {
-                      tileRefs.current.delete(key);
+                      tileRefs.current.delete(index);
                     }
                   }}
                   type="button"
                   aria-label={t.steam.inspectGameAria(
                     game.name,
-                    Boolean(ach?.isPerfect)
+                    Boolean(game.isPerfect)
                   )}
-                  onClick={() => setOpenGameKey(key)}
+                  onClick={() => setOpenGameIndex(index)}
                 >
                   <img
                     src={game.imageUrl}
@@ -498,7 +474,7 @@ export default function SteamMosaic({
                     loading={row.rowIndex === 0 ? "eager" : "lazy"}
                     decoding="async"
                   />
-                  {ach?.isPerfect && (
+                  {game.isPerfect && (
                     <PerfectCornerBadge
                       aria-hidden="true"
                       data-testid="perfect-badge"
@@ -531,12 +507,12 @@ export default function SteamMosaic({
         </SteamFooter>
       )}
 
-      {openGame && openGameKey && (
+      {openGameIndex !== null && (
         <GameDetailModal
-          game={openGame}
-          gameKey={openGameKey}
+          game={snapshot.games[openGameIndex]}
+          gameIndex={openGameIndex}
           getTileRect={getTileRect}
-          onClose={() => setOpenGameKey(null)}
+          onClose={() => setOpenGameIndex(null)}
         />
       )}
     </SteamMosaicSection>

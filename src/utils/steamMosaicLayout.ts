@@ -2,38 +2,24 @@ export const STEAM_HEADER_WIDTH = 460;
 export const STEAM_HEADER_HEIGHT = 215;
 
 export interface SteamGame {
-  id?: string;
-  appId?: number;
   name: string;
   platform?: string;
-  source?: "steam" | "steam-family" | "manual";
-  playtimeMinutes: number;
-  playtimeHours: number;
-  playtime2WeeksMinutes?: number;
-  lastPlayedAt?: string;
   reviewCount?: number;
   percentPositive?: number;
   personalRating?: number;
-  achievements?: {
-    unlocked: number;
-    total: number;
-  };
-  weight?: number;
+  isPerfect?: boolean;
   imageUrl: string;
   storeUrl?: string;
 }
 
 export interface SteamSnapshot {
   generatedAt: string;
-  profileUrl: string;
-  totalGames: number;
-  totalHours: number;
   games: SteamGame[];
 }
 
 export interface CascadeRow {
   rowIndex: number;
-  items: Array<{ key: string; game: SteamGame }>;
+  items: Array<{ index: number; game: SteamGame }>;
 }
 
 // Curated cascading density: 2 hero -> 3 feature -> 4 highlight -> 5 -> 6 per row.
@@ -42,25 +28,6 @@ export const CASCADE_TIER_SIZES = [2, 3, 4, 5, 6] as const;
 export const DEFAULT_VISIBLE_ROWS = 5;
 export const COMPACT_DEFAULT_VISIBLE_ROWS = 7;
 
-export function getGameKey(game: SteamGame): string {
-  if (game.id) return game.id;
-  if (typeof game.appId === "number") return `steam:${game.appId}`;
-  return `game:${game.name}`;
-}
-
-function getEffectiveWeight(game: SteamGame): number {
-  if (typeof game.weight === "number" && game.weight > 0) return game.weight;
-  return 0;
-}
-
-export function sortGamesByWeight(games: SteamGame[]): SteamGame[] {
-  return [...games].sort(
-    (a, b) =>
-      getEffectiveWeight(b) - getEffectiveWeight(a) ||
-      getGameKey(a).localeCompare(getGameKey(b))
-  );
-}
-
 /**
  * Splits ranked games into full-width justified rows (2 -> 3 -> 4 -> 5 -> 6 -> 6...).
  * Tail items beyond the initial tiers are distributed evenly across 5- or 6-item rows
@@ -68,10 +35,7 @@ export function sortGamesByWeight(games: SteamGame[]): SteamGame[] {
  */
 export function buildCascadingRows(games: SteamGame[]): CascadeRow[] {
   if (games.length === 0) return [];
-  const sorted = sortGamesByWeight(games).map(game => ({
-    key: getGameKey(game),
-    game,
-  }));
+  const sorted = games.map((game, index) => ({ game, index }));
 
   const rows: CascadeRow[] = [];
   let cursor = 0;
@@ -118,10 +82,7 @@ export function buildCascadingRows(games: SteamGame[]): CascadeRow[] {
  */
 export function buildCompactMosaicRows(games: SteamGame[]): CascadeRow[] {
   if (games.length === 0) return [];
-  const sorted = sortGamesByWeight(games).map(game => ({
-    key: getGameKey(game),
-    game,
-  }));
+  const sorted = games.map((game, index) => ({ game, index }));
 
   if (sorted.length <= 3) {
     return [{ rowIndex: 0, items: sorted }];

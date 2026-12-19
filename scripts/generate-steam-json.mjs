@@ -7,6 +7,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import sharp from "sharp";
+import { publicSteamSnapshot, sanitizeSteamFile } from "./public-steam.mjs";
 
 const DEFAULT_VANITY_URL = "parallelarc";
 const DEFAULT_MIN_MINUTES = 120;
@@ -308,13 +309,12 @@ function lookupPersonalRating(ratings, key, appId, inlineRating) {
   return undefined;
 }
 
-export function buildSteamSnapshot(
+function rankSteamGames(
   rawOwnedGames,
   {
     recentGames = [],
     extraGames = [],
     ratings = {},
-    profileUrl = `https://steamcommunity.com/id/${DEFAULT_VANITY_URL}`,
     minMinutes = DEFAULT_MIN_MINUTES,
     maxGames = DEFAULT_MAX_GAMES,
     excludeAppIds = DEFAULT_EXCLUDE_APP_IDS,
@@ -338,7 +338,6 @@ export function buildSteamSnapshot(
       continue;
     }
     const storeInfo = storeInfoMap.get(game.appid);
-    const playtimeHours = Math.round((game.playtime_forever / 60) * 10) / 10;
     const playtime2WeeksMinutes =
       typeof game.playtime_2weeks === "number" ? game.playtime_2weeks : 0;
     const lastPlayedAt = parseLastPlayedIso(game.rtime_last_played);
@@ -350,7 +349,6 @@ export function buildSteamSnapshot(
       platform: "Steam",
       source: game.family_shared ? "steam-family" : "steam",
       playtimeMinutes: game.playtime_forever,
-      playtimeHours,
       playtime2WeeksMinutes,
       lastPlayedAt,
       reviewCount: storeInfo?.reviewCount,
@@ -397,7 +395,6 @@ export function buildSteamSnapshot(
       platform: "Steam",
       source: "steam-family",
       playtimeMinutes,
-      playtimeHours: Math.round((playtimeMinutes / 60) * 10) / 10,
       playtime2WeeksMinutes:
         typeof game.playtime_2weeks === "number" ? game.playtime_2weeks : 0,
       lastPlayedAt: generatedAt,
@@ -416,16 +413,12 @@ export function buildSteamSnapshot(
     const isSteamExtra = Number.isInteger(entry.appId) && entry.appId > 0;
     if (isSteamExtra && excluded.has(entry.appId)) continue;
 
-    const playtimeHours =
-      typeof entry.playtimeHours === "number"
-        ? Math.round(entry.playtimeHours * 10) / 10
-        : typeof entry.playtimeMinutes === "number"
-        ? Math.round((entry.playtimeMinutes / 60) * 10) / 10
-        : 0;
     const playtimeMinutes =
       typeof entry.playtimeMinutes === "number"
         ? entry.playtimeMinutes
-        : Math.round(playtimeHours * 60);
+        : typeof entry.playtimeHours === "number"
+        ? Math.round(entry.playtimeHours * 10) * 6
+        : 0;
 
     if (isSteamExtra) {
       const key = `steam:${entry.appId}`;
@@ -435,7 +428,6 @@ export function buildSteamSnapshot(
         existing?.playtimeMinutes || 0,
         playtimeMinutes
       );
-      const mergedHours = Math.round((mergedMinutes / 60) * 10) / 10;
       byKey.set(key, {
         id: key,
         appId: entry.appId,
@@ -447,7 +439,6 @@ export function buildSteamSnapshot(
         platform: entry.platform || existing?.platform || "Steam",
         source: entry.source || existing?.source || "steam-family",
         playtimeMinutes: mergedMinutes,
-        playtimeHours: mergedHours,
         playtime2WeeksMinutes:
           typeof entry.playtime2WeeksMinutes === "number"
             ? entry.playtime2WeeksMinutes
@@ -492,7 +483,6 @@ export function buildSteamSnapshot(
       platform: entry.platform ? String(entry.platform) : undefined,
       source: "manual",
       playtimeMinutes,
-      playtimeHours,
       playtime2WeeksMinutes:
         typeof entry.playtime2WeeksMinutes === "number"
           ? entry.playtime2WeeksMinutes
@@ -514,13 +504,7 @@ export function buildSteamSnapshot(
     });
   }
 
-  const allEntries = [...byKey.values()];
-  const totalMinutes = allEntries.reduce(
-    (sum, game) => sum + Math.max(0, game.playtimeMinutes),
-    0
-  );
-
-  const games = allEntries
+  return [...byKey.values()]
     .filter(
       game => game.source === "manual" || game.playtimeMinutes >= minMinutes
     )
@@ -551,14 +535,14 @@ export function buildSteamSnapshot(
         a.id.localeCompare(b.id)
     )
     .slice(0, maxGames);
+}
 
-  return {
+export function buildSteamSnapshot(rawOwnedGames, options = {}) {
+  const { generatedAt = new Date().toISOString() } = options;
+  return publicSteamSnapshot({
     generatedAt,
-    profileUrl,
-    totalGames: allEntries.length,
-    totalHours: Math.round((totalMinutes / 60) * 10) / 10,
-    games,
-  };
+    games: rankSteamGames(rawOwnedGames, { ...options, generatedAt }),
+  });
 }
 
 export async function fetchSteamSnapshot({
@@ -630,40 +614,34 @@ export async function fetchSteamSnapshot({
     // Non-fatal: continue with owned + manual games if recently-played endpoint fails.
   }
 
-  const profileUrl = vanityUrl
-    ? `https://steamcommunity.com/id/${vanityUrl}`
-    : `https://steamcommunity.com/profiles/${resolvedId}`;
-
-  // Collect all candidate Steam AppIDs before truncating to maxGames so review metrics influence ranking.
-  const allCandidates = buildSteamSnapshot(rawOwnedGames, {
+  const ranking = {
+    generatedAt: new Date().toISOString(),
     recentGames,
     extraGames,
     ratings,
-    profileUrl,
     minMinutes,
-    maxGames: Number.MAX_SAFE_INTEGER,
+    maxGames,
     excludeAppIds,
+  };
+
+  // Look up reviews for all candidates, then achievements for the selected games.
+  const allCandidates = rankSteamGames(rawOwnedGames, {
+    ...ranking,
+    maxGames: Number.MAX_SAFE_INTEGER,
   });
 
-  const steamAppIds = allCandidates.games
+  const steamAppIds = allCandidates
     .map(game => game.appId)
     .filter(id => Number.isInteger(id));
 
   const storeInfoMap = await fetchStoreItemInfo(steamAppIds, { fetchImpl });
 
-  const ranked = buildSteamSnapshot(rawOwnedGames, {
-    recentGames,
-    extraGames,
-    ratings,
-    profileUrl,
-    minMinutes,
-    maxGames,
-    excludeAppIds,
+  const ranked = rankSteamGames(rawOwnedGames, {
+    ...ranking,
     storeInfoMap,
-    generatedAt: allCandidates.generatedAt,
   });
 
-  const finalSteamAppIds = ranked.games
+  const finalSteamAppIds = ranked
     .map(game => game.appId)
     .filter(id => Number.isInteger(id));
   const achievementMap = await fetchPlayerAchievements(finalSteamAppIds, {
@@ -673,16 +651,9 @@ export async function fetchSteamSnapshot({
   });
 
   return buildSteamSnapshot(rawOwnedGames, {
-    recentGames,
-    extraGames,
-    ratings,
-    profileUrl,
-    minMinutes,
-    maxGames,
-    excludeAppIds,
+    ...ranking,
     storeInfoMap,
     achievementMap,
-    generatedAt: allCandidates.generatedAt,
   });
 }
 
@@ -708,12 +679,8 @@ export async function localizeSteamCovers(games, outputDir, fetchImpl = fetch) {
         const hash = createHash("sha256")
           .update(webp)
           .digest("hex")
-          .slice(0, 8);
-        const safeId = String(game.id ?? game.appId ?? index).replace(
-          /[^a-zA-Z0-9_-]+/g,
-          "-"
-        );
-        const filename = `${safeId}-${hash}.webp`;
+          .slice(0, 16);
+        const filename = `${hash}.webp`;
         await writeFile(path.join(coversDir, filename), webp);
         localized[index] = { ...game, imageUrl: `/steam/covers/${filename}` };
       } catch {
@@ -732,14 +699,15 @@ export async function writeSteamArtifacts(
   { localizeCovers = false, fetchImpl = fetch } = {}
 ) {
   const outputDir = path.join(publicDir, "steam");
+  const data = publicSteamSnapshot(snapshot);
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
-  const games = localizeCovers
-    ? await localizeSteamCovers(snapshot.games, outputDir, fetchImpl)
-    : snapshot.games;
+  if (localizeCovers) {
+    data.games = await localizeSteamCovers(data.games, outputDir, fetchImpl);
+  }
   await writeFile(
     path.join(outputDir, "games.json"),
-    JSON.stringify({ ...snapshot, games }),
+    JSON.stringify(data),
     "utf8"
   );
 }
@@ -748,11 +716,11 @@ async function main() {
   const strict = process.argv.includes("--strict");
   const apiKey = process.env.STEAM_API_KEY;
   if (!apiKey) {
-    const message =
-      "STEAM_API_KEY is not set; skipping public/steam/games.json generation (static fallback will be used).";
+    const message = "STEAM_API_KEY is not set; skipping the Steam refresh.";
     if (strict) {
       throw new Error(message);
     }
+    await sanitizeSteamFile();
     console.log(message);
     return;
   }

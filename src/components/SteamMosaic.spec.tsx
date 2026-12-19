@@ -6,51 +6,30 @@ import SteamMosaic, { resetSteamSnapshotCache } from "./SteamMosaic";
 import themes from "./styles/themes";
 
 const sampleSnapshot = {
-  generatedAt: "2026-12-13T00:00:00.000Z",
-  profileUrl: "https://steamcommunity.com/id/parallelarc",
-  totalGames: 25,
-  totalHours: 440,
+  generatedAt: "2026-12-13",
   games: [
     {
-      id: "steam:219740",
-      appId: 219740,
       name: "Don't Starve",
       platform: "Steam",
-      source: "steam",
-      playtimeMinutes: 18000,
-      playtimeHours: 300,
       reviewCount: 97487,
       percentPositive: 96,
       personalRating: 9.5,
-      achievements: { unlocked: 46, total: 46 },
-      weight: 340,
+      isPerfect: true,
       imageUrl:
         "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/219740/header.jpg",
       storeUrl: "https://store.steampowered.com/app/219740/",
     },
     {
-      id: "manual:zelda-totk",
       name: "The Legend of Zelda: Tears of the Kingdom",
       platform: "Nintendo Switch",
-      source: "manual",
-      playtimeMinutes: 8400,
-      playtimeHours: 140,
       personalRating: 10,
-      achievements: { unlocked: 18, total: 36 },
-      weight: 210,
       imageUrl: "/profile-media/games/zelda-totk.jpg",
       storeUrl:
         "https://www.nintendo.com/us/store/products/the-legend-of-zelda-tears-of-the-kingdom-switch/",
     },
     ...Array.from({ length: 23 }, (_, i) => ({
-      id: `steam:${1000 + i}`,
-      appId: 1000 + i,
       name: `Extra Game ${i + 1}`,
       platform: "Steam",
-      source: "steam" as const,
-      playtimeMinutes: 300,
-      playtimeHours: 5,
-      weight: 100 - i,
       imageUrl: `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${
         1000 + i
       }/header.jpg`,
@@ -104,7 +83,7 @@ describe("SteamMosaic", () => {
       .spyOn(globalThis, "fetch")
       .mockReturnValue(pending);
     const { container } = renderMosaic();
-    expect(fetchSnapshot).toHaveBeenCalledWith("/steam/games.json");
+    expect(fetchSnapshot).toHaveBeenCalledWith("/steam/games.json?v=2");
     expect(screen.getByTestId("steam-mosaic-loading")).toHaveAttribute(
       "aria-busy",
       "true"
