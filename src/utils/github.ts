@@ -263,6 +263,59 @@ export async function fetchBlogPosts(
   return posts;
 }
 
+export const PI_FULL_NAME = "Physical Intelligence";
+
+// The previous snapshot and saved filters can still contain the old GitHub label.
+export function blogLabelName(label: string): string {
+  const key = label
+    .trim()
+    .toLowerCase()
+    .replace(/[-_\s]+/g, " ");
+  return key === "pi" || key === PI_FULL_NAME.toLowerCase() ? "PI" : label;
+}
+
+export function blogTags(labels: string[]): string[] {
+  return [
+    ...new Set(
+      labels.filter(label => label.toLowerCase() !== "blog").map(blogLabelName)
+    ),
+  ];
+}
+
+export function filterBlogPosts(
+  posts: BlogPost[],
+  category: string,
+  query: string
+): BlogPost[] {
+  const active = blogLabelName(category).toLowerCase();
+  const search = query.trim().toLowerCase();
+  const piQuery = blogLabelName(search) === "PI";
+  // Keep "API" and "Anthropic" out of searches for the standalone acronym.
+  const matches = (text: string) =>
+    piQuery
+      ? /\bpi\b/i.test(text) ||
+        text.toLowerCase().includes(PI_FULL_NAME.toLowerCase())
+      : text.toLowerCase().includes(search);
+
+  return posts.filter(post => {
+    if (
+      category !== "All" &&
+      !post.labels.some(label => blogLabelName(label).toLowerCase() === active)
+    )
+      return false;
+    if (!search) return true;
+    return (
+      matches(post.title) ||
+      post.labels.some(
+        label =>
+          matches(label) ||
+          (blogLabelName(label) === "PI" && matches(PI_FULL_NAME))
+      ) ||
+      matches(post.searchContent ?? post.content)
+    );
+  });
+}
+
 /**
  * Calculate category statistics
  */
@@ -273,10 +326,8 @@ export function calculateCategoryStats(
   const labelCount: Record<string, number> = {};
 
   posts.forEach(post => {
-    post.labels.forEach(label => {
-      if (label.toLowerCase() !== "blog") {
-        labelCount[label] = (labelCount[label] || 0) + 1;
-      }
+    blogTags(post.labels).forEach(label => {
+      labelCount[label] = (labelCount[label] || 0) + 1;
     });
   });
 

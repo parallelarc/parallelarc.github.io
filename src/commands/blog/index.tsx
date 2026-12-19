@@ -12,6 +12,7 @@ import {
 } from "../../hooks/useKeyboardNavigation";
 import { useTerminalStore } from "../../stores/terminalStore";
 import { BLOG_CONFIG } from "../../config/blog";
+import BlogLabel from "../../components/BlogLabel";
 import {
   BlogContainer,
   EmptyState,
@@ -263,7 +264,7 @@ function Blog() {
                         handleCategoryChange(index);
                       }}
                     >
-                      [{cat.name} {cat.count}]
+                      [<BlogLabel name={cat.name} /> {cat.count}]
                     </TuiTag>
                   );
                 })}

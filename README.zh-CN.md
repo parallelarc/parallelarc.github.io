@@ -26,7 +26,7 @@
     <td width="50%" align="center">
       <img src="docs/assets/browse-blogs-light.jpg" alt="亮色主题下的浏览模式博客列表，展示中英滑动切换开关、全文搜索与分类标签筛选" />
       <br />
-      <sub><b>浏览模式（亮色主题）</b> —— 顶栏 <code>中 | EN</code> 滑动开关、无需输入命令的博客检索与分类筛选</sub>
+      <sub><b>浏览模式（亮色主题）</b> —— 顶栏 <code>中 | EN</code> 滑动开关、全文搜索与一键分类筛选</sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/assets/terminal-desktop.png" alt="暗色主题下的纯英文极客终端模式，展示 ASCII 狐狸欢迎画与 Claude 风格方块反色光标输入框" />

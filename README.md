@@ -26,7 +26,7 @@
     <td width="50%" align="center">
       <img src="docs/assets/browse-blogs-light.jpg" alt="Browse blog list in light theme showing bilingual toggle, full-text search, and category filters" />
       <br />
-      <sub><b>Browse Mode (Light Theme)</b> — Bilingual <code>中 | EN</code> toggle, zero-typing blog search, category pills, and instant hash routing</sub>
+      <sub><b>Browse Mode (Light Theme)</b> — Bilingual <code>中 | EN</code> toggle, full-text search, and one-tap category filters</sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/assets/terminal-desktop.png" alt="Pure-English terminal mode in dark theme showing ASCII fox banner and Claude-style block-caret prompt" />

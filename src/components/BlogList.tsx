@@ -1,23 +1,27 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BLOG_CONFIG } from "../config/blog";
 import { useBlogData } from "../hooks/useBlogData";
 import { POSTS_PER_PAGE } from "../hooks/useGitHubIssues";
 import { useI18n } from "../i18n";
 import { useBlogStore } from "../stores/blogStore";
-import { calculateCategoryStats, formatRelativeTime } from "../utils/github";
+import {
+  blogLabelName,
+  blogTags,
+  calculateCategoryStats,
+  filterBlogPosts,
+  formatRelativeTime,
+} from "../utils/github";
+import BlogLabel from "./BlogLabel";
+import BlogSearch from "./BlogSearch";
 import {
   ArticleList,
   ArticleMeta,
   ArticleTag,
-  BlogSearchClear,
-  BlogSearchInput,
-  BlogSearchPrompt,
-  BlogSearchRow,
+  BlogHeading,
   BrowseAction,
-  BrowseHeading,
   BrowseState,
   CategoryBar,
-  CategoryPill,
+  CategoryTab,
   ListFooter,
   LocaleInk,
 } from "./styles/Mobile.styled";
@@ -31,7 +35,7 @@ function readListState(): { category: string; count: number; query: string } {
       value.count >= POSTS_PER_PAGE
     ) {
       return {
-        category: value.category,
+        category: blogLabelName(value.category),
         count: Math.min(value.count, 10000),
         query: typeof value?.query === "string" ? value.query : "",
       };
@@ -52,7 +56,18 @@ export default function BlogList({
   const { loadSearch, searchLoading, searchError } = useBlogStore();
   const categoryStats = calculateCategoryStats(posts);
   const [list, setList] = useState(readListState);
-  const trimmedQuery = list.query.trim().toLowerCase();
+  const selected = useRef<HTMLButtonElement>(null);
+  const trimmedQuery = list.query.trim();
+
+  useLayoutEffect(() => {
+    // Reveal the restored category without changing the list's vertical scroll.
+    const tab = selected.current;
+    const bar = tab?.parentElement;
+    if (!tab || !bar) return;
+    const left = tab.offsetLeft - bar.scrollLeft;
+    if (left < 0 || left + tab.offsetWidth > bar.clientWidth)
+      bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
+  }, [list.category, categoryStats.length, locale]);
 
   useEffect(() => {
     if (trimmedQuery) {
@@ -60,22 +75,10 @@ export default function BlogList({
     }
   }, [trimmedQuery, loadSearch]);
 
-  const filtered = useMemo(() => {
-    return posts.filter(post => {
-      if (list.category !== "All" && !post.labels.includes(list.category)) {
-        return false;
-      }
-      if (!trimmedQuery) return true;
-      const inTitle = post.title.toLowerCase().includes(trimmedQuery);
-      const inLabels = post.labels.some(label =>
-        label.toLowerCase().includes(trimmedQuery)
-      );
-      const inBody = (post.searchContent ?? post.content)
-        .toLowerCase()
-        .includes(trimmedQuery);
-      return inTitle || inLabels || inBody;
-    });
-  }, [posts, list.category, trimmedQuery]);
+  const filtered = useMemo(
+    () => filterBlogPosts(posts, list.category, trimmedQuery),
+    [posts, list.category, trimmedQuery]
+  );
 
   const visible = filtered.slice(0, list.count);
   useEffect(() => {
@@ -88,51 +91,28 @@ export default function BlogList({
 
   return (
     <section aria-label={t.blog.sectionAria} data-testid="browse-blog-list">
-      <LocaleInk key={`blog-h-${locale}`} $animate={switchCount > 0}>
-        <BrowseHeading $zh={locale === "zh-CN"}>
-          <h1>{t.blog.heading}</h1>
-          <p>{t.blog.subtitle}</p>
-        </BrowseHeading>
-      </LocaleInk>
-      <BlogSearchRow>
-        <BlogSearchPrompt aria-hidden="true">/</BlogSearchPrompt>
-        <BlogSearchInput
-          type="search"
-          value={list.query}
-          aria-label={t.blog.searchAria}
-          placeholder={t.blog.searchPlaceholder}
-          onChange={event =>
-            setList(prev => ({
-              ...prev,
-              query: event.target.value,
-              count: POSTS_PER_PAGE,
-            }))
+      <BlogHeading $zh={locale === "zh-CN"}>
+        <LocaleInk as="h1" key={`blog-h-${locale}`} $animate={switchCount > 0}>
+          {t.blog.heading}
+        </LocaleInk>
+        <BlogSearch
+          query={list.query}
+          onChange={query =>
+            setList(prev => ({ ...prev, query, count: POSTS_PER_PAGE }))
           }
         />
-        {list.query && (
-          <BlogSearchClear
-            type="button"
-            aria-label={t.blog.clearSearchAria}
-            onClick={() =>
-              setList(prev => ({
-                ...prev,
-                query: "",
-                count: POSTS_PER_PAGE,
-              }))
-            }
-          >
-            ×
-          </BlogSearchClear>
-        )}
-      </BlogSearchRow>
+        <LocaleInk as="p" key={`blog-p-${locale}`} $animate={switchCount > 0}>
+          {t.blog.subtitle}
+        </LocaleInk>
+      </BlogHeading>
       <CategoryBar role="group" aria-label={t.blog.categoriesAria}>
         {categoryStats.map(category => {
           const active = list.category === category.name;
           return (
-            <CategoryPill
+            <CategoryTab
               key={category.name}
+              ref={active ? selected : undefined}
               type="button"
-              $active={active}
               aria-pressed={active}
               onClick={() => {
                 setList(prev => ({
@@ -143,9 +123,13 @@ export default function BlogList({
                 window.scrollTo(0, 0);
               }}
             >
-              {category.name === "All" ? t.blog.allPosts : category.name}
-              <span>{category.count}</span>
-            </CategoryPill>
+              {category.name === "All" ? (
+                t.blog.allPosts
+              ) : (
+                <BlogLabel name={category.name} />
+              )}
+              <sup>{category.count}</sup>
+            </CategoryTab>
           );
         })}
       </CategoryBar>
@@ -165,9 +149,7 @@ export default function BlogList({
           )}
           <ArticleList>
             {visible.map(item => {
-              const tags = item.labels.filter(
-                label => label.toLowerCase() !== "blog"
-              );
+              const tags = blogTags(item.labels);
               return (
                 <a
                   key={item.id}
@@ -183,7 +165,9 @@ export default function BlogList({
                       {formatRelativeTime(item.createdAt, locale)}
                     </time>
                     {tags.map(tag => (
-                      <ArticleTag key={tag}>{tag}</ArticleTag>
+                      <ArticleTag key={tag}>
+                        <BlogLabel name={tag} />
+                      </ArticleTag>
                     ))}
                   </ArticleMeta>
                 </a>

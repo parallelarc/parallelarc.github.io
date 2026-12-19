@@ -277,6 +277,27 @@ describe("Terminal integration", () => {
     expect(window.location.hash).toBe("#/terminal");
   });
 
+  it.each(["pi", "Physical Intelligence"])(
+    "accepts tag:%s for both versions of the PI label",
+    async tag => {
+      vi.mocked(github.fetchBlogPosts).mockResolvedValue([
+        post(1, "Earlier article", "pi"),
+        post(2, "New article", "Physical Intelligence"),
+        post(3, "Other article", "tech"),
+      ]);
+      const { user, input } = await setup();
+      await user.type(input, `/blogs tag:${tag}{Enter}`);
+      const blog = within(await screen.findByRole("region", { name: "Blog" }));
+      expect(
+        await blog.findByRole("button", {
+          name: /PI .*Physical Intelligence.* 2/,
+        })
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(blog.getAllByRole("link")).toHaveLength(2);
+      expect(blog.queryByText(/Other article/)).not.toBeInTheDocument();
+    }
+  );
+
   it("retries a failed blog request and returns to the prompt by button", async () => {
     vi.mocked(github.fetchBlogPosts)
       .mockRejectedValueOnce(new Error("Mock GitHub unavailable"))

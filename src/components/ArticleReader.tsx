@@ -1,10 +1,18 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useI18n } from "../i18n";
 import type { BlogPost } from "../types/github";
-import { fetchBlogContent, formatDate } from "../utils/github";
+import { blogTags, fetchBlogContent, formatDate } from "../utils/github";
+import BlogLabel from "./BlogLabel";
 import {
   ArticleBody,
   BackToTopButton,
@@ -35,6 +43,7 @@ function stripDuplicateLeadingTitle(markdown: string, title: string): string {
 
 function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
   const { t } = useI18n();
+  const tags = blogTags(post.labels);
   const [content, setContent] = useState<string | null>(
     post.contentUrl ? null : post.content
   );
@@ -145,9 +154,14 @@ function ArticleReader({ post, onBack, onReady, onRefresh }: Props) {
         <h1>{post.title}</h1>
         <p>
           <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time> ·{" "}
-          {post.labels
-            .filter(label => label.toLowerCase() !== "blog")
-            .join(" / ") || t.reader.fallbackTag}
+          {tags.length
+            ? tags.map((name, index) => (
+                <Fragment key={name}>
+                  {index > 0 && " / "}
+                  <BlogLabel name={name} standalone />
+                </Fragment>
+              ))
+            : t.reader.fallbackTag}
         </p>
         {copyStatus && (
           <p

@@ -216,11 +216,12 @@ the scope of any simulated checks.
 
 Checked on 2026-12-19. Recheck before treating these results as current status.
 
-- The full `npm run test:once` run passes: 14 files, 115 tests. Suites cover
+- The full `npm run test:once` run passes: 15 files, 124 tests. Suites cover
   browse default/locale switching/terminal isolation, locale detection and
-  persistence, Uses links across languages and modes, terminal commands,
+  persistence, Craft and Uses links across languages and modes, terminal commands,
   unknown input, usage, clearing history,
-  completion, draft restoration, touch commands, blog filtering/retry/exit,
+  completion, draft restoration, touch commands, blog search, label aliases,
+  filtering, retry and exit,
   album previews and gestures, Fox gallery, Steam mosaic layout/modals, article
   reader, hash navigation, and theme/mode View Transitions.
 - `npm run test:content` passes: 12 tests covering blog/RSS snapshot pagination

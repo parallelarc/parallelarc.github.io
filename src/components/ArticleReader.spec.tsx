@@ -73,6 +73,24 @@ it("loads a separate body before restoring scroll and supports retry", async () 
   expect(ready).toHaveBeenCalled();
 });
 
+it("explains the abbreviated PI label in article metadata without changing the body", async () => {
+  const user = userEvent.setup();
+  render(
+    <ArticleReader
+      post={{ ...post, labels: ["blog", "Physical Intelligence"] }}
+      onBack={vi.fn()}
+      onReady={vi.fn()}
+    />
+  );
+  await user.click(screen.getByText("PI"));
+  expect(screen.getByRole("tooltip")).toHaveTextContent(
+    "Physical Intelligence"
+  );
+  expect(screen.getByText("Original body.")).toBeVisible();
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+});
+
 it("deduplicates a leading markdown H1 when it matches the article title", () => {
   render(
     <ArticleReader

@@ -935,210 +935,207 @@ export const SectionDivider = styled.hr`
       `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
 `;
 
-export const BlogSearchRow = styled.div`
-  position: relative;
+export const BlogHeading = styled(BrowseHeading)`
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  margin-bottom: 22px;
+
+  p {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+`;
+
+export const BlogSearchRow = styled.div<{ $open: boolean }>`
   display: flex;
   align-items: center;
-  margin-bottom: 14px;
-  padding: 0 12px;
+  justify-self: end;
+  width: ${({ $open }) => ($open ? "min(100%, 300px)" : "auto")};
   min-height: 44px;
-  border-radius: 999px;
-  border: 1px solid
-    ${({ theme }) =>
-      `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
-  background: ${({ theme }) =>
-    `color-mix(in srgb, ${theme.colors?.text[100]} 3.5%, transparent)`};
-  transition: border-color 0.2s ease, background-color 0.2s ease,
-    box-shadow 0.2s ease;
+  color: ${({ theme }) => theme.colors?.text[200]};
+  box-shadow: ${({ theme, $open }) =>
+    $open
+      ? `inset 0 -1px color-mix(in srgb, ${theme.colors?.text[100]} 24%, transparent)`
+      : "none"};
 
   &:focus-within {
-    border-color: ${({ theme }) =>
-      `color-mix(in srgb, ${theme.colors?.primary} 60%, transparent)`};
-    background: ${({ theme }) =>
-      `color-mix(in srgb, ${theme.colors?.text[100]} 5%, transparent)`};
-    box-shadow: 0 0 0 3px
-      ${({ theme }) =>
-        `color-mix(in srgb, ${theme.colors?.primary} 12%, transparent)`};
-  }
-`;
-
-export const BlogSearchPrompt = styled.span`
-  flex-shrink: 0;
-  margin-right: 8px;
-  font-family: ${MONO_FONT};
-  font-size: 13px;
-  color: ${({ theme }) => theme.colors?.primary};
-  user-select: none;
-`;
-
-export const BlogSearchInput = styled.input`
-  flex: 1;
-  min-width: 0;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  color: ${({ theme }) => theme.colors?.text[100]};
-  font-family: ${MONO_FONT};
-  font-size: 14px;
-  line-height: 1.4;
-
-  &::placeholder {
-    color: ${({ theme }) => theme.colors?.text[300]};
-  }
-
-  &:focus-visible {
-    outline: none;
-  }
-`;
-
-export const BlogSearchClear = styled.button`
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 32px;
-  min-height: 32px;
-  margin-right: -4px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: transparent;
-  color: ${({ theme }) => theme.colors?.text[200]};
-  font-family: ${MONO_FONT};
-  font-size: 13px;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: color 0.15s ease, background-color 0.15s ease;
-
-  &:hover {
     color: ${({ theme }) => theme.colors?.primary};
-    background: ${({ theme }) =>
-      `color-mix(in srgb, ${theme.colors?.text[100]} 8%, transparent)`};
+    ${({ $open }) => $open && "box-shadow: inset 0 -1px currentColor;"}
   }
 
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors?.primary};
-    outline-offset: 2px;
+  svg {
+    flex-shrink: 0;
   }
 
-  @media (pointer: coarse) {
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 8px;
     min-width: 44px;
     min-height: 44px;
+    border-radius: 4px;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: 500 13px/1.4 ${MONO_FONT};
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &:hover {
+      color: ${({ theme }) => theme.colors?.primary};
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
   }
-`;
 
-export const CategoryBar = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid
-    ${({ theme }) =>
-      `color-mix(in srgb, ${theme.colors?.text[100]} 12%, transparent)`};
+  kbd {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    font: 500 11px/1 ${MONO_FONT};
 
-  @media (max-width: 640px) {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding: 6px 20px 14px;
-    margin: -6px -20px 0;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
+    @media (pointer: coarse), (max-width: 600px) {
       display: none;
+    }
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    margin-left: 9px;
+    padding: 0;
+    background: transparent;
+    color: ${({ theme }) => theme.colors?.text[100]};
+    caret-color: ${({ theme }) => theme.colors?.primary};
+    font: 500 14px/1.4 ${MONO_FONT};
+    outline: none;
+    appearance: none;
+
+    &::placeholder {
+      color: ${({ theme }) => theme.colors?.text[200]};
+    }
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    @media (pointer: coarse), (max-width: 600px) {
+      font-size: 16px;
     }
   }
 `;
 
-export const CategoryPill = styled.button<{ $active?: boolean }>`
+export const CategoryBar = styled.div`
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  box-shadow: inset 0 -1px ${({ theme }) => `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
+
+  &:has(> :nth-child(7)) {
+    justify-content: space-between;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    margin-inline: -20px;
+    padding-inline: 20px;
+    scroll-padding-inline: 20px;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 18px,
+      black calc(100% - 18px),
+      transparent
+    );
+    gap: 16px;
+  }
+`;
+
+export const CategoryTab = styled.button`
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  gap: 6px;
-  box-sizing: border-box;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid
-    ${({ $active, theme }) =>
-      $active
-        ? theme.colors?.primary
-        : `color-mix(in srgb, ${theme.colors?.text[100]} 14%, transparent)`};
-  background: ${({ $active, theme }) =>
-    $active
-      ? `color-mix(in srgb, ${theme.colors?.primary} 14%, transparent)`
-      : "transparent"};
-  color: ${({ $active, theme }) =>
-    $active ? theme.colors?.primary : theme.colors?.text[200]};
-  font-family: ${MONO_FONT};
-  font-size: 12.5px;
-  line-height: 1.2;
+  gap: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  color: ${({ theme }) => theme.colors?.text[200]};
+  font: 500 13px/1.4 ${MONO_FONT};
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
-  transition: color 0.18s ease, border-color 0.18s ease,
-    background-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.16s ease, box-shadow 0.16s ease;
 
-  span {
-    opacity: 0.72;
-    font-size: 11.5px;
+  sup {
+    top: -0.3em;
+    font-size: 10.5px;
+    opacity: 0.78;
   }
 
-  &:hover {
+  &:hover,
+  &[aria-pressed="true"] {
     color: ${({ theme }) => theme.colors?.primary};
-    border-color: ${({ theme }) =>
-      `color-mix(in srgb, ${theme.colors?.primary} 50%, transparent)`};
-    transform: translateY(-1px);
   }
 
-  &:active {
-    transform: translateY(0) scale(0.97);
+  &[aria-pressed="true"] {
+    box-shadow: inset 0 -2px currentColor;
   }
 
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors?.primary};
-    outline-offset: 2px;
-  }
-
-  @media (pointer: coarse) {
-    min-height: 44px;
+    outline-offset: -2px;
+    border-radius: 4px;
   }
 `;
 
 export const ArticleList = styled.div`
   a {
     display: block;
-    padding: 20px 14px;
-    margin: 0 -14px;
-    border-radius: 8px;
+    padding: 20px 0;
     text-decoration: none;
     color: ${({ theme }) => theme.colors?.text[100]};
     border-bottom: 1px solid
       ${({ theme }) =>
         `color-mix(in srgb, ${theme.colors?.text[100]} 10%, transparent)`};
     touch-action: manipulation;
-    transition: background-color 0.22s ease,
-      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  a:hover {
-    background: ${({ theme }) =>
-      `color-mix(in srgb, ${theme.colors?.text[100]} 4.5%, transparent)`};
-  }
-  a:active {
-    transform: scale(0.995);
   }
   a:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors?.primary};
     outline-offset: 2px;
   }
-  a:hover h2 {
+  a:hover h2,
+  a:focus-visible h2 {
     color: ${({ theme }) => theme.colors?.primary};
   }
-  a:hover h2 span {
-    transform: translateX(4px);
+  @media (prefers-reduced-motion: no-preference) {
+    a:hover h2 span {
+      transform: translateX(4px);
+    }
   }
   h2 {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    text-wrap: pretty;
     font-family: ${SANS_FONT};
     font-size: 17.5px;
     font-weight: 600;
@@ -1150,17 +1147,16 @@ export const ArticleList = styled.div`
     display: inline-block;
     font-family: ${MONO_FONT};
     color: ${({ theme }) => theme.colors?.primary};
-    margin-right: 8px;
     transition: transform 0.15s ease;
   }
 `;
 
 export const ArticleMeta = styled.div`
-  margin-top: 8px;
+  margin: 6px 0 0 20px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 10px;
   font-family: ${MONO_FONT};
   font-size: 12px;
   line-height: 1.5;
@@ -1168,15 +1164,21 @@ export const ArticleMeta = styled.div`
 `;
 
 export const ArticleTag = styled.span`
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  color: ${({ theme }) => theme.colors?.text[200]};
-  background: ${({ theme }) =>
-    `color-mix(in srgb, ${theme.colors?.text[100]} 7%, transparent)`};
-  border: 1px solid
-    ${({ theme }) =>
-      `color-mix(in srgb, ${theme.colors?.text[100]} 10%, transparent)`};
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+
+  &::before {
+    content: "";
+    flex: 0 0 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.45;
+  }
 `;
 
 export const ListFooter = styled.div`

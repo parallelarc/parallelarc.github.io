@@ -53,9 +53,11 @@ export interface Messages {
     sectionAria: string;
     heading: string;
     subtitle: string;
+    search: string;
     searchAria: string;
     searchPlaceholder: string;
     clearSearchAria: string;
+    closeSearchAria: string;
     categoriesAria: string;
     allPosts: string;
     loadingPosts: string;
@@ -177,11 +179,13 @@ export const enMessages: Messages = {
     sectionAria: "Blog posts",
     heading: "Blog",
     subtitle: "Interview notes, technical writing, and a few thoughts.",
+    search: "Search",
     searchAria: "Search blog posts",
-    searchPlaceholder: "Search posts, tags, or topics…",
+    searchPlaceholder: "Search posts…",
     clearSearchAria: "Clear search",
+    closeSearchAria: "Close search",
     categoriesAria: "Blog categories",
-    allPosts: "All posts",
+    allPosts: "All",
     loadingPosts: "Loading posts…",
     loadPostsError: "Unable to load posts. Please try again.",
     searchingFullText: "Searching full text…",
