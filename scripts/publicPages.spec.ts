@@ -15,15 +15,17 @@ const template = readFileSync("index.html", "utf8");
 const post = {
   number: 12,
   title: "一次访谈 & notes",
-  excerpt: "An excerpt </script><script>alert(1)</script>",
-  createdAt: "2026-04-12T00:00:00Z",
-  updatedAt: "2026-04-15T00:00:00Z",
-  author: "parallelarc",
+  excerpt: "old-private-excerpt",
+  createdAt: "2026-04-11T18:57:12Z",
+  updatedAt: "2026-04-15T03:04:05Z",
+  author: "old-login",
+  authorUrl: "https://example.org/old-login",
+  authorAvatar: "https://example.org/avatar/123",
   labels: ["blog", "pi"],
   contentUrl: "posts/12-abcdef.json",
   url: "https://github.com/parallelarc/parallelarc.github.io/issues/12",
 };
-const content = `# ${post.title}\n\n**正文** $&\n\n<script>unsafe()</script>`;
+const content = `# ${post.title}\n\n**正文** $&\n\n</script><script>unsafe()</script>`;
 let dir: string;
 beforeEach(() => {
   vi.stubEnv("SITE_URL", "https://example.com/");
@@ -102,13 +104,42 @@ it("renders the actual article once, with safe metadata, original source, and a 
     expect.objectContaining({
       "@type": "BlogPosting",
       headline: post.title,
-      description: post.excerpt,
-      datePublished: post.createdAt,
-      dateModified: post.updatedAt,
+      description: "正文 $& </script><script>unsafe()</script>...",
+      datePublished: "2026-04-12",
+      dateModified: "2026-04-15",
+      isBasedOn: post.url,
+      keywords: ["Physical Intelligence"],
       url: "https://example.com/blogs/12/",
       author: { "@id": "https://example.com/#foxiv" },
     })
   );
+  const person = schema["@graph"].find(
+    (item: { "@type": string }) => item["@type"] === "Person"
+  );
+  expect(person.name).toBe("Foxiv");
+  expect(person.sameAs).toContain("https://github.com/parallelarc");
+  expect(person).not.toHaveProperty("alternateName");
+  expect(
+    doc.querySelector('meta[name="author"]')?.getAttribute("content")
+  ).toBe("Foxiv");
+  expect(
+    doc
+      .querySelector('meta[property="article:published_time"]')
+      ?.getAttribute("content")
+  ).toBe("2026-04-12");
+  expect(
+    doc
+      .querySelector('meta[property="article:modified_time"]')
+      ?.getAttribute("content")
+  ).toBe("2026-04-15");
+  expect(
+    Array.from(doc.querySelectorAll("time"), node => node.dateTime)
+  ).toEqual(["2026-04-12", "2026-04-15"]);
+  for (const path of ["/", "/blogs/", "/blogs/12/"]) {
+    expect(page(path).documentElement.outerHTML).not.toMatch(
+      /old-login|avatar\/123|18:57:12|03:04:05|old-private-excerpt/
+    );
+  }
   expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
     "https://example.com/blogs/12/"
   );
@@ -127,6 +158,7 @@ it("includes only current canonical pages in discovery files and withdraws old a
   expect(
     Array.from(sitemap.querySelectorAll("loc"), node => node.textContent)
   ).toEqual([...pages.keys()].map(path => "https://example.com" + path));
+  expect(sitemap.querySelector("lastmod")?.textContent).toBe("2026-04-15");
   expect(files.get("/robots.txt")).toContain(
     "Sitemap: https://example.com/sitemap.xml"
   );

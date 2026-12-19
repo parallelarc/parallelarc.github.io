@@ -1,10 +1,17 @@
 #!/usr/bin/env node
 /* eslint-env node */
 
-import { mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
+import {
+  blogMetadata,
+  postFromIssue,
+  publicationDay,
+  publicLabels,
+} from "../src/content/siteData/blog.mjs";
+import { readBlogSnapshot } from "./blog-snapshot.mjs";
 
 // Parse owner/repo from environment variables
 const ownerEnv = process.env.BLOG_GITHUB_OWNER || "parallelarc";
@@ -63,46 +70,11 @@ export async function fetchBlogSnapshot({
     if (batch.length < 100) break;
   }
 
-  const posts = [
-    ...new Map(issues.map(issue => [issue.number, issue])).values(),
-  ]
+  // Sort before dropping the time of day, including for same-day posts.
+  return [...new Map(issues.map(issue => [issue.number, issue])).values()]
     .filter(issue => !issue.pull_request)
-    .map(issue => {
-      const body = issue.body || "";
-      const excerpt =
-        body
-          .replace(/[#*`[\]]/g, "")
-          .replace(/\n+/g, " ")
-          .trim()
-          .slice(0, 150) + "...";
-
-      const labels = Array.isArray(issue.labels)
-        ? issue.labels.map(item =>
-            typeof item === "string" ? item : item.name
-          )
-        : [];
-
-      return {
-        id: issue.id,
-        number: issue.number,
-        title: issue.title,
-        content: body,
-        createdAt: issue.created_at,
-        updatedAt: issue.updated_at,
-        author: issue.user?.login || "unknown",
-        authorAvatar: issue.user?.avatar_url || "",
-        authorUrl: issue.user?.html_url || "",
-        labels,
-        url: issue.html_url,
-        commentsCount: issue.comments,
-        excerpt,
-      };
-    })
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-  return posts;
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .map(postFromIssue);
 }
 
 const DEFAULT_SITE_URL = (
@@ -125,6 +97,12 @@ function escapeCdata(value) {
   return String(value ?? "").replace(/]]>/g, "]]]]><![CDATA[>");
 }
 
+// RSS dates include a clock. Use a fixed midnight for the published day.
+function rssDate(value) {
+  const day = publicationDay(value);
+  return day ? new Date(day).toUTCString() : "";
+}
+
 export function buildRssFeed(
   posts,
   {
@@ -135,39 +113,34 @@ export function buildRssFeed(
 ) {
   const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
   const feedUrl = `${normalizedSiteUrl}/rss.xml`;
-  const latestTimestamp = posts
-    .map(post => Date.parse(post.createdAt || ""))
-    .find(ts => !Number.isNaN(ts));
-  const lastBuildDate = new Date(latestTimestamp ?? Date.now()).toUTCString();
+  const latest = posts.map(post => rssDate(post.createdAt)).find(Boolean);
+  const lastBuildDate = latest
+    ? `\n    <lastBuildDate>${latest}</lastBuildDate>`
+    : "";
 
   const items = posts
     .map(post => {
       const postUrl = `${normalizedSiteUrl}/blogs/${post.number}/`;
       // Keep existing subscriber identities across the URL migration.
       const guid = `${normalizedSiteUrl}/#/blogs/${post.number}`;
-      const pubTimestamp = Date.parse(post.createdAt || "");
-      const pubDateLine = Number.isNaN(pubTimestamp)
-        ? ""
-        : `\n      <pubDate>${new Date(pubTimestamp).toUTCString()}</pubDate>`;
-      const categories = Array.isArray(post.labels)
-        ? post.labels
-            .map(
-              item =>
-                `\n      <category>${escapeXml(
-                  typeof item === "string" ? item : item.name
-                )}</category>`
-            )
-            .join("")
-        : "";
+      const date = rssDate(post.createdAt);
+      const pubDateLine = date ? `\n      <pubDate>${date}</pubDate>` : "";
+      const categories = publicLabels(post.labels)
+        .map(label => `\n      <category>${escapeXml(label)}</category>`)
+        .join("");
       const body = post.content || "";
       const excerpt = post.excerpt || "";
       return [
         "    <item>",
         `      <title>${escapeXml(post.title)}</title>`,
         `      <link>${escapeXml(postUrl)}</link>`,
-        `      <guid isPermaLink="true">${escapeXml(guid)}</guid>${pubDateLine}${categories}`,
+        `      <guid isPermaLink="true">${escapeXml(
+          guid
+        )}</guid>${pubDateLine}${categories}`,
         `      <description>${escapeXml(excerpt)}</description>`,
-        `      <content:encoded><![CDATA[${escapeCdata(body)}]]></content:encoded>`,
+        `      <content:encoded><![CDATA[${escapeCdata(
+          body
+        )}]]></content:encoded>`,
         "    </item>",
       ].join("\n");
     })
@@ -181,11 +154,21 @@ export function buildRssFeed(
     <title>${escapeXml(title)}</title>
     <link>${escapeXml(normalizedSiteUrl)}/</link>
     <description>${escapeXml(description)}</description>
-    <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml" />
-    <lastBuildDate>${lastBuildDate}</lastBuildDate>${itemsBlock}
+    <atom:link href="${escapeXml(
+      feedUrl
+    )}" rel="self" type="application/rss+xml" />${lastBuildDate}${itemsBlock}
   </channel>
 </rss>
 `;
+}
+
+async function writeIfChanged(file, data) {
+  try {
+    if ((await readFile(file, "utf8")) === data) return;
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  await writeFile(file, data, "utf8");
 }
 
 export async function writeBlogArtifacts(
@@ -194,38 +177,65 @@ export async function writeBlogArtifacts(
   feedOptions
 ) {
   const outputDir = path.join(publicDir, "blog");
-  await rm(outputDir, { recursive: true, force: true });
+  const articles = posts.map(post => {
+    const metadata = blogMetadata(post);
+    if (
+      !Number.isSafeInteger(metadata.number) ||
+      metadata.number < 1 ||
+      typeof post.content !== "string"
+    )
+      throw new Error("Invalid article in blog snapshot");
+    return { ...metadata, content: post.content };
+  });
   await mkdir(path.join(outputDir, "posts"), { recursive: true });
   const hash = value =>
     createHash("sha256").update(value).digest("hex").slice(0, 16);
   const search = JSON.stringify(
-    posts.map(post => ({
+    articles.map(post => ({
       number: post.number,
       text: post.content.toLowerCase(),
     }))
   );
   const searchUrl = `search-${hash(search)}.json`;
-  await writeFile(path.join(outputDir, searchUrl), search, "utf8");
+  await writeIfChanged(path.join(outputDir, searchUrl), search);
   const entries = [];
-  for (const { content, ...metadata } of posts) {
+  for (const { content, ...metadata } of articles) {
     const body = JSON.stringify({ content });
     const contentUrl = `posts/${metadata.number}-${hash(body)}.json`;
-    await writeFile(path.join(outputDir, contentUrl), body, "utf8");
+    await writeIfChanged(path.join(outputDir, contentUrl), body);
     entries.push({ ...metadata, contentUrl });
   }
-  await writeFile(
+  await writeIfChanged(
     path.join(outputDir, "index.json"),
-    JSON.stringify({ posts: entries, searchUrl }),
-    "utf8"
+    JSON.stringify({ posts: entries, searchUrl })
   );
-  await writeFile(
+  await writeIfChanged(
     path.join(publicDir, "rss.xml"),
-    buildRssFeed(posts, feedOptions),
-    "utf8"
+    buildRssFeed(articles, feedOptions)
   );
+
+  // Withdraw outdated search and article files after their replacements exist.
+  const current = new Set([
+    "index.json",
+    searchUrl,
+    ...entries.map(post => post.contentUrl),
+  ]);
+  for (const prefix of ["", "posts/"]) {
+    for (const name of await readdir(path.join(outputDir, prefix))) {
+      if (name.endsWith(".json") && !current.has(prefix + name))
+        await rm(path.join(outputDir, prefix, name));
+    }
+  }
+}
+
+// Vite copies public/ verbatim. Also project cached snapshots from older builds.
+export async function sanitizeBlogFiles(publicDir = "public") {
+  const posts = readBlogSnapshot(publicDir);
+  if (posts) await writeBlogArtifacts(posts, publicDir);
 }
 
 async function main() {
+  if (process.argv.includes("--sanitize")) return sanitizeBlogFiles();
   if (!token) {
     throw new Error(
       "Missing GitHub token. Set BLOG_GITHUB_TOKEN or GITHUB_TOKEN for the build step."

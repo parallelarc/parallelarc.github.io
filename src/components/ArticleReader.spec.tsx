@@ -4,18 +4,14 @@ import type { BlogPost } from "../types/github";
 import ArticleReader from "./ArticleReader";
 
 const post: BlogPost = {
-  id: 100,
   number: 12,
   title: "Article title",
   content: "Original body.",
-  createdAt: "2026-04-12T00:00:00Z",
-  updatedAt: "2026-04-15T00:00:00Z",
-  author: "parallelarc",
-  authorAvatar: "",
-  authorUrl: "https://github.com/parallelarc",
-  labels: ["blog"],
+  createdAt: "2026-04-12",
+  updatedAt: "2026-04-15",
+  author: "Foxiv",
+  labels: [],
   url: "https://github.com/parallelarc/parallelarc.github.io/issues/12",
-  commentsCount: 0,
   excerpt: "Original body.",
 };
 

@@ -153,7 +153,7 @@ export default function BlogList({
               const tags = blogTags(item.labels);
               return (
                 <a
-                  key={item.id}
+                  key={item.number}
                   href={articlePath(item.number)}
                   onClick={event => follow(event, articlePath(item.number))}
                 >

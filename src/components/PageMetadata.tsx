@@ -23,12 +23,6 @@ const descriptions = {
 
 const { about, contact, projects, uses } = getSiteData("en");
 const profiles = contact.items.filter(item => item.kind !== "email");
-const profile = profiles.find(item => item.kind === "github")?.url;
-const handle = profile?.split("/").pop();
-
-export function authorName(post: BlogPost) {
-  return post.author === handle ? about.displayName : post.author;
-}
 
 export function pageTitle(section: Section, post?: BlogPost) {
   if (section === "home") return "Foxiv — Writing, Projects & Uses";
@@ -51,10 +45,7 @@ function pageEntity(section: Section, personId: string, post?: BlogPost) {
     return {
       "@type": "BlogPosting",
       headline: post.title,
-      author:
-        post.author === handle
-          ? { "@id": personId }
-          : { "@type": "Person", name: post.author, url: post.authorUrl },
+      author: { "@id": personId },
       datePublished: post.createdAt,
       dateModified: post.updatedAt,
       inLanguage: articleLanguage(post.title, post.excerpt),
@@ -115,7 +106,6 @@ export default function PageMetadata({
         "@type": "Person",
         "@id": personId,
         name: about.displayName,
-        alternateName: handle,
         url: origin + "/",
         sameAs: profiles.map(item => item.url),
       },
@@ -166,7 +156,7 @@ export default function PageMetadata({
       <meta {...tag} property="twitter:description" content={description} />
       {post && (
         <>
-          <meta {...tag} name="author" content={authorName(post)} />
+          <meta {...tag} name="author" content={post.author} />
           <meta
             {...tag}
             property="article:published_time"

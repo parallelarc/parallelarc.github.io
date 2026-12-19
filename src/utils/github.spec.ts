@@ -4,6 +4,7 @@ import {
   fetchBlogPosts,
   fetchBlogContent,
   fetchBlogSearch,
+  formatDate,
   formatRelativeTime,
 } from "./github";
 /* eslint camelcase: "off" */
@@ -16,6 +17,12 @@ describe("blog publication dates", () => {
     vi.setSystemTime(new Date(2026, 10, 26, 0, 5));
   });
   afterEach(() => vi.useRealTimers());
+
+  it("keeps a publication day fixed across local time zones", () => {
+    expect(formatDate("2026-02-14")).toBe("Feb 14, 2026");
+    expect(formatRelativeTime("2026-11-26")).toBe("today");
+    expect(formatRelativeTime("2026-11-25", "zh-CN")).toBe("1 天前");
+  });
 
   it.each([
     [26, "today"],
@@ -96,6 +103,72 @@ it("rejects a failed later page rather than returning an incomplete archive", as
   vi.restoreAllMocks();
 });
 
+it("returns only public fields from either the API or an older static snapshot", async () => {
+  const common = {
+    number: 12,
+    title: "Post",
+    id: 12345,
+    labels: ["blog", "pi"],
+  };
+  const created = "2026-04-11T22:31:56Z";
+  const updated = "2026-04-15T03:04:05Z";
+  const url = "https://github.com/test/blog/issues/12";
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json([
+          {
+            ...common,
+            created_at: created,
+            updated_at: updated,
+            html_url: url,
+            body: "Text",
+            user: { login: "test", avatar_url: "private" },
+            comments: 7,
+          },
+        ])
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          posts: [
+            {
+              ...common,
+              createdAt: created,
+              updatedAt: updated,
+              url,
+              content: "Text",
+              author: "test",
+              authorAvatar: "private",
+              commentsCount: 7,
+            },
+          ],
+        })
+      )
+  );
+  for (const dataSource of ["api", "static"] as const) {
+    const posts = await fetchBlogPosts({
+      owner: "test",
+      repo: "blog",
+      dataSource,
+    });
+    expect(posts).toEqual([
+      {
+        number: 12,
+        title: "Post",
+        content: "Text",
+        excerpt: "Text...",
+        url,
+        createdAt: "2026-04-12",
+        updatedAt: "2026-04-15",
+        author: "Foxiv",
+        labels: ["pi"],
+      },
+    ]);
+  }
+});
+
 it("loads metadata separately and fetches a versioned body once", async () => {
   const fetch = vi
     .fn()
@@ -104,7 +177,6 @@ it("loads metadata separately and fetches a versioned body once", async () => {
         JSON.stringify({
           posts: [
             {
-              id: 100,
               number: 13,
               title: "Title",
               createdAt: "2026-11-20",

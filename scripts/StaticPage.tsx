@@ -1,9 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import ArticleMarkdown from "../src/components/ArticleMarkdown";
-import PageMetadata, {
-  authorName,
-  pageTitle,
-} from "../src/components/PageMetadata";
+import PageMetadata, { pageTitle } from "../src/components/PageMetadata";
 import { getSiteData } from "../src/content/siteData";
 import { enMessages } from "../src/i18n/en";
 import type { BlogPost } from "../src/types/github";
@@ -27,7 +24,7 @@ function PostLinks({ posts }: { posts: BlogPost[] }) {
       {posts.map(post => (
         <li key={post.number}>
           <a href={articlePath(post.number)}>{post.title}</a>{" "}
-          <time dateTime={post.createdAt}>{post.createdAt.slice(0, 10)}</time>
+          <time dateTime={post.createdAt}>{post.createdAt}</time>
         </li>
       ))}
     </ol>
@@ -41,13 +38,12 @@ function Article({ post }: { post: BlogPost }) {
     <article lang={language}>
       <h1>{post.title}</h1>
       <p>
-        {authorName(post)} ·{" "}
-        <time dateTime={post.createdAt}>{post.createdAt.slice(0, 10)}</time>
+        {post.author} · <time dateTime={post.createdAt}>{post.createdAt}</time>
         {post.updatedAt !== post.createdAt && (
           <>
             {" "}
             · {language === "en" ? "Updated" : "更新于"}{" "}
-            <time dateTime={post.updatedAt}>{post.updatedAt.slice(0, 10)}</time>
+            <time dateTime={post.updatedAt}>{post.updatedAt}</time>
           </>
         )}
         {blogTags(post.labels).map(tag => (

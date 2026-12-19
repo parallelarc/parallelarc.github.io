@@ -152,8 +152,15 @@ Selecting a category uses the labels already in the index.
 `blogLabelName`, `blogTags`, and `filterBlogPosts` in `src/utils/github.ts`
 handle both the original `pi` label and `Physical Intelligence`. They count a
 post once per category and match the standalone acronym in full-text queries.
-`BlogLabel` shows the abbreviation and exposes the full name. GitHub labels
-and RSS categories keep their source spelling.
+`BlogLabel` shows the abbreviation and exposes the full name. Public topic
+labels and RSS categories keep their source spelling and omit the publishing
+label `blog`.
+
+`src/content/siteData/blog.mjs` selects the public article fields for both
+data paths. Posts use the site's byline and calendar dates in Asia/Shanghai.
+The generator sorts posts before discarding exact times. RSS uses midnight
+GMT for each date. Development and production builds also clean older local
+snapshots before the site serves them.
 
 Both data paths paginate open Issues and exclude pull requests. After an Issue
 is closed or loses its `blog` label, the next successful build removes it

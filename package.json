@@ -4,9 +4,9 @@
   "version": "1.3.1",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/public-steam.mjs",
+    "predev": "node scripts/public-steam.mjs && node scripts/generate-blog-json.mjs --sanitize",
     "dev": "vite",
-    "prebuild": "node scripts/public-steam.mjs",
+    "prebuild": "node scripts/public-steam.mjs && node scripts/generate-blog-json.mjs --sanitize",
     "build": "tsc && tsc -p tsconfig.node.json && vite build",
     "blog:generate": "node scripts/generate-blog-json.mjs",
     "steam:generate": "node scripts/generate-steam-json.mjs",

@@ -17,18 +17,14 @@ const initialState = useTerminalStore.getInitialState();
 
 function post(number: number, title: string, category: string): BlogPost {
   return {
-    id: number,
     number,
     title,
     content: "Article body",
-    createdAt: "2026-11-01T00:00:00Z",
-    updatedAt: "2026-11-01T00:00:00Z",
-    author: "author",
-    authorAvatar: "",
-    authorUrl: "https://github.com/author",
-    labels: ["blog", category],
+    createdAt: "2026-11-01",
+    updatedAt: "2026-11-01",
+    author: "Foxiv",
+    labels: [category],
     url: `https://github.com/owner/repo/issues/${number}`,
-    commentsCount: 0,
     excerpt: "Article excerpt",
   };
 }

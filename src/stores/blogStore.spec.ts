@@ -5,18 +5,14 @@ import type { BlogPost } from "../types/github";
 const config = { owner: "owner", repo: "blog", dataSource: "static" as const };
 const posts: BlogPost[] = [
   {
-    id: 1,
     number: 1,
     title: "Post",
     content: "Body",
     createdAt: "2026-11-13",
     updatedAt: "2026-11-13",
-    author: "author",
-    authorAvatar: "",
-    authorUrl: "",
-    labels: ["blog"],
+    author: "Foxiv",
+    labels: [],
     url: "",
-    commentsCount: 0,
     excerpt: "Body",
   },
 ];

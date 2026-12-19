@@ -446,7 +446,7 @@ function BrowseHome({
           <RecentList>
             {recentPosts.map(post => (
               <RecentPostLink
-                key={post.id}
+                key={post.number}
                 href={articlePath(post.number)}
                 onClick={event => follow(event, articlePath(post.number))}
               >

@@ -285,7 +285,7 @@ function Blog() {
                   focusState.postIndex === index;
                 return (
                   <TuiUnifiedItem
-                    key={post.id}
+                    key={post.number}
                     href={articlePath(post.number)}
                     target="_blank"
                     rel="noopener noreferrer"

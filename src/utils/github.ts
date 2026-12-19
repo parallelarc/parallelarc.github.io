@@ -3,6 +3,11 @@
  * Fetches blog data from GitHub Issues
  */
 
+import {
+  blogMetadata,
+  postFromIssue,
+  publicLabels,
+} from "../content/siteData/blog.mjs";
 import type { Locale } from "../stores/localeStore";
 import type {
   GitHubIssue,
@@ -84,49 +89,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asNumber(value: unknown, fallback = 0): number {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string") {
-    const parsed = Number(value);
-    if (Number.isFinite(parsed)) return parsed;
-  }
-  return fallback;
-}
-
-function asStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string");
-}
-
 function toBlogPost(candidate: unknown): BlogPost | null {
   if (!isRecord(candidate)) return null;
-
-  const id = asNumber(candidate.id);
-  if (id === 0) return null;
-
-  const createdAt = asString(candidate.createdAt);
-  if (!createdAt) return null;
-
-  const content = asString(candidate.content);
-
+  const metadata = blogMetadata(candidate);
+  if (
+    !Number.isSafeInteger(metadata.number) ||
+    metadata.number < 1 ||
+    !metadata.createdAt
+  )
+    return null;
   return {
-    id,
-    number: asNumber(candidate.number, id),
-    title: asString(candidate.title, "Untitled"),
-    content,
-    createdAt,
-    updatedAt: asString(candidate.updatedAt, createdAt),
-    author: asString(candidate.author, "unknown"),
-    authorAvatar: asString(candidate.authorAvatar),
-    authorUrl: asString(candidate.authorUrl),
-    labels: asStringArray(candidate.labels),
-    url: asString(candidate.url),
-    commentsCount: asNumber(candidate.commentsCount),
-    excerpt: asString(candidate.excerpt, content.slice(0, 150)),
+    ...metadata,
+    content: typeof candidate.content === "string" ? candidate.content : "",
   };
 }
 
@@ -209,34 +183,6 @@ export function fetchBlogSearch(url: string): Promise<Map<number, string>> {
 }
 
 /**
- * Transform GitHub Issue to blog post format
- */
-function transformIssueToBlogPost(issue: GitHubIssue): BlogPost {
-  const excerpt =
-    issue.body
-      .replace(/[#*\]`[]/g, "")
-      .replace(/\n+/g, " ")
-      .trim()
-      .slice(0, 150) + "...";
-
-  return {
-    id: issue.id,
-    number: issue.number,
-    title: issue.title,
-    content: issue.body,
-    createdAt: issue.created_at,
-    updatedAt: issue.updated_at,
-    author: issue.user.login,
-    authorAvatar: issue.user.avatar_url,
-    authorUrl: issue.user.html_url,
-    labels: issue.labels.map(label => label.name),
-    url: issue.html_url,
-    commentsCount: issue.comments,
-    excerpt,
-  };
-}
-
-/**
  * Fetch all blog posts
  */
 export async function fetchBlogPosts(
@@ -253,14 +199,10 @@ export async function fetchBlogPosts(
   }
 
   const issues = await fetchIssues(config);
-  const posts = issues.map(issue => transformIssueToBlogPost(issue));
-
-  // Sort by creation date (newest first)
-  posts.sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
-
-  return posts;
+  // Preserve the order of articles published on the same day.
+  return issues
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .map(postFromIssue);
 }
 
 export const PI_FULL_NAME = "Physical Intelligence";
@@ -275,11 +217,7 @@ export function blogLabelName(label: string): string {
 }
 
 export function blogTags(labels: string[]): string[] {
-  return [
-    ...new Set(
-      labels.filter(label => label.toLowerCase() !== "blog").map(blogLabelName)
-    ),
-  ];
+  return [...new Set(publicLabels(labels).map(blogLabelName))];
 }
 
 export function filterBlogPosts(
@@ -352,11 +290,15 @@ export function calculateCategoryStats(
   return stats;
 }
 
-/**
- * Format date for display
- */
+// Parse calendar dates locally so readers west of UTC see the same day.
+function displayDate(value: string) {
+  return new Date(
+    /^\d{4}-\d{2}-\d{2}$/.test(value) ? value + "T00:00:00" : value
+  );
+}
+
 export function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString("en-US", {
+  return displayDate(dateString).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -370,7 +312,7 @@ export function formatRelativeTime(
   dateString: string,
   locale: Locale = "en"
 ): string {
-  const date = new Date(dateString);
+  const date = displayDate(dateString);
   const now = new Date();
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const published = Date.UTC(

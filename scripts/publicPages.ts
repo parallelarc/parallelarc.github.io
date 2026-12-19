@@ -1,48 +1,20 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin, ResolvedConfig } from "vite";
-import type { BlogPost } from "../src/types/github";
+import { readBlogSnapshot } from "./blog-snapshot.mjs";
 import { articlePath, markdownPath, pagePaths } from "../src/utils/pagePaths";
 import { renderPage, type PublicPage } from "./StaticPage";
-
-function snapshot(publicDir: string, required: boolean): BlogPost[] {
-  const directory = join(publicDir, "blog");
-  const file = join(directory, "index.json");
-  if (!existsSync(file)) {
-    if (required)
-      throw new Error(
-        "Run npm run blog:generate before building the static site."
-      );
-    return [];
-  }
-  const { posts } = JSON.parse(readFileSync(file, "utf8")) as {
-    posts: BlogPost[];
-  };
-  for (const post of posts) {
-    if (
-      !Number.isSafeInteger(post.number) ||
-      post.number < 1 ||
-      !post.contentUrl ||
-      !/^posts\/[0-9]+-[a-f0-9]+\.json$/.test(post.contentUrl) ||
-      !post.contentUrl.startsWith(`posts/${post.number}-`)
-    ) {
-      throw new Error("Invalid article path in blog snapshot");
-    }
-    const { content } = JSON.parse(
-      readFileSync(join(directory, post.contentUrl), "utf8")
-    );
-    if (typeof content !== "string")
-      throw new Error(`Missing body for article ${post.number}`);
-    post.content = content;
-  }
-  return posts;
-}
 
 export function publicResources(publicDir: string, requireSnapshot = false) {
   const origin = new URL(
     process.env.SITE_URL || "https://parallelarc.github.io"
   ).origin;
-  const posts = snapshot(publicDir, requireSnapshot);
+  const snapshot = readBlogSnapshot(publicDir);
+  if (!snapshot && requireSnapshot)
+    throw new Error(
+      "Run npm run blog:generate before building the static site."
+    );
+  const posts = snapshot ?? [];
   const pages = new Map<string, PublicPage>();
   for (const section of Object.keys(pagePaths) as (keyof typeof pagePaths)[]) {
     pages.set(pagePaths[section], { section, posts });
@@ -76,7 +48,7 @@ export function publicResources(publicDir: string, requireSnapshot = false) {
   );
   const urls = Array.from(pages, ([path, { post }]) => {
     const updated = post?.updatedAt
-      ? `<lastmod>${new Date(post.updatedAt).toISOString()}</lastmod>`
+      ? `<lastmod>${post.updatedAt}</lastmod>`
       : "";
     return `  <url><loc>${origin}${path}</loc>${updated}</url>`;
   });

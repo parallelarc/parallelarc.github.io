@@ -2,12 +2,13 @@
 /* eslint camelcase: "off" */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
   buildRssFeed,
   fetchBlogSnapshot,
+  sanitizeBlogFiles,
   writeBlogArtifacts,
 } from "./generate-blog-json.mjs";
 
@@ -60,6 +61,33 @@ test("fetches beyond 100 raw issues, excludes PRs, and deduplicates page overlap
   assert.ok(posts.some(post => post.number === 101));
   assert.ok(posts.every(post => post.number !== 21));
   assert.equal(posts[0].content, "Source Markdown.");
+});
+
+test("keeps publication order while projecting issues to public dates and topics", async () => {
+  const posts = await fetchBlogSnapshot({
+    ...options,
+    fetchImpl: async () =>
+      Response.json([
+        { ...issue(2), created_at: "2026-04-11T23:51:02Z" },
+        { ...issue(3), labels: ["Blog", { name: "Physical Intelligence" }] },
+      ]),
+  });
+  assert.deepEqual(
+    posts.map(post => post.number),
+    [3, 2]
+  );
+  assert.equal(posts[1].createdAt, "2026-04-12");
+  assert.deepEqual(posts[0], {
+    number: 3,
+    title: "Post 3",
+    content: "Source Markdown.",
+    excerpt: "Source Markdown....",
+    createdAt: "2026-04-12",
+    updatedAt: "2026-04-15",
+    author: "Foxiv",
+    labels: ["Physical Intelligence"],
+    url: "https://github.com/test/blog/issues/3",
+  });
 });
 
 test("aborts on an invalid later page rather than returning a truncated snapshot", async () => {
@@ -127,6 +155,11 @@ test("generates a body-free index and changes asset URLs when content changes", 
     );
     assert.notEqual(next.posts[0].contentUrl, first.posts[0].contentUrl);
     assert.notEqual(next.searchUrl, first.searchUrl);
+    for (const stale of [first.posts[0].contentUrl, first.searchUrl]) {
+      await assert.rejects(readFile(path.join(dir, "blog", stale)), {
+        code: "ENOENT",
+      });
+    }
     await writeBlogArtifacts([], dir);
     const empty = JSON.parse(
       await readFile(path.join(dir, "blog/index.json"), "utf8")
@@ -135,9 +168,81 @@ test("generates a body-free index and changes asset URLs when content changes", 
     const emptyRss = await readFile(path.join(dir, "rss.xml"), "utf8");
     assert.match(emptyRss, /<rss version="2\.0"/);
     assert.doesNotMatch(emptyRss, /<item>/);
+    assert.doesNotMatch(emptyRss, /<lastBuildDate>/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("cleans legacy public files offline without changing article or search URLs", async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "blog-legacy-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await sanitizeBlogFiles(dir);
+  const post = {
+    number: 13,
+    title: "Title",
+    content: "Public body",
+    createdAt: "2026-04-11T18:57:12Z",
+    updatedAt: "2026-04-14T22:13:46Z",
+    labels: ["blog", "ai"],
+    url: issue(13).html_url,
+  };
+  const privateFields = {
+    id: 1013,
+    author: "private-login",
+    authorAvatar: "private-avatar",
+    authorUrl: "private-profile",
+    commentsCount: 12,
+    excerpt: "private-notes",
+    unexpected: "private-field",
+  };
+  await writeBlogArtifacts([{ ...post, ...privateFields }], dir);
+  const indexPath = path.join(dir, "blog/index.json");
+  const rssPath = path.join(dir, "rss.xml");
+  const index = await readFile(indexPath, "utf8");
+  const rss = await readFile(rssPath, "utf8");
+  const { posts, searchUrl } = JSON.parse(index);
+  const { contentUrl } = posts[0];
+  assert.deepEqual(posts, [
+    {
+      number: 13,
+      title: "Title",
+      createdAt: "2026-04-12",
+      updatedAt: "2026-04-15",
+      author: "Foxiv",
+      labels: ["ai"],
+      url: post.url,
+      excerpt: "Public body...",
+      contentUrl,
+    },
+  ]);
+  assert.doesNotMatch(rss, /private-|18:57:12|22:13:46/);
+  const bodyPath = path.join(dir, "blog", contentUrl);
+  const searchPath = path.join(dir, "blog", searchUrl);
+  await writeFile(
+    indexPath,
+    JSON.stringify({
+      posts: [{ ...post, ...privateFields, contentUrl }],
+      searchUrl,
+      privateFields,
+    })
+  );
+  await writeFile(
+    bodyPath,
+    JSON.stringify({ content: post.content, privateFields })
+  );
+  await writeFile(searchPath, JSON.stringify([privateFields]));
+  await writeFile(rssPath, "private-login");
+  await sanitizeBlogFiles(dir);
+  await sanitizeBlogFiles(dir);
+  assert.equal(await readFile(indexPath, "utf8"), index);
+  assert.equal(await readFile(rssPath, "utf8"), rss);
+  assert.deepEqual(JSON.parse(await readFile(bodyPath, "utf8")), {
+    content: post.content,
+  });
+  assert.deepEqual(JSON.parse(await readFile(searchPath, "utf8")), [
+    { number: 13, text: "public body" },
+  ]);
 });
 
 test("builds a valid RSS 2.0 feed with escaped XML and CDATA content", () => {
@@ -170,10 +275,17 @@ test("builds a valid RSS 2.0 feed with escaped XML and CDATA content", () => {
     rss,
     /<guid isPermaLink="true">https:\/\/parallelarc\.github\.io\/#\/blogs\/16<\/guid>/
   );
-  assert.match(rss, /<pubDate>Fri, 11 Dec 2026 09:59:38 GMT<\/pubDate>/);
-  assert.match(rss, /<category>blog<\/category>/);
+  assert.match(rss, /<pubDate>Fri, 11 Dec 2026 00:00:00 GMT<\/pubDate>/);
+  assert.match(
+    rss,
+    /<lastBuildDate>Fri, 11 Dec 2026 00:00:00 GMT<\/lastBuildDate>/
+  );
+  assert.doesNotMatch(rss, /<category>blog<\/category>|09:59:38/);
   assert.match(rss, /<category>agent &amp; ai<\/category>/);
-  assert.match(rss, /<description>Excerpt &amp; &lt;summary&gt;<\/description>/);
+  assert.match(
+    rss,
+    /<description>Excerpt &amp; &lt;summary&gt;<\/description>/
+  );
   assert.match(
     rss,
     /<content:encoded><!\[CDATA\[Body with \]\]\]\]><!\[CDATA\[> sequence and <tag>\.\]\]><\/content:encoded>/

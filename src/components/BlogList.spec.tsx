@@ -14,18 +14,14 @@ import BlogList from "./BlogList";
 
 function post(id: number, ...tags: string[]): BlogPost {
   return {
-    id,
     number: id,
     title: `Post ${id}`,
     content: "",
     createdAt: "2026-11-01",
     updatedAt: "2026-11-01",
-    author: "author",
-    authorAvatar: "",
-    authorUrl: "",
-    labels: ["blog", ...tags],
+    author: "Foxiv",
+    labels: tags,
     url: "",
-    commentsCount: 0,
     excerpt: "",
   };
 }

@@ -1,7 +1,8 @@
 import type { AboutContent } from "./types";
+import { BLOG_AUTHOR } from "./blog.mjs";
 
 export const ABOUT_CONTENT: AboutContent = {
-  displayName: "Foxiv",
+  displayName: BLOG_AUTHOR,
   introPrefix: "Hi, my name is",
   paragraphs: [
     "Currently an Algorithm & Infrastructure Architect at an energy quant firm, building the next-generation automated trading system.",
