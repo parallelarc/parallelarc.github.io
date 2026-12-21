@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from "react";
 import { FaEnvelope, FaGithub, FaSteam, FaXTwitter } from "react-icons/fa6";
 import { SiXiaohongshu } from "react-icons/si";
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import {
   getSiteData,
   type ContactKind,
@@ -26,47 +26,28 @@ const SANS_FONT =
 const MONO_FONT =
   '"IBM Plex Mono", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", monospace';
 
-const nameFlow = keyframes`
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-`;
-
 const HomeContainer = styled.div`
   padding-top: 8px;
 `;
 
 const GreetingHeading = styled.h1`
   font-family: ${SANS_FONT};
-  font-size: clamp(30px, 4.8vw, 40px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.24;
-  color: ${({ theme }) => (theme.name === "light" ? "#0f172a" : "#e2e8f0")};
+  font-size: clamp(27px, 4.1vw, 33px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.32;
+  color: ${({ theme }) => (theme.name === "light" ? "#0f172a" : "#f1f5f9")};
 `;
 
-const FlowingName = styled.span`
-  display: inline-block;
+const PaperMarkName = styled.span`
   white-space: nowrap;
+  padding: 0 0.12em;
+  margin: 0 -0.04em;
+  border-radius: 2px;
   background: ${({ theme }) =>
     theme.name === "light"
-      ? "linear-gradient(120deg, #c2410c, #b45309, #0f766e, #1d4ed8, #6d28d9, #c2410c)"
-      : "linear-gradient(120deg, #ff6b6b, #f7b733, #05ce91, #38bdf8, #a78bfa, #ff6b6b)"};
-  background-size: 260% 260%;
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: ${nameFlow} 9s ease infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+      ? `linear-gradient(transparent 60%, color-mix(in srgb, ${theme.colors?.primary} 19%, transparent) 60%)`
+      : `linear-gradient(transparent 60%, color-mix(in srgb, ${theme.colors?.primary} 24%, transparent) 60%)`};
 `;
 
 const BioParagraphs = styled.div`
@@ -387,7 +368,7 @@ function BrowseHome({
       <LocaleInk key={`hero-${locale}`} $animate={animateInk} $delayMs={0}>
         <GreetingHeading>
           {t.home.heroPrefix}
-          <FlowingName>{about.displayName}</FlowingName>
+          <PaperMarkName>{about.displayName}</PaperMarkName>
           {t.home.heroSuffix}
         </GreetingHeading>
       </LocaleInk>
