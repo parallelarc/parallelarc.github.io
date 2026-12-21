@@ -63,9 +63,9 @@ export const PROJECTS_CONTENT: ProjectsContent = {
   items: [
     {
       id: 4,
-      title: "Review Bot",
-      desc: "A self-hosted bot that uses Codex to review GitHub pull requests and GitLab merge requests. With each push, it checks whether earlier issues have been fixed.",
-      url: "https://github.com/parallelarc/review-bot",
+      title: "Menderbug",
+      desc: "In Hollow Knight, Menderbug quietly repairs the Hallownest signs players smash along the way. Inspired by that reassuring presence, this self-hosted friend steps in when called upon to review PRs for bugs and resolve project issues.",
+      url: "https://github.com/parallelarc/menderbug",
     },
     {
       id: 1,

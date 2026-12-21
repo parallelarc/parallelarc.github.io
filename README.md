@@ -14,12 +14,12 @@ A home for my writing, the things I make, and the tools and games I keep coming 
 
 The site opens in browse mode on desktop and mobile. Use `中 | EN` to switch between Simplified Chinese and English. The site remembers your choice and keeps articles in their original language.
 
-| Page                                          | What’s there                                                                                                                                                          |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Home](https://parallelarc.github.io/)        | A short bio, contact links, my three latest posts, and the games I’ve been playing.                                                                                   |
-| [Blog](https://parallelarc.github.io/blogs/)  | Interview notes and articles on AI, software, and electricity markets. Pick a topic, click **Search**, or press `/` to search titles, labels, and full text.          |
-| [Craft](https://parallelarc.github.io/craft/) | [Review Bot](https://github.com/parallelarc/review-bot), Foxiv.site, Jarvis, and [Vbot](https://www.vbot.cn/Detail). Open the Vbot photo strip to see the full album. |
-| [Uses](https://parallelarc.github.io/uses/)   | A text list with product links, grouped into Hardware, EDC (everyday carry), Peripherals, Software, Board Games, and Waifus.                                          |
+| Page                                          | What’s there                                                                                                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Home](https://parallelarc.github.io/)        | A short bio, contact links, my three latest posts, and the games I’ve been playing.                                                                                 |
+| [Blog](https://parallelarc.github.io/blogs/)  | Interview notes and articles on AI, software, and electricity markets. Pick a topic, click **Search**, or press `/` to search titles, labels, and full text.        |
+| [Craft](https://parallelarc.github.io/craft/) | [Menderbug](https://github.com/parallelarc/menderbug), Foxiv.site, Jarvis, and [Vbot](https://www.vbot.cn/Detail). Open the Vbot photo strip to see the full album. |
+| [Uses](https://parallelarc.github.io/uses/)   | A text list with product links, grouped into Hardware, EDC (everyday carry), Peripherals, Software, Board Games, and Waifus.                                        |
 
 On the blog, hover over **PI**, focus it with the keyboard, or tap the filter to see **Physical Intelligence**. Both names work in search. Use **Copy link** to share an article. When you return to the list, you can pick up where you left off.
 

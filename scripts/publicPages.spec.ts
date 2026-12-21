@@ -68,9 +68,9 @@ it("exposes first-party navigation, all posts, and both sets of authored names b
   ).toContain(post.title);
   const craft = page("/craft/");
   expect(
-    craft.querySelector('a[href="https://github.com/parallelarc/review-bot"]')
+    craft.querySelector('a[href="https://github.com/parallelarc/menderbug"]')
       ?.textContent
-  ).toContain("Review Bot");
+  ).toContain("Menderbug");
   expect(
     craft.querySelector('script[type="application/ld+json"]')?.textContent
   ).toContain("CreativeWork");

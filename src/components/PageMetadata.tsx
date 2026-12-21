@@ -17,7 +17,7 @@ const descriptions = {
   home: "Read Foxiv's notes on AI and electricity markets, browse projects and everyday tools, or try the terminal. The site supports English and Simplified Chinese.",
   blogs: enMessages.blog.subtitle,
   projects:
-    "Projects by Foxiv, from Review Bot and this personal site to Jarvis and photos of Vbot.",
+    "Projects by Foxiv, from Menderbug and this personal site to Jarvis and photos of Vbot.",
   uses: "Foxiv’s everyday tools, hardware, software, board games, and figures.",
 };
 

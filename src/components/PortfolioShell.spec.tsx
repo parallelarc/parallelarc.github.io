@@ -158,13 +158,13 @@ describe("PortfolioShell browse default & locale isolation", () => {
     render(<TestShell />);
 
     const projects = within(screen.getByTestId("projects"));
-    const review = projects.getByRole("link", { name: "Review Bot" });
-    expect(review).toHaveAttribute(
+    const menderbug = projects.getByRole("link", { name: "Menderbug" });
+    expect(menderbug).toHaveAttribute(
       "href",
-      "https://github.com/parallelarc/review-bot"
+      "https://github.com/parallelarc/menderbug"
     );
-    expect(review).toHaveAttribute("rel", "noopener noreferrer");
-    expect(projects.getByText(/A self-hosted bot/)).toBeVisible();
+    expect(menderbug).toHaveAttribute("rel", "noopener noreferrer");
+    expect(projects.getByText(/this self-hosted friend/)).toBeVisible();
     expect(projects.getByText(/My open-source personal site/)).toBeVisible();
     const vbot = projects.getByRole("link", { name: "Vbot" });
     expect(vbot).toHaveAttribute("href", "https://www.vbot.cn/Detail");
@@ -176,7 +176,7 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(preview).toHaveLength(4);
 
     await user.click(screen.getByRole("button", { name: "Switch to Chinese" }));
-    expect(projects.getByText(/Codex 代码审查机器人/)).toBeVisible();
+    expect(projects.getByText(/这位自托管的朋友/)).toBeVisible();
     expect(projects.getByText(/我的开源个人网站/)).toBeVisible();
     expect(projects.getByRole("link", { name: "Vbot" })).toHaveTextContent(
       "官网 ↗"
@@ -206,7 +206,7 @@ describe("PortfolioShell browse default & locale isolation", () => {
     expect(
       output.getAllByRole("link").map(link => link.getAttribute("href"))
     ).toEqual(urls);
-    expect(output.getByText(/A self-hosted bot/)).toBeVisible();
+    expect(output.getByText(/this self-hosted friend/)).toBeVisible();
     expect(window.location.hash).toBe("#/terminal");
   });
 
