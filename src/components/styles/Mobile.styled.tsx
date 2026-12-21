@@ -16,7 +16,7 @@ const SERIF_FONT =
 export const LIST_TITLE_FONT =
   '"Iowan Old Style", "Palatino Linotype", Palatino, Baskerville, "Times New Roman", "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif';
 const MONO_FONT =
-  '"IBM Plex Mono", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", monospace';
+  '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", monospace';
 
 const pageEnter = keyframes`
   from {
@@ -1168,7 +1168,7 @@ export const ArticleTag = styled.span`
   align-items: center;
   gap: 10px;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   font-weight: 400;
 
   &::before {

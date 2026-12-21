@@ -4,6 +4,7 @@ import styled from "styled-components";
 import { PI_FULL_NAME } from "../utils/github";
 
 const Abbreviation = styled.abbr`
+  white-space: nowrap;
   text-decoration: underline dotted;
   text-underline-offset: 0.24em;
 
