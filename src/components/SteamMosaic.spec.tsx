@@ -83,7 +83,9 @@ describe("SteamMosaic", () => {
       .spyOn(globalThis, "fetch")
       .mockReturnValue(pending);
     const { container } = renderMosaic();
-    expect(fetchSnapshot).toHaveBeenCalledWith("/steam/games.json?v=2");
+    expect(fetchSnapshot).toHaveBeenCalledWith("/steam/games.json?v=2", {
+      cache: "no-cache",
+    });
     expect(screen.getByTestId("steam-mosaic-loading")).toHaveAttribute(
       "aria-busy",
       "true"
@@ -98,6 +100,43 @@ describe("SteamMosaic", () => {
     expect(screen.queryByTestId("steam-mosaic-loading")).toBeNull();
     expect(wall.querySelectorAll('img[loading="eager"]')).toHaveLength(2);
     expect(wall.querySelectorAll('img[loading="lazy"]')).toHaveLength(18);
+  });
+
+  it("refreshes the date on return even when the ranking is unchanged", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify(sampleSnapshot)))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ ...sampleSnapshot, generatedAt: "2026-12-20" })
+        )
+      );
+
+    const first = renderMosaic();
+    await screen.findByText("Updated Dec 13, 2026");
+    first.unmount();
+
+    renderMosaic();
+    expect(await screen.findByText("Updated Dec 20, 2026")).toBeInTheDocument();
+    expect(screen.queryByText("Updated Dec 13, 2026")).toBeNull();
+  });
+
+  it("retries a failed first load and keeps the last good snapshot when offline", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockRejectedValueOnce(new TypeError("Offline"))
+      .mockResolvedValueOnce(new Response(JSON.stringify(sampleSnapshot)))
+      .mockRejectedValueOnce(new TypeError("Offline"));
+
+    const first = renderMosaic();
+    await screen.findByRole("button", { name: "Open Steam photos" });
+    first.unmount();
+
+    const second = renderMosaic();
+    await screen.findByText("Updated Dec 13, 2026");
+    second.unmount();
+
+    renderMosaic();
+    expect(await screen.findByText("Updated Dec 13, 2026")).toBeInTheDocument();
+    expect(screen.getByTestId("steam-mosaic")).toBeInTheDocument();
   });
 
   it("shows top 20 games by default with Updated date, expands cleanly, and opens per-game detail modal", async () => {

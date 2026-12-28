@@ -54,18 +54,18 @@ import {
 
 // Bypass older service workers' cached snapshots during the format change.
 const STEAM_DATA_URL = "/steam/games.json?v=2";
-let cachedSnapshot: SteamSnapshot | null | undefined;
+let lastGoodSnapshot: SteamSnapshot | null = null;
 let inflightRequest: Promise<SteamSnapshot | null> | null = null;
 
 export function resetSteamSnapshotCache() {
-  cachedSnapshot = undefined;
+  lastGoodSnapshot = null;
   inflightRequest = null;
 }
 
 async function loadSteamSnapshot(): Promise<SteamSnapshot | null> {
-  if (cachedSnapshot !== undefined) return cachedSnapshot;
+  // Share concurrent requests, but revalidate the HTTP cache on each visit.
   if (!inflightRequest) {
-    inflightRequest = fetch(STEAM_DATA_URL)
+    inflightRequest = fetch(STEAM_DATA_URL, { cache: "no-cache" })
       .then(async response => {
         if (!response.ok) return null;
         const data = (await response.json()) as SteamSnapshot;
@@ -76,9 +76,9 @@ async function loadSteamSnapshot(): Promise<SteamSnapshot | null> {
       })
       .catch(() => null)
       .then(result => {
-        cachedSnapshot = result;
+        if (result) lastGoodSnapshot = result;
         inflightRequest = null;
-        return result;
+        return lastGoodSnapshot;
       });
   }
   return inflightRequest;
@@ -330,9 +330,7 @@ export default function SteamMosaic({
   onOpenFallback?: (index: number) => void;
 }) {
   const { t } = useI18n();
-  const [snapshot, setSnapshot] = useState<SteamSnapshot | null | undefined>(
-    cachedSnapshot
-  );
+  const [snapshot, setSnapshot] = useState<SteamSnapshot | null>();
   const [openGameIndex, setOpenGameIndex] = useState<number | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [compactWall, setCompactWall] = useState(() =>

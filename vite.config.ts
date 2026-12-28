@@ -47,7 +47,7 @@ export default defineConfig({
           {
             urlPattern: ({ sameOrigin, url }) =>
               sameOrigin && url.pathname === "/steam/games.json",
-            handler: "StaleWhileRevalidate",
+            handler: "NetworkFirst",
             options: {
               cacheName: "steam-gallery-v2",
               expiration: { maxAgeSeconds: 7 * 24 * 60 * 60, maxEntries: 4 },
